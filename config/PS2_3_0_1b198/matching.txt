@@ -28,3 +28,4 @@ src/driver/TextUtils.c
 src/driver/Utils.c
 src/driver/WarningHelpers.c
 src/psp/backend/MIPSError.c
+src/msl/arith.c

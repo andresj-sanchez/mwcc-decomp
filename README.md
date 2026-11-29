@@ -103,6 +103,10 @@ links the original back together, the units in `config/PS2_3_0_1b198/matching.tx
 checks it against its SHA-1. `tools/mwccps2/b198/names.py --write`, after `tools/exact/exact.py b198`, gives
 `symbols.txt` the names the sources use and the exact functions' lengths.
 
+b198's C library units (`src/msl/`) compile CodeWarrior 9.2's own library sources, as the GameCube versions compile
+their discs' library. The matching build fetches them; before running `tools/exact/exact.py b198` on its own, fetch
+them with `python3 tools/download_tool.py msl92 build/msl92/ok`.
+
 ## mwccps2 builds 69 and 52 (Silent Hill 3, Monster Hunter)
 
 ```sh

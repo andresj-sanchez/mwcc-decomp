@@ -718,7 +718,7 @@ src/compiler/frontend/CParser.c:
 	.text start:0x00447DEC end:0x0044DD40
 # Wii CodeView arith module: direct E8 called __msl_add/ladd/lmul/div/mod
 # and the original 0x44DF60 next start in time.win32.
-src/msl/ps2/arith.c:
+src/msl/arith.c:
 	.text start:0x0044DD40 end:0x0044DF60
 # CLLoadAndCache x3, the Wii compiler's module of the same name (FixTextHandle, LoadAndCacheFile,
 # CopyFileText and the out-of-memory string); the old edge cut FixTextHandle off and started inside
