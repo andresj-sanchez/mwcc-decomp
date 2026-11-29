@@ -564,7 +564,7 @@ static ENode* CRTTI_ParseCast(DeclInfo* di) {
     CParser_GetDeclSpecs(di, FALSE);
     scandeclarator(di);
 
-    if (di->name) {
+    if (di->name != NULL) {
         CError_Error(ERR_ILLEGAL_TYPE_CAST);
     }
 
