@@ -1213,16 +1213,15 @@ extern MOperand func_004C3DD0(char rclass); // a new virtual register (VReg.c: U
 extern MOperand func_004C3C60(VOperand* v);
 extern MOperand func_004C3D50(CInt64 value);
 
-// dst = a op b, a constant b as the immediate
-static inline VOperand emit_binary_immediate(UInt16 op, VOperand* a, CInt64 value) {
+// the instruction dst = a op a constant
+static inline MPCode* make_binary_immediate(UInt16 op, VOperand* a, CInt64 value) {
     MPCode* pc;
 
     pc = func_00480420(op, 3);
     pc->args[0] = func_004C3DD0(0);
     pc->args[1] = func_004C3C60(a);
     pc->args[2] = func_004C3D50(value);
-    appendpcode(data_006246B4, pc);
-    return func_004C3B10(pc->args[0]);
+    return pc;
 }
 
 // dst = a op b in a new register; a constant b becomes the immediate.
@@ -1230,12 +1229,31 @@ VOperand func_0047F740(UInt16 op, VOperand* a, VOperand* b, char rclass) {
     MPCode* pc;
 
     if (b->kind == 3) {
-        return emit_binary_immediate(op, a, b->imm);
+        pc = make_binary_immediate(op, a, b->imm);
+        appendpcode(data_006246B4, pc);
+        return func_004C3B10(pc->args[0]);
     }
     pc = func_00480420(op, 3);
     pc->args[0] = func_004C3DD0(rclass);
     pc->args[1] = func_004C3C60(a);
     pc->args[2] = func_004C3C60(b);
+    appendpcode(data_006246B4, pc);
+    return func_004C3B10(pc->args[0]);
+}
+
+//! @matching_workaround func_0047F740's text again, with one append and return, for func_0047CF50, where the original
+//! has it inline; tried: func_0047F740 itself inline, an inline with a return in each case, func_0047F740 calling this
+static inline VOperand emit_binary_inline(UInt16 op, VOperand* a, VOperand* b, char rclass) {
+    MPCode* pc;
+
+    if (b->kind == 3) {
+        pc = make_binary_immediate(op, a, b->imm);
+    } else {
+        pc = func_00480420(op, 3);
+        pc->args[0] = func_004C3DD0(rclass);
+        pc->args[1] = func_004C3C60(a);
+        pc->args[2] = func_004C3C60(b);
+    }
     appendpcode(data_006246B4, pc);
     return func_004C3B10(pc->args[0]);
 }
@@ -2148,7 +2166,7 @@ VOperand func_0047CF50(VOperand* src, SInt32 value) {
         return func_004C3B10(pc->args[0]);
     }
     tmp = func_004C3BA0(func_0047F680(value), 0);
-    return func_0047F740(0xD7, src, &tmp, 0);
+    return emit_binary_inline(0xD7, src, &tmp, 0);
 }
 
 // src == value, as 0 or 1 in a new register.
