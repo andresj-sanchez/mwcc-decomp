@@ -843,7 +843,7 @@ static void func_004B60F0(MPCode* instr) {
 // the pressure at the block's start, and how often each register is used
 static void func_004B61E0(MPCodeBlock* block) {
     RegClass301 rclass;
-    int i;
+    SInt32 i;
     MPCode* pc;
     MOperand* op;
     int n;
