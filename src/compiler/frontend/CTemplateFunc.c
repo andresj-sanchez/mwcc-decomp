@@ -1465,6 +1465,11 @@ static Boolean CTempl_TypeNeedsDeduction(Type* type) {
                         return TRUE;
 
                     case TEMPLDEP_BITFIELD:
+#if MWCCPSP
+                    case 6:
+                    case 7:
+                    case TEMPLDEP_TYPEOF:
+#endif
                     default:
 #if MWCCPSP
                         CError_FATAL(1479);
@@ -1491,10 +1496,20 @@ static Boolean CTempl_TypeNeedsDeduction(Type* type) {
                 }
                 return result;
 
+#if MWCCPSP
+            case TYPEARRAY:
+                type = TPTR_TARGET(type);
+                continue;
+
+            case TYPEPOINTER:
+                type = TPTR_TARGET(type);
+                continue;
+#else
             case TYPEPOINTER:
             case TYPEARRAY:
                 type = TPTR_TARGET(type);
                 continue;
+#endif
 
             case TYPEFUNC:
                 result = FALSE;
