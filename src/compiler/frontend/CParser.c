@@ -3620,7 +3620,7 @@ static void CParser_ParseTypeOf(DeclInfo* declinfo) {
         memclrw(&subdi, sizeof(DeclInfo));
         CParser_GetDeclSpecs(&subdi, FALSE);
         scandeclarator(&subdi);
-        if (subdi.name) {
+        if (subdi.name != NULL) {
             CError_Error(ERR_DECLARATION_SYNTAX_ERROR);
         }
 
@@ -3641,10 +3641,12 @@ static void CParser_ParseTypeOf(DeclInfo* declinfo) {
             TypeTemplDep* ttempl = CDecl_NewTemplDepType((TypeTemplDepType)TEMPLDEP_TYPEOF);
             ttempl->u.typeofexpr = CInline_CopyExpression(expr, CopyModeGlobal);
             TypedefDeclInfo(declinfo, TYPE(ttempl), 0);
-            return;
+        } else {
+            TypedefDeclInfo(declinfo, expr->rtype, expr->flags & ENODE_FLAG_QUALS);
         }
+#else
+            TypedefDeclInfo(declinfo, expr->rtype, expr->flags & ENODE_FLAG_QUALS);
 #endif
-        TypedefDeclInfo(declinfo, expr->rtype, expr->flags & ENODE_FLAG_QUALS);
     }
 }
 
