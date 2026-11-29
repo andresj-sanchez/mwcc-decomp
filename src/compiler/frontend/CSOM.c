@@ -651,9 +651,8 @@ static SOMAncestor* CSOM_FindAddAncestor(
         }
     }
 
-    if (gen->ancestors) {
+    if ((ancestor = gen->ancestors) != NULL) {
         index = 1;
-        ancestor = gen->ancestors;
         while (ancestor->next) {
             index++;
             ancestor = ancestor->next;
