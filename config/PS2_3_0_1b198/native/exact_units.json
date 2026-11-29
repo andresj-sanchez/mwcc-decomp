@@ -1516,7 +1516,6 @@
    "-DMWCCPS2_BUILD=198",
    "-DVERSION=4",
    "-DMWCCPSP=1",
-   "-Isrc/compiler/optimizer",
    "-Iinclude",
    "-i-",
    "-Iinclude/libc"
