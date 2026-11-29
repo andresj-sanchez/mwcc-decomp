@@ -2486,6 +2486,10 @@ IROLinear* IRO_CheckSideEffect(IROLinear* linear) {
                 return linear;
             }
             if ((result = IRO_CheckSideEffect(linear->u.monadic))) {
+#if MWCCPSP
+        case IROLinearScope:
+            return linear;
+#endif
                 if (linear->nodetype == EINDIRECT && linear->u.monadic->type == IROLinearOperand) {
                     linear->flags &= ~IROLF_Reffed;
                     return linear;
