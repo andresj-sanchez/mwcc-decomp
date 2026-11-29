@@ -63,6 +63,13 @@ BitVector* data_00608B50; // the definitions reaching the current point
 #define VAR_USES(var) (*(IROUse301**)&(var)->uses)
 
 // 0x57B300: free the records of the last run
+static inline void FreeVector(BitVector** bv) {
+    if (*bv != NULL) {
+        IRO_free(*bv);
+        *bv = NULL;
+    }
+}
+
 void func_0057B300(void) {
     IRODef301* def;
     IRODef301* nextdef;
@@ -72,24 +79,20 @@ void func_0057B300(void) {
     for (def = FirstDef; def; def = nextdef) {
         nextdef = def->globalnext;
         if (def->hasVectors && def->x28) {
-            IRO_free(def->x28);
-            def->x28 = NULL;
+            FreeVector(&def->x28);
         }
         IRO_free(def);
     }
     for (use = FirstUse; use; use = nextuse) {
         nextuse = use->globalnext;
         if (use->reachingDefs) {
-            IRO_free(use->reachingDefs);
-            use->reachingDefs = NULL;
+            FreeVector(&use->reachingDefs);
         }
         if (use->hasVectors && use->x24) {
-            IRO_free(use->x24);
-            use->x24 = NULL;
+            FreeVector(&use->x24);
         }
         if (use->hasVectors && use->x28) {
-            IRO_free(use->x28);
-            use->x28 = NULL;
+            FreeVector(&use->x28);
         }
         IRO_free(use);
     }
