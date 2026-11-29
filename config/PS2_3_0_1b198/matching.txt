@@ -1,2 +1,30 @@
 # The units the matching build links from their compiled objects, one source path a line. Each has to stay
 # exact: the build fails when one is not (tools/mwccps2/b198/report.py).
+src/compiler/backend/ScanFloatX86.c
+src/compiler/driver/OptimizerHelpers.c
+src/compiler/driver/ToolHelpers-cc.c
+src/driver/CLIncludeFileCache.c
+src/driver/CLLoadAndCache.c
+src/driver/CLSegs.c
+src/driver/CLStaticMain.c
+src/driver/CLTarg.c
+src/driver/CWParserPluginsPrivate.cpp
+src/driver/ErrMgr.c
+src/driver/FileHandles.c
+src/driver/IO.c
+src/driver/MacFileTypes.c
+src/driver/MemUtils.c
+src/driver/Option.c
+src/driver/OverlayOptions.c
+src/driver/ParserErrors.c
+src/driver/ParserFace.c
+src/driver/ParserHelpers.c
+src/driver/Projects.c
+src/driver/ResourceStrings.c
+src/driver/StaticParserGlue.c
+src/driver/StringUtils.c
+src/driver/Targets.c
+src/driver/TextUtils.c
+src/driver/Utils.c
+src/driver/WarningHelpers.c
+src/psp/backend/MIPSError.c
