@@ -6371,7 +6371,7 @@ static CI_Switch* CInline_PackSwitch(Statement* start, Statement* stmt) {
     SwitchCase* swcase;
     CI_DepCase* dep;
     short numcases;
-    int count;
+    short count;
     CI_Switch* packed;
 
     info = (SwitchInfo*)stmt->label;
@@ -6391,10 +6391,10 @@ static CI_Switch* CInline_PackSwitch(Statement* start, Statement* stmt) {
     packed->defaultlabelID = CInline_GetStatementNumber(start, info->defaultlabel->stmt);
     packed->exprtype = info->exprtype;
 
-    for (swcase = info->cases, count = 0; swcase; swcase = swcase->next, count++) {
-        packed->cases[count].labelID = CInline_GetStatementNumber(start, swcase->label->stmt);
-        packed->cases[count].u.c.min = swcase->min;
-        packed->cases[count].u.c.max = swcase->max;
+    for (swcase = info->cases, numcases = 0; swcase; swcase = swcase->next, numcases++) {
+        packed->cases[numcases].labelID = CInline_GetStatementNumber(start, swcase->label->stmt);
+        packed->cases[numcases].u.c.min = swcase->min;
+        packed->cases[numcases].u.c.max = swcase->max;
     }
 
     for (dep = info->depcases, numcases = packed->numcases; dep; dep = dep->next, numcases++) {
