@@ -2060,7 +2060,7 @@ static OVClass* CClass_FindOVClass(OVClass* ovclass, TypeClass* tclass, SInt32 o
         return ovclass;
     }
 
-    for (ovbase = ovclass->bases; ovbase; ovbase = ovbase->next) {
+    for (ovbase = ovclass->bases; ovbase != NULL; ovbase = ovbase->next) {
         if ((ovclass = CClass_FindOVClass(ovbase->ovclass, tclass, offset))) {
             return ovclass;
         }
@@ -2277,7 +2277,11 @@ static TypeMemberFunc* CClass_GetCovariantType(TypeMemberFunc* tmethod, Type* ty
     TypePointer* tptr;
     TypeMemberFunc* result;
 
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 181
     CError_ASSERT(1724, IS_TYPE_METHOD(tmethod) && IS_TYPE_POINTER_ONLY(tmethod->functype));
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 0
 
     tptr = galloc(sizeof(TypePointer));
     *tptr = *TYPE_POINTER(tmethod->functype);
@@ -2677,7 +2681,7 @@ void CClass_CheckOverrides(TypeClass* tclass) {
     cclass_root = tree;
 
     CClass_OverrideOVClassTree(tree);
-    if (CClass_CheckClass(tree, FALSE)) {
+    if (CClass_CheckClass(tree, FALSE) != NULL) {
         tclass->flags |= CLASS_ABSTRACT;
     }
 
@@ -2697,7 +2701,11 @@ void CClass_CheckOverrides(TypeClass* tclass) {
         }
 
         if (object->datatype == DVFUNC) {
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 181
             CError_ASSERT(2175, IS_TYPE_FUNC(object->type));
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 0
             if (TYPE_FUNC(object->type)->flags & FUNC_COVARIANT) {
                 objlist = CClass_DeclareCovariantFuncs(objlist, object, tclass);
             }
