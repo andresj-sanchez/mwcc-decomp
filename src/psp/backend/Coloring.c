@@ -40,7 +40,7 @@ typedef struct IGNode {
     IGEdge* edges; // +0x1C
 } IGNode; // 0x20
 
-extern char data_00625ECC; // register class being colored
+extern RegClass301 data_00625ECC; // register class being colored
 extern IGNode* data_0062520C; // interference graph nodes
 extern SInt32 data_00624744[7]; // first node of the class (after the physical registers)
 extern SInt32 data_00625A98[7]; // nodes in the class

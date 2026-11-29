@@ -33,7 +33,7 @@ VarInfo* Registers_GetVarInfo(Object* obj) {
 #include "compiler/CMachine.h"
 #include "compiler/types.h"
 
-extern char data_00625ECC; // register class being colored (Coloring.c)
+extern RegClass301 data_00625ECC; // register class being colored (Coloring.c)
 
 // 0x4727F0: is obj a data object that must live in a quadword (128-bit)
 // register? (b210's data objects carry a VarInfo at +0x3C)
