@@ -4571,10 +4571,10 @@ void func_004951F0(ENode* expr, void* target, VOperand* out) {
         dbl.d = expr->data.floatval.data.value;
 #if MWCCPS2
         // b210 (0x49F940): the double's bits in the low 64 of the 128-bit constant
-        c.hi = 0;
-        c.mid[0] = 0;
-        c.mid[1] = dbl.w[1];
         c.lo = dbl.w[0];
+        c.mid[1] = dbl.w[1];
+        c.mid[0] = 0;
+        c.hi = 0;
 #else
         c.lo = dbl.w[0];
         c.hi = dbl.w[1];
