@@ -916,17 +916,17 @@ src/psp/backend/MIPSError.c:
 	.data start:0x005E95DD end:0x005E95E9
 # CBrowse x23, our own assertions name CBrowse.c
 src/compiler/frontend/CBrowse.c:
-	.text start:0x004D1F90 end:0x004D4D70
-	.data start:0x005E95E9 end:0x005E9985
-	.rdata start:0x005BFC5C end:0x005C0310
+	.text start:0x004D1F90 end:0x004D39A0
+	.data start:0x005E95E9 end:0x005E95F7
 	.bss start:0x0061B998 end:0x0061B9CC
-# CPreprocess.c: original Ghidra body at 0x4D4D70 is
-# CPrep_PreprocessDumpFileInfo; separate E8-backed newline function at
-# 0x4D4FC0 corresponds to mweppc's CPrep_PreprocessDumpNewLine.
-# 0x4D4D70 body includes internal branch continuations 0x4D4DF0 and
-# 0x4D4F6A; neither is another callable entry. 15 NOPs to 0x4D5000.
+# CPreprocess.c from 0x4D39A0: CBrowse_Setup is CBrowse's last function (0x4D38B0, 0xE3 bytes), and from there
+# on every function is the GameCube compiler's CPreprocess.c (CPrep_Preprocess, CPrep_DumpString,
+# CPrep_DumpWString, CPrep_PreprocessDumpFileInfo, CPrep_PreprocessDumpNewLine). Their code references the .data
+# from 0x5E95F7 on and all of the .rdata; CBrowse's references only the first 0xE bytes of the .data, and the .bss.
 src/compiler/frontend/CPreprocess.c:
-	.text start:0x004D4D70 end:0x004D5000
+	.text start:0x004D39A0 end:0x004D5000
+	.data start:0x005E95F7 end:0x005E9985
+	.rdata start:0x005BFC5C end:0x005C0310
 # IroPointerAnalysis x174, our own assertions name IroPointerAnalysisADTs.c
 src/ps2/optimizer/IroPointerAnalysisADTs.c:
 	.text start:0x004D5000 end:0x004EC8AB
