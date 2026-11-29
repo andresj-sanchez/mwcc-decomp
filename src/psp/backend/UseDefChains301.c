@@ -104,14 +104,13 @@ void func_0053D330(void) {
     MPCodeBlock* block;
     MPCode* pcode;
 
-    objectusedeflist = NULL;
-    objectusedefs = objectusedeflist;
+    objectusedefs = objectusedeflist = NULL;
     for (block = data_00624FD0; block; block = block->next) {
         for (pcode = block->first; pcode; pcode = pcode->next) {
             if (pcode->flags & 6) {
                 if (pcode->alias) {
-                    if ((pcode->alias->type != AliasType_ObjectPart &&
-                         pcode->alias->type != AliasType_Object) ||
+                    if (!(pcode->alias->type == AliasType_ObjectPart ||
+                          pcode->alias->type == AliasType_Object) ||
                         pcode->alias->size != func_0048FBE0(pcode->op)) {
                         pcode->flags |= 0x20;
                     }
@@ -508,7 +507,8 @@ void func_0053C370(void) {
         for (i = 0; i < data_00624D40; i++) {
             if ((block = data_00625418[i])) {
                 udi = &usedefinfo[block->number];
-                if ((preds = block->predecessors) && preds->from) {
+                preds = block->predecessors;
+                if (preds && preds->from) {
                     defin = udi->defin;
                     bitvectorcopy(defin, usedefinfo[preds->from->number].defout, number_of_Defs);
                     for (preds = preds->nextpred; preds && preds->from; preds = preds->nextpred) {
@@ -531,7 +531,7 @@ void func_0053C290(void) {
     UseDefInfo301* udi;
     MPCodeBlock* block;
     UInt32* useout;
-    int i;
+    SInt32 i;
     int changed;
 
     changed = TRUE;
@@ -541,7 +541,8 @@ void func_0053C290(void) {
         while (i) {
             if ((block = data_00625418[--i])) {
                 udi = &usedefinfo[block->number];
-                if ((succs = block->successors) && succs->block) {
+                succs = block->successors;
+                if (succs && succs->block) {
                     useout = udi->useout;
                     bitvectorcopy(useout, usedefinfo[succs->block->number].usein, number_of_Uses);
                     for (succs = succs->next; succs && succs->block; succs = succs->next) {
