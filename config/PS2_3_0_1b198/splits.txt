@@ -176,7 +176,7 @@ src/msl/ps2/runinit.c:
 # the Wii-paired 0x410B70 is a branch inside the writer, not a function start.
 src/msl/direct_io.c:
 	.text start:0x00410A20 end:0x00410DB0
-src/msl/ps2/wchar_io.c:
+src/msl/wchar_io.c:
 	.text start:0x00410DB0 end:0x00410E19
 	.rdata start:0x005BB72C end:0x005BB738
 
@@ -234,11 +234,11 @@ src/msl/ansifp_x86.c:
 	.text start:0x00410600 end:0x004108F0
 # Mbstring x3, the Wii compiler's module of the same name (mbtowc, wctomb, wcstombs; the UTF-8
 # converters and the mbr* forms are dead); wcstombs' cold !s/!pwcs return is at 0x410A10
-src/msl/ps2/mbstring.c:
+src/msl/mbstring.c:
 	.text start:0x004108F0 end:0x00410A20
 # Ctype x3, the Wii compiler's module of the same name (isalpha, tolower, toupper through the thread-local
 # C locale's maps); the rest of ctype.c is inlined by the headers; the next function is at 0x414B00
-src/msl/ps2/ctype.c:
+src/msl/ctype.c:
 	.text start:0x00414A70 end:0x00414B00
 
 # Strtoul x1, the Wii compiler's module of the same name (__strtoul, the scanner the wchar
@@ -465,7 +465,7 @@ src/msl/ps2/ThreadLocalData.c:
 
 # Misc_io x2, the Wii compiler's module of the same name (clearerr, __stdio_atexit; its feof and ferror are
 # inlined by the headers and perror was stripped in the original's link, so only the two remain)
-src/msl/ps2/misc_io.c:
+src/msl/misc_io.c:
 	.text start:0x004153B0 end:0x004153D0
 # File_pos x4, the Wii compiler's module of the same name (_ftell, ftell, _fseek, fseek; fgetpos,
 # fsetpos and rewind are dead); the shipped library's _fseek has no < 0 clamp on SEEK_CUR's _ftell
@@ -1205,7 +1205,7 @@ src/compiler/optimizer/IroBitVect.c:
 src/msl/bsearch.c:
 	.text start:0x005B3830 end:0x005B3910
 # MSL qsort: Wii-paired PE-called heapsort
-src/msl/qsort.c:
+src/msl/qsort_g.c:
 	.text start:0x005B3910 end:0x005B3AB0
 # IroCounterLoop: five original PE-call entries corroborated by Wii CodeView object pairing
 src/compiler/optimizer/IroCounterLoop.c:
