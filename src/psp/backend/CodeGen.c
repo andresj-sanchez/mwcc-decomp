@@ -832,19 +832,6 @@ void CodeGen_UpdateOptimizerOptions(void) {
     );
     void func_00435300(void);
 
-    // 0x4336B0, 0x4336C0: a bad register number, a bad token
-    __declspec(noinline) static int ps2_pragma_badregister(void) {
-        CPrep_Error(55);
-        skipendofline();
-        return 0;
-    }
-
-    __declspec(noinline) static int ps2_pragma_badtoken(void) {
-        CPrep_Error(6);
-        skipendofline();
-        return 0;
-    }
-
     // 0x433660: #pragma vu0_max_used_nvreg n (0..25)
     int ps2_pragma_vu0maxusednvreg(void) {
         SInt16 token;
@@ -861,13 +848,17 @@ void CodeGen_UpdateOptimizerOptions(void) {
         if (token == TK_INTCONST) {
             reg = tkintconst.lo;
             if (reg < 0 || reg > 25) {
-                return ps2_pragma_badregister();
+                CPrep_Error(55);
+                skipendofline();
+                return 0;
             }
             copts.function_align16 = reg;
             func_004621F0();
             return 1;
         }
-        return ps2_pragma_badtoken();
+        CPrep_Error(6);
+        skipendofline();
+        return 0;
     }
 
     // 0x4336D0: #pragma vu0_register_number n (0..32) | reset
@@ -882,29 +873,23 @@ void CodeGen_UpdateOptimizerOptions(void) {
             skipendofline();
             return 0;
         }
-        token = plex();
-        if (token == TK_INTCONST) {
+        if ((token = plex()) == TK_INTCONST) {
             reg = tkintconst.lo;
             if (reg < 0 || reg > 32) {
-                goto badregister;
+                CPrep_Error(55);
+                skipendofline();
+                return 0;
             }
             copts.vu0_register_number = reg;
             copts.enable_vu0_registers = TRUE;
             func_004621F0();
             return 1;
-        } else if (token == TK_IDENTIFIER) {
-            if (!strcmp(tkidentifier->name, "reset")) {
-                copts.vu0_register_number = 32;
-                copts.enable_vu0_registers = TRUE;
-                return 1;
-            }
         }
-        goto badtoken;
-badregister:
-        CPrep_Error(55);
-        skipendofline();
-        return 0;
-badtoken:
+        if (token == TK_IDENTIFIER && !strcmp(tkidentifier->name, "reset")) {
+            copts.vu0_register_number = 32;
+            copts.enable_vu0_registers = TRUE;
+            return 1;
+        }
         CPrep_Error(6);
         skipendofline();
         return 0;
