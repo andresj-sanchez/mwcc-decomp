@@ -5613,7 +5613,11 @@ static void CPrep_PragmaOnce(void) {
         NameSpaceObjectList* list;
         short t;
 
-        if (cparamblkptr->preprocess) {
+#if MWCCPSP
+        if (preprocessing_only) {
+#else
+    if (cparamblkptr->preprocess) {
+#endif
             skipendofline();
             return;
         }
@@ -5882,7 +5886,11 @@ done:
     static void pragma_overload(void) {
         Object* obj;
 
-        if (cparamblkptr->preprocess) {
+#if MWCCPSP
+        if (preprocessing_only) {
+#else
+    if (cparamblkptr->preprocess) {
+#endif
             skipendofline();
             return;
         }
