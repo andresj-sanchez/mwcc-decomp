@@ -1,6 +1,7 @@
 #include "compiler/mwcc_core.h"
 #include "compiler/common.h"
 #include "psp/BE.h"
+#include "psp/PCodeInfo.h"
 #include "compiler/Alias.h"
 #include "compiler/CError.h"
 #include "compiler/objects.h"
@@ -86,17 +87,12 @@ void func_00480230(SInt16 align, void* unk) {
 #endif
 
 // branch_always: an unconditional branch ends the block.
-//! @matching_workaround opt_propagation off keeps op in a register; tried: an inline helper with a short or an int
-//! parameter, op as UInt16 or int, op assigned apart from its declaration, do while (0)
-#pragma push
-#pragma opt_propagation off
 void func_00480710(MPCodeLabel* label) {
-    SInt16 op = 0x39;
+    Opcode op = PC_B;
     emitpcode(op, label);
     pcbranch(data_006246B4, label, 0);
     makepcblock();
 }
-#pragma pop
 
 extern MOperand func_004C3D90(SInt32 value); // an immediate operand
 
@@ -170,7 +166,7 @@ void func_00480B40(SInt16 op, SInt16 reg, SInt16 base, Object* obj, SInt32 offse
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
         if (op == OPC(0x467) || op == OPC(0x1D1)) {
 #else
-        if (op == 0x467 || op == 0x1D1) {
+        if (op == PC_LQ_A || op == PC_LQ) {
 #endif
             emitpcode(data_00625E74, reg, home);
         } else {
@@ -179,52 +175,52 @@ void func_00480B40(SInt16 op, SInt16 reg, SInt16 base, Object* obj, SInt32 offse
 #else
         emitpcode(data_00625E48, reg, home);
 #endif
-        return;
-    }
-
-    pc = func_00480420(op, 3);
-    pc->args[0] = reg_operand(reg);
-    pc->args[0].flags = 2;
+    } else {
+        pc = func_00480420(op, 3);
+        pc->args[0] = reg_operand(reg);
+        pc->args[0].flags = 2;
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-    if (op ==
-        (UInt16)((copts.mips_isa >= 2 && (copts.fp_library & 2)) ? MACRO_OP(0x4B)
-                                                                 : MACRO_OP(0x48))) {
+        if (op ==
+            (UInt16)((copts.mips_isa >= 2 && (copts.fp_library & 2)) ? MACRO_OP(0x4B)
+                                                                     : MACRO_OP(0x48))) {
 #else
-    if (op ==
-        (UInt16)((copts.mips_isa >= 2 && (copts.fp_library & 2)) ? MACRO_OP(0x4B)
-                                                                 : MACRO_OP(0x48))) {
+        if (op ==
+            (UInt16)((copts.mips_isa >= 2 && (copts.fp_library & 2)) ? MACRO_OP(0x4B)
+                                                                     : MACRO_OP(0x48))) {
 #endif
-        pc->args[0].flags |= 0x8000;
-        if (copts.mips_option1A) {
-            pc->args[0].flags |= 0x20;
+            pc->args[0].flags |= 0x8000;
+            if (copts.mips_option1A) {
+                pc->args[0].flags |= 0x20;
+            }
         }
-    }
-    pc->args[1].kind = 4;
-    MOP_SETOBJ(pc->args[1], obj);
-    pc->args[1].value = offset;
-    pc->args[2] = reg_operand(base);
-    pc->args[2].flags = 1;
-    if (obj) {
-        if (obj->datatype == DLOCAL && pc->args[2].reg != data_00625E3E) {
-            pc->alias = make_alias(obj, 0, 0);
-        } else if (obj->datatype == DLOCAL) {
-            pc->alias = make_alias(obj, offset - OBJECT_FRAMEOFFSET(obj), func_0048FBE0(pc->op));
-        } else if (obj->datatype == DDATA) {
-            pc->alias = make_alias(obj, 0, 0);
-        } else {
-            CError_FATAL(96);
+        pc->args[1].kind = 4;
+        MOP_SETOBJ(pc->args[1], obj);
+        pc->args[1].value = offset;
+        pc->args[2] = reg_operand(base);
+        pc->args[2].flags = 1;
+        if (obj) {
+            if (obj->datatype == DLOCAL && pc->args[2].reg != data_00625E3E) {
+                pc->alias = make_alias(obj, 0, 0);
+            } else if (obj->datatype == DLOCAL) {
+                pc->alias =
+                    make_alias(obj, offset - OBJECT_FRAMEOFFSET(obj), func_0048FBE0(pc->op));
+            } else if (obj->datatype == DDATA) {
+                pc->alias = make_alias(obj, 0, 0);
+            } else {
+                CError_FATAL(96);
+            }
         }
+        if (!pc->alias) {
+            pc->flags |= 0x20;
+        }
+        if (obj && is_volatile_object(obj)) {
+            pc->flags |= 0x80;
+        }
+        if (obj && is_const_object(obj)) {
+            pc->flags |= 0x40;
+        }
+        appendpcode(data_006246B4, pc);
     }
-    if (!pc->alias) {
-        pc->flags |= 0x20;
-    }
-    if (obj && is_volatile_object(obj)) {
-        pc->flags |= 0x80;
-    }
-    if (obj && is_const_object(obj)) {
-        pc->flags |= 0x40;
-    }
-    appendpcode(data_006246B4, pc);
 }
 
 // Store floating-point register reg to obj+offset addressed from base.
