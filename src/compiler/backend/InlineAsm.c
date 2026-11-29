@@ -1266,6 +1266,14 @@ void InlineAsm_Assemble(void) {
     copts.cplusplus = data_00625FD6;
 }
 
+#if !(MWCCPS2 && MWCCPS2_BUILD < 198)
+//! @matching_workaround the const parameter keeps the test's load of the object apart from the call's; tried: the test
+//! written in place, as nested ifs, negated, through a local, through helpers without const
+static inline Boolean InlineAsm_IsLocalObject(const Object* obj) {
+    return obj && obj->datatype == DLOCAL;
+}
+#endif
+
 void InlineAsm_PackAsmStatement(Statement* stmt, Statement* first, void** output, SInt32* outsize) {
     MAsmInstruction* src;
     MAsmInstruction* dest;
@@ -1287,7 +1295,7 @@ void InlineAsm_PackAsmStatement(Statement* stmt, Statement* first, void** output
 #if MWCCPS2 && MWCCPS2_BUILD < 198 // b145 converts every object operand
                 op->u.reg.object = (Object*)CInline_GetLocalID(op->u.reg.object);
 #else
-                if (op->u.obj.obj && op->u.obj.obj->datatype == DLOCAL) {
+                if (InlineAsm_IsLocalObject(op->u.obj.obj)) {
                     op->u.reg.object = (Object*)CInline_GetLocalID(op->u.reg.object);
                 }
 #endif
