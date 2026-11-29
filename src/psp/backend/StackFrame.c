@@ -46,7 +46,7 @@ extern SInt16 data_00625E3E; // frame register
 // register means the function needs a frame.
 void func_0048F630(MPCode* pc) {
     int i;
-    SInt32 pad;
+    int pad;
 
 #if MWCCPS2
     pad = copts.mips_long64 ? ALIGN_FRAME(data_00624FCC) - data_00624FCC : 0;
