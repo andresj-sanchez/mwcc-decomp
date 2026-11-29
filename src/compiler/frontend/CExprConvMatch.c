@@ -1518,7 +1518,7 @@ static Boolean CExpr_UserConversionMatch(
         bindReference = FALSE;
     }
 
-    if (CExpr_UserConversion(expr, type2, qual2, result, FALSE, FALSE, bindReference)) {
+    if (CExpr_UserConversion(expr, type2, qual2, result, FALSE, FALSE, bindReference) != NULL) {
         return TRUE;
     }
 
