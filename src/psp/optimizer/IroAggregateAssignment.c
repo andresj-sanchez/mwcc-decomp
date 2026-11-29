@@ -101,13 +101,13 @@ Type* func_0057F9E0(MemberIter* iter) {
         if (iter->member) {
             return ((StructMember*)iter->member)->type;
         }
-        return NULL;
-    }
-    if (iter->base) {
-        return TYPE(iter->base->base);
-    }
-    if (iter->member) {
-        return ((ObjMemberVar*)iter->member)->type;
+    } else {
+        if (iter->base) {
+            return TYPE(iter->base->base);
+        }
+        if (iter->member) {
+            return ((ObjMemberVar*)iter->member)->type;
+        }
     }
     return NULL;
 }
