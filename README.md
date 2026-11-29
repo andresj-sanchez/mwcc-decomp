@@ -89,6 +89,20 @@ directory to another, and 845 follow an operand's rclass/flags left over on the 
 them; copy propagation tests `flags & 8`). Replaying the words the original reads there into the native makes all 845
 match (`tools/mwccps2/b198/residue/` and `tools/mwccps2/b198/corpus-ub.txt`).
 
+The matching build checks b198's code against the original as a whole, the way the GameCube versions are checked:
+
+```sh
+python3 tools/mwccps2/b198/configure.py   # build.ninja and objdiff.json, in place of configure.py's
+ninja
+```
+
+It splits the original into one object per original source file (`config/PS2_3_0_1b198/splits.txt` and
+`symbols.txt`, with delink), compiles each unit this tree has with the command line `tools/exact` gives it, compares
+each with objdiff and checks where every relocation and case table points (`build/PS2_3_0_1b198/report.json`), then
+links the original back together, the units in `config/PS2_3_0_1b198/matching.txt` from their compiled objects, and
+checks it against its SHA-1. `tools/mwccps2/b198/names.py --write`, after `tools/exact/exact.py b198`, gives
+`symbols.txt` the names the sources use and the exact functions' lengths.
+
 ## mwccps2 builds 69 and 52 (Silent Hill 3, Monster Hunter)
 
 ```sh
