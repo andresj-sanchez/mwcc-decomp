@@ -1022,13 +1022,19 @@ void IRO_WalkTree(IROLinear* linear, IROWalkTreeFunc func) {
 
 // 0x5531A0: 3.0.1's tree walk with an argument: the node before its
 // operands when pre is set, and after them
-void func_005531A0(IROLinear* linear, IROWalkTreeArgFunc func, Boolean pre, void* arg) {
+//! @matching_workaround a copy of the walk stands for its recursion inlined once; tried: plain recursion, the same with Operand and Scope cases, inline (also expands in IRO_WalkTree and func_005530D0)
+static inline void WalkTreeChild(
+    IROLinear* linear, IROWalkTreeArgFunc func, Boolean pre, void* arg
+) {
     int i;
 
     if (pre) {
         func(linear, TRUE, arg);
     }
     switch (linear->type) {
+        case IROLinearOperand:
+        case IROLinearScope:
+            break;
         case IROLinearOp1Arg:
             func_005531A0(linear->u.monadic, func, pre, arg);
             break;
@@ -1045,6 +1051,40 @@ void func_005531A0(IROLinear* linear, IROWalkTreeArgFunc func, Boolean pre, void
             func_005531A0(linear->u.funccall.callee, func, pre, arg);
             for (i = 0; i < linear->u.funccall.argCount; i++) {
                 func_005531A0(linear->u.funccall.args[i], func, pre, arg);
+            }
+            break;
+        default:
+            break;
+    }
+    func(linear, FALSE, arg);
+}
+
+void func_005531A0(IROLinear* linear, IROWalkTreeArgFunc func, Boolean pre, void* arg) {
+    int i;
+
+    if (pre) {
+        func(linear, TRUE, arg);
+    }
+    switch (linear->type) {
+        case IROLinearOperand:
+        case IROLinearScope:
+            break;
+        case IROLinearOp1Arg:
+            WalkTreeChild(linear->u.monadic, func, pre, arg);
+            break;
+        case IROLinearOp2Arg:
+            WalkTreeChild(linear->u.diadic.left, func, pre, arg);
+            WalkTreeChild(linear->u.diadic.right, func, pre, arg);
+            break;
+        case IROLinearOp3Arg:
+            WalkTreeChild(linear->u.args3.a, func, pre, arg);
+            WalkTreeChild(linear->u.args3.b, func, pre, arg);
+            WalkTreeChild(linear->u.args3.c, func, pre, arg);
+            break;
+        case IROLinearFunccall:
+            WalkTreeChild(linear->u.funccall.callee, func, pre, arg);
+            for (i = 0; i < linear->u.funccall.argCount; i++) {
+                WalkTreeChild(linear->u.funccall.args[i], func, pre, arg);
             }
             break;
         default:
@@ -2446,6 +2486,10 @@ IROLinear* IRO_HasSideEffect(IROLinear* linear) {
             } else {
                 return IRO_HasSideEffect(linear->u.args3.c);
             }
+#if MWCCPSP
+        case IROLinearScope:
+            return linear;
+#endif
         case IROLinearFunccall:
             return linear;
         default:
@@ -2486,10 +2530,6 @@ IROLinear* IRO_CheckSideEffect(IROLinear* linear) {
                 return linear;
             }
             if ((result = IRO_CheckSideEffect(linear->u.monadic))) {
-#if MWCCPSP
-        case IROLinearScope:
-            return linear;
-#endif
                 if (linear->nodetype == EINDIRECT && linear->u.monadic->type == IROLinearOperand) {
                     linear->flags &= ~IROLF_Reffed;
                     return linear;
