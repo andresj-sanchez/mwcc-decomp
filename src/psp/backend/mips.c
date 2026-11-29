@@ -4,6 +4,7 @@
 #include "compiler/CParser.h"
 #include "compiler/types.h"
 #include "psp/BE.h"
+#include "psp/PCodeInfo.h"
 #include "compiler/CInt64.h"
 #include "compiler/Alias.h"
 #include "compiler/objects.h"
@@ -415,7 +416,7 @@ void func_00480230(SInt16 align, void* unk) {
     MPCode* p;
     UInt16 first;
     UInt16 second;
-    UInt16 op;
+    Opcode op;
 
     pc = data_006246B4->last;
     op = pc->op;
