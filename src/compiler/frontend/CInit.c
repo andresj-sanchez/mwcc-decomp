@@ -4868,8 +4868,8 @@ void func_00504E90(ENode* expr) {
 
     CError_ASSERT(6880, IS_TYPE_POINTER_ONLY(expr->rtype));
     wide = TPTR_TARGET(expr->rtype)->size != 1;
-    data = expr->data.string.data;
     size = expr->data.string.size;
+    data = expr->data.string.data;
     obj = CParser_NewCompilerDefDataObject();
     obj->name = CParser_GetUniqueName();
     if (wide) {
