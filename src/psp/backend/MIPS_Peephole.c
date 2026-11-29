@@ -1342,7 +1342,7 @@ int func_005486E0(MPCode* pc) {
     if (pc->args[2].reg != p->args[2].reg) {
         return 0;
     }
-    if (pc->args[1].value2 == p->args[1].value2 && pc->args[1].value == p->args[1].value) {
+    if (MOP_OBJ(pc->args[1]) == MOP_OBJ(p->args[1]) && pc->args[1].value == p->args[1].value) {
         if (kind == 1) {
             pc->op = data_00625E48;
         } else if (kind == 2) {
