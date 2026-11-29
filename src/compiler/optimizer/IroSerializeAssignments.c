@@ -21,14 +21,13 @@ void ps2_serialize_assignment_5A22F0(IROLinear* expr, IROLinear* before) {
     IROList trailing;
     Object* temporary;
     IROLinear* node;
-    UInt8 type;
 
     IRO_InitList(&first);
     IRO_InitList(&duplicated);
     IRO_InitList(&trailing);
-    type = expr->type;
-    node = expr->u.monadic;
-    if (type == IROLinearOp1Arg && (expr->nodetype == EPOSTINC || expr->nodetype == EPOSTDEC)) {
+    node = expr->type == IROLinearOp1Arg ? expr->u.monadic : expr->u.diadic.left;
+    if (expr->type == IROLinearOp1Arg &&
+        (expr->nodetype == EPOSTINC || expr->nodetype == EPOSTDEC)) {
         temporary = create_temp_object(IRO_UnqualifiedType(node->rtype));
         IRO_FindVar(temporary, TRUE, TRUE);
         IRO_DuplicateExpr(node, &first);
