@@ -561,33 +561,21 @@ extern SInt32 func_004901D0(MPCode* pc); // keep this single definition?
 
 // Record each virtual register's single defining instruction.
 void func_004B3800(void) {
-    RegClass301 rclass;
-    UInt32 n;
     UInt32 i;
     MPCodeBlock* block;
     MPCode* pc;
     MOperand* op;
-    SInt32 k;
+    UInt32 n;
     IGNode* node;
 
-    rclass = data_00625ECC;
-    n = data_00625A98[rclass];
+    n = data_00625A98[data_00625ECC];
     for (block = data_00624FD0; block; block = block->next) {
         for (pc = block->last; pc; pc = pc->prev) {
-            k = pc->argcount;
-            op = pc->args;
-            while (k--) {
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
+            for (i = pc->argcount, op = pc->args; i--; op++) {
                 if (op->kind == 0 &&
                     op->rclass == data_00625ECC &&
                     (op->flags & 2) &&
-                    op->reg >= data_00624744[rclass]) {
-#else
-                if (op->kind == 0 &&
-                    op->rclass == data_00625ECC &&
-                    (op->flags & 2) &&
-                    op->reg >= data_00624744[rclass]) {
-#endif
+                    op->reg >= data_00624744[data_00625ECC]) {
                     node = &data_0062520C[op->reg];
                     if (!(node->flags & 0x30) && !(node->flags & 0x40)) {
                         if (!node->def) {
@@ -598,7 +586,6 @@ void func_004B3800(void) {
                         }
                     }
                 }
-                op++;
             }
         }
     }
