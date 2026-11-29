@@ -82,7 +82,9 @@
 #define IRO_ASSERT_MSG(line, expr, text) ((void)0)
 #endif
 
+#if !(MWCCPS2 && !MWCC_CORE)
 #pragma pack(push, 2)
+#endif
 typedef struct EvalExprAction3Params {
     LocationSetSet* set;
     Stack** stackPtr;
@@ -185,9 +187,13 @@ typedef struct GetPTFActionParams {
     PartialTransferFunction* contextPTF;
     PartialTransferFunction* match;
 } GetPTFActionParams;
+#if !(MWCCPS2 && !MWCC_CORE)
 #pragma pack(pop)
+#endif
 
+#if !(MWCCPS2 && !MWCC_CORE)
 #pragma pack(push, 2)
+#endif
 typedef struct LookupLinearExprActionParams {
     Object* proc;
     Type* indirectType;
@@ -207,13 +213,17 @@ typedef struct GetFunctionDepsOrKillsActionParams {
     ParamMappingFunction* map;
     ObjectList** list;
 } GetFunctionDepsOrKillsActionParams;
+#if !(MWCCPS2 && !MWCC_CORE)
 #pragma pack(pop)
+#endif
 
 typedef enum CreateNewParamObjects {
     CREATE_NEW_PARAM_OBJECTS_FALSE,
     CREATE_NEW_PARAM_OBJECTS_TRUE
 } CreateNewParamObjects;
+#if !(MWCCPS2 && !MWCC_CORE)
 #pragma pack(push, 2)
+#endif
 
 typedef struct EvalMeetActionParams {
     Object* proc;
@@ -244,7 +254,9 @@ typedef struct AssignEachInPointsToFunctionActionParams {
     PartialTransferFunction* ptf;
     Boolean result;
 } AssignEachInPointsToFunctionActionParams;
+#if !(MWCCPS2 && !MWCC_CORE)
 #pragma pack(pop)
+#endif
 
 static void UpdatePTFDomain(void* home);
 static Object* GetLocalObject(PALocalVar* local, Object* proc, Boolean searchArgs);
@@ -1656,7 +1668,11 @@ static void MatchPTFAction1(PointsToEntry* tgtPTE, void* refcon) {
             if (kind == PAMEMORYBLOCKKIND_LOCALVAR) {
                 MatchPTFHelper(loc, locs, params->proc, params->mapCopy, params->ptfCopy);
             } else if (kind != PAMEMORYBLOCKKIND_EXTENDEDPARAM) {
+#if MWCCPS2 && !MWCC_CORE
+                CError_FATAL(2467);
+#else
                 CError_FATAL(2546);
+#endif
             }
         }
     }
@@ -5288,7 +5304,11 @@ static void LookupLinearExprAction(LocationSet* loc, void* refcon) {
     IRO_ASSERT(6923, params->indirectType != NULL);
     IRO_ASSERT(6924, params->list != NULL);
 
+#if MWCCPS2 && !MWCC_CORE
+    list = *params->list = IRO_gmalloc(sizeof(IROListNode));
+#else
     list = *params->list = IRO_malloc(sizeof(IROListNode));
+#endif
     IRO_InitList(&list->list);
     list->nextList = NULL;
 
@@ -5317,7 +5337,11 @@ void PointerAnalysis_LookupLinearNodePointerExpr(
 
     memset(&params, 0, sizeof(params));
     params.proc = proc;
+#if MWCCPS2 && !MWCC_CORE
+    params.indirectType = IRO_UnqualifiedType(indirect->rtype);
+#else
     params.indirectType = indirect->rtype;
+#endif
     params.list = list;
 
     LocationSetSet_ForEach(set, LookupLinearExprAction, &params);

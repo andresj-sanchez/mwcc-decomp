@@ -570,7 +570,7 @@ HEADER_INLINE void ObjectSet_SimpleAdd(ObjectSet* procList, Object* proc) {
     IRO_ASSERT(574, procList != NULL);
     IRO_ASSERT(575, proc != NULL);
 
-    if (procList->proc) {
+    if (procList->proc != NULL) {
         newProcList = ObjectSet_New();
         ObjectSet_Init(newProcList);
         newProcList->proc = procList->proc;
@@ -848,7 +848,7 @@ HEADER_INLINE void ExtendedParamSet_SimpleAdd(ExtendedParamSet* epList, Extended
     IRO_ASSERT(1056, epList != NULL);
     IRO_ASSERT(1057, ep != NULL);
 
-    if (epList->ep) {
+    if (epList->ep != NULL) {
         ExtendedParamSet* newSet = ExtendedParamSet_New();
         ExtendedParamSet_Init(newSet);
         newSet->ep = epList->ep;
@@ -1103,9 +1103,16 @@ HEADER_INLINE void* PAMemoryBlock_thing(PAMemoryBlock* mb) {
         case PAMEMORYBLOCKKIND_INT:
             return &mb->u.intval;
         case PAMEMORYBLOCKKIND_OTHER:
+#if MWCCPS2 && !MWCC_CORE
+        case PAMEMORYBLOCKKIND_OTHER + 1:
+#endif
             return mb->u.other;
         default:
+#if MWCCPS2 && !MWCC_CORE
+            CError_FATAL(1729);
+#else
             CError_FATAL(1719);
+#endif
             return NULL;
     }
 }
@@ -1977,7 +1984,7 @@ HEADER_INLINE void ParamMappingFunction_Add(ParamMappingFunction* pmf, ParamMapp
     if (!existing) {
         existing = ParamMapping_New();
         ParamMapping_Copy(existing, mapping);
-        if (pmf->mapping) {
+        if (pmf->mapping != NULL) {
             ParamMappingFunction* newPMF = ParamMappingFunction_New();
             ParamMappingFunction_Init(newPMF);
             newPMF->mapping = pmf->mapping;
@@ -2847,7 +2854,7 @@ HEADER_INLINE void PTFList_SimpleAdd(PTFList* ptfList, PartialTransferFunction* 
     IRO_ASSERT(4511, ptfList != NULL);
     IRO_ASSERT(4512, ptf != NULL);
 
-    if (ptfList->ptf) {
+    if (ptfList->ptf != NULL) {
         PTFList* newList = PTFList_New();
         PTFList_Init(newList);
         newList->ptf = ptfList->ptf;
