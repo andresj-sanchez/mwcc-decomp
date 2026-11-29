@@ -1626,8 +1626,8 @@ extern int ps2_pragma_definesection(void); // 0x4338D0
     extern SInt16 data_00625E4A;
     extern SInt16 data_00625E4E;
     extern SInt16 data_00625E72;
-    extern SInt16 data_00625E42;
-    extern SInt16 data_00625E54;
+    extern UInt16 data_00625E42;
+    extern UInt16 data_00625E54;
     extern SInt16 data_00625B6E;
     extern SInt16 data_00625E46;
     extern CompilerLinkerParamBlk cparams;

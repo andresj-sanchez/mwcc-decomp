@@ -4841,7 +4841,7 @@
   "args": [
    "-O4,p",
    "-inline",
-   "auto",
+   "noauto",
    "-sym",
    "off",
    "-Cpp_exceptions",

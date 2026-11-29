@@ -1,6 +1,7 @@
 #include "compiler/mwcc_core.h"
 #include "compiler/common.h"
 #include "psp/BE.h"
+#include "psp/PCodeInfo.h"
 #include "compiler/CError.h"
 #include "compiler/CInt64.h"
 #include "compiler/CMangler.h"
@@ -525,11 +526,6 @@ extern MPCode* makepcode(VarArgShort op, ...);
 BE_NOINLINE void func_004945B0(
     VOperand* src, Type* type, SInt16 shift, SInt16 negate, VOperand* out
 ) {
-#else
-__declspec(noinline) void func_004945B0(
-    VOperand* src, Type* type, SInt16 shift, SInt16 negate, VOperand* out
-) {
-#endif
     VOperand v;
 
     *out = func_0047EBB0(src, (SInt16)(shift & 0x3F), type);
@@ -539,15 +535,14 @@ __declspec(noinline) void func_004945B0(
     }
 }
 #else
-#if MWCCPS2 && !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52)
-// b210/b198 (0x49ECC0): a long long shifts in one 64-bit register as well
 void func_004945B0(VOperand* src, Type* type, SInt16 shift, SInt16 negate, VOperand* out) {
     shift &= 0x3F;
     *out = func_0047EBB0(src, shift, type);
     if (negate) {
-        *out = func_0047F900(IS_TYPE_LL(type) ? 0x83 : 0xB9, out, 0);
+        *out = func_0047F900(IS_TYPE_LL(type) ? PC_DNEGU : PC_NEGU, out, 0);
     }
 }
+#endif
 #else
 void func_004945B0(VOperand* src, Type* type, SInt16 shift, SInt16 negate, VOperand* out) {
     SInt16 n;
@@ -592,7 +587,6 @@ void func_004945B0(VOperand* src, Type* type, SInt16 shift, SInt16 negate, VOper
         *out = v;
     }
 }
-#endif
 #endif
 
 extern void func_0049C250(ENode* cond, CLabel* label, Boolean truth); // conditionalstatement
@@ -868,7 +862,46 @@ extern void func_004A47E0(VOperand* op, int unk, int argno); // pass as a call a
 extern void func_004A4A20(Object* rtfunc); // call
 extern VOperand func_004A46E0(int pair); // the call's result
 
+#if MWCCPS2 && !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52)
+// b210/b198's emit_binary_gpr_instruction (inlined): both operands in registers, op into a new one
+static inline void ps2_emit_binary_gpr(SInt16 op, ENode* left, ENode* right, VOperand* out) {
+    VOperand a;
+    VOperand b;
+
+    func_0049D8D0(left, right, &a, &b, 0);
+    if (a.kind) {
+        func_004A64C0(&a, left->rtype, 0);
+    }
+    if (b.kind) {
+        func_004A64C0(&b, right->rtype, 0);
+    }
+    emitpcode(op, data_00625A98[0]++, a.reg, b.reg);
+    *out = func_004C3B10(data_006246B4->last->args[0]);
+}
+#endif
+
 // ESHL
+#if MWCCPS2 && !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52)
+void func_00497E50(ENode* expr, void* target, VOperand* out) {
+    ENode* left;
+    ENode* right;
+    Type* type;
+    VOperand a;
+
+    left = expr->data.diadic.left;
+    right = expr->data.diadic.right;
+    type = expr->rtype;
+    if (right->type == EINTCONST) {
+        data_005D0140[left->type](left, NULL, &a);
+        if ((a.kind >= 4 || a.kind == 2) && a.kind) {
+            func_004A64C0(&a, left->rtype, 0);
+        }
+        func_004945B0(&a, type, right->data.intval.lo, 0, out);
+    } else {
+        ps2_emit_binary_gpr(IS_TYPE_LL(type) ? PC_DSLLV : PC_SLLV, left, right, out);
+    }
+}
+#else
 void func_00497E50(ENode* expr, void* target, VOperand* out) {
     Type* type;
     ENode* left;
@@ -909,11 +942,35 @@ void func_00497E50(ENode* expr, void* target, VOperand* out) {
     emitpcode(op, data_00625A98[0]++, a.reg, b.reg);
     *out = func_004C3B10(data_006246B4->last->args[0]);
 }
+#endif
 
 extern Object* rt_lshrdi3;
 extern Object* rt_ashrdi3;
 
 // ESHR
+#if MWCCPS2 && !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52)
+void func_00497A90(ENode* expr, void* target, VOperand* out) {
+    ENode* left;
+    ENode* right;
+    Type* type;
+    VOperand a;
+
+    left = expr->data.diadic.left;
+    right = expr->data.diadic.right;
+    type = left->rtype;
+    if (right->type == EINTCONST) {
+        data_005D0140[left->type](left, NULL, &a);
+        if ((a.kind >= 4 || a.kind == 2) && a.kind) {
+            func_004A64C0(&a, left->rtype, 0);
+        }
+        func_00494360(&a, type, right->data.intval.lo, out);
+    } else if (IS_TYPE_LL(type)) {
+        ps2_emit_binary_gpr(is_unsigned(type) ? PC_DSRLV : PC_DSRAV, left, right, out);
+    } else {
+        ps2_emit_binary_gpr(is_unsigned(type) ? PC_SRLV : PC_SRAV, left, right, out);
+    }
+}
+#else
 void func_00497A90(ENode* expr, void* target, VOperand* out) {
     Type* type;
     ENode* left;
@@ -967,6 +1024,7 @@ void func_00497A90(ENode* expr, void* target, VOperand* out) {
         *out = func_004C3B10(data_006246B4->last->args[0]);
     }
 }
+#endif
 
 // Generate both operands, the costlier first; with load, into registers.
 void func_0049D8D0(ENode* left, ENode* right, VOperand* a, VOperand* b, int load) {
@@ -1809,23 +1867,6 @@ extern void func_00490BB0(ENode* expr, SInt16 target, VOperand* out);
 #endif
 
 // EMUL
-#if MWCCPS2 && !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52)
-// b210/b198's emit_binary_gpr_instruction (inlined): both operands in registers, op into a new one
-static inline void ps2_emit_binary_gpr(SInt16 op, ENode* left, ENode* right, VOperand* out) {
-    VOperand a;
-    VOperand b;
-
-    func_0049D8D0(left, right, &a, &b, 0);
-    if (a.kind) {
-        func_004A64C0(&a, left->rtype, 0);
-    }
-    if (b.kind) {
-        func_004A64C0(&b, right->rtype, 0);
-    }
-    emitpcode(op, data_00625A98[0]++, a.reg, b.reg);
-    *out = func_004C3B10(data_006246B4->last->args[0]);
-}
-#endif
 void func_0049A740(ENode* expr, SInt16 target, VOperand* out) {
     ENode* left;
     ENode* right;
@@ -1967,8 +2008,8 @@ extern Object* rt_divdi3;
 extern Object* rt_udivdi3;
 extern Object* rt_l_divs;
 extern Object* rt_l_divu;
-extern SInt16 data_00625E42; // signed divide
-extern SInt16 data_00625E54; // signed divide (long long)
+extern UInt16 data_00625E42; // signed divide
+extern UInt16 data_00625E54; // signed divide (long long)
 VOperand func_0049A5C0(VOperand* src, UInt32 divisor); // unsigned divide by a constant
 VOperand func_0049A430(VOperand* src, SInt32 divisor); // signed divide by a constant
 
@@ -1982,17 +2023,17 @@ void func_00499820(ENode* expr, SInt16 target, VOperand* out) {
     ENode* left;
     ENode* right;
     Type* type;
-    SInt32 n;
-    SInt16 op;
-    SInt16 divop;
-    MPCodeLabel* ok;
-    MPCodeLabel* trap;
     VOperand a;
     VOperand b;
+    int n;
+    int op;
+    int divop;
+    MPCodeLabel* ok;
+    MPCodeLabel* trap;
 
     left = expr->data.diadic.left;
-    right = expr->data.diadic.right;
     type = expr->rtype;
+    right = expr->data.diadic.right;
     if (type->type == TYPEFLOAT) {
         if (type->type == TYPEFLOAT && IS_SOFTFLOAT(type)) {
             func_0049D8D0(left, right, &a, &b, 1);
@@ -2007,7 +2048,7 @@ void func_00499820(ENode* expr, SInt16 target, VOperand* out) {
             func_004A4A20(rt_divdf3);
             *out = func_004A4710(type);
         } else {
-            func_00493FA0(IS_SINGLE(type) ? 0xF3 : 0xF2, left, right, out);
+            func_00493FA0(IS_SINGLE(type) ? PC_DIV_S : PC_DIV_D, left, right, out);
         }
         return;
     }
@@ -2024,7 +2065,8 @@ void func_00499820(ENode* expr, SInt16 target, VOperand* out) {
                 *out = a;
                 return;
             }
-            if ((n = const_log2(right->data.intval)) > 0) {
+            n = const_log2(right->data.intval);
+            if (n > 0) {
                 func_00494360(&a, type, n, out);
                 return;
             }
@@ -2036,8 +2078,8 @@ void func_00499820(ENode* expr, SInt16 target, VOperand* out) {
                 func_004A64C0(&b, right->rtype, 0);
             }
         }
-        op = IS_TYPE_LL(type) ? MACRO_OP(0x33) : MACRO_OP(0x38);
-        divop = IS_TYPE_LL(type) ? 0x7B : 0x7D;
+        op = IS_TYPE_LL(type) ? PC_DDIVU3 : PC_DIVU3;
+        divop = IS_TYPE_LL(type) ? PC_DDIVU : PC_DIVU;
     } else {
         if (right->type == EINTCONST) {
             if (CInt64_Equal(right->data.intval, cint64_zero)) {
@@ -2055,7 +2097,7 @@ void func_00499820(ENode* expr, SInt16 target, VOperand* out) {
                     CError_FATAL(1018);
                 }
 #endif
-                *out = func_0047F900(IS_TYPE_LL(type) ? 0x83 : 0xB9, &a, 0);
+                *out = func_0047F900(IS_TYPE_LL(type) ? PC_DNEGU : PC_NEGU, &a, 0);
                 return;
             }
             n = const_log2(right->data.intval);
@@ -2075,7 +2117,7 @@ void func_00499820(ENode* expr, SInt16 target, VOperand* out) {
             }
         }
         op = IS_TYPE_LL(type) ? data_00625E54 : data_00625E42;
-        divop = IS_TYPE_LL(type) ? 0x7A : 0x7C;
+        divop = IS_TYPE_LL(type) ? PC_DDIV : PC_DIV;
     }
 
 #if MWCCPS2
@@ -2484,15 +2526,15 @@ void func_00493FA0(SInt16 op, ENode* left, ENode* right, VOperand* out) {
 #else
     if (copts.mips_isa >= 4 &&
         copts.mips_option11 &&
-        (op == 0xF2 || op == 0xF3) &&
+        (op == PC_DIV_D || op == PC_DIV_S) &&
         !copts.optimizesize) {
-        emitpcode(op == 0xF3 ? 0x123 : 0x122, r = data_00625A98[1]++, b.reg);
+        emitpcode(op == PC_DIV_S ? PC_RECIP_S : PC_RECIP_D, r = data_00625A98[1]++, b.reg);
 #endif
         if (!one) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             emitpcode(op == OPC(0xF3) ? 0xB5 : 0xB4, data_00625A98[1]++, a.reg, r);
 #else
-            emitpcode(op == 0xF3 ? 0xB5 : 0xB4, data_00625A98[1]++, a.reg, r);
+            emitpcode(op == PC_DIV_S ? PC_MUL_S : PC_MUL_D, data_00625A98[1]++, a.reg, r);
 #endif
         }
     } else {
@@ -3613,7 +3655,7 @@ void ps2_ulltod_4A5C00(Type* type, VOperand* op) {
         conditional = newlabel();
         end = newlabel();
         alternative = newlabel();
-        if (type->type == TYPEFLOAT && type->size == 4) {
+        if (IS_SINGLE(type)) {
             opcode = 0x72;
             opcode2 = 0xED;
         } else {
@@ -3626,8 +3668,8 @@ void ps2_ulltod_4A5C00(Type* type, VOperand* op) {
             alternative->pclabel = (struct PCodeLabel*)makepclabel();
             emitpcode(0x8B, data_00625A98[0]++, previous, 23);
             branch_arg = PS2_LAST_RESULT();
-            func_00479540(0x1A, &branch_arg, alternative);
-            if (type->type == TYPEFLOAT && type->size == 4) {
+            func_00479540(PC_BEQZ, &branch_arg, alternative);
+            if (IS_SINGLE(type)) {
                 ps2_lltof_wide_4A6140(op, &destination);
             } else {
                 ps2_lltod_wide_4A5F00(op, &destination);
@@ -3643,7 +3685,7 @@ void ps2_ulltod_4A5C00(Type* type, VOperand* op) {
         func_0046FA90((MPCodeLabel*)conditional->pclabel);
         emitpcode(0x8A, gpr = data_00625A98[0]++, op->reg, 1);
         scratch = func_0047E650(op, 1);
-        emitpcode(0xBE, gpr, gpr, scratch.reg);
+        emitpcode(PC_OR, gpr, gpr, scratch.reg);
         scratch.reg = gpr;
         scratch = ps2_tofpr64_487210(&scratch);
         emitpcode(opcode, fpr, scratch.reg);
