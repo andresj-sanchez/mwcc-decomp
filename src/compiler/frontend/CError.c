@@ -1590,10 +1590,12 @@ void CError_QualifierCheck(UInt32 qual) {
             CError_Error(ERR_ILLEGAL_USE, "virtual");
             anything = TRUE;
         }
+#if !MWCCPSP
         if (qual & Q_FRIEND) {
             CError_Error(ERR_ILLEGAL_USE, "friend");
             anything = TRUE;
         }
+#endif
         if (qual & Q_IN) {
             CError_Error(ERR_ILLEGAL_USE, "in");
             anything = TRUE;
