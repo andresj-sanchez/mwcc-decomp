@@ -1038,21 +1038,17 @@ void func_00487F60(char* buf) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     if ((m = func_0053E980(buf)) &&
         (def = &data_006115F8[m->opcodes[0]], fmt = def->format, *fmt) == '&') {
-        if (lookahead() == '.') {
 #else
     if ((m = func_0053E980(buf)) && data_006115F8[m->opcodes[0]].format[0] == '&') {
-        if (lookahead() != '.') {
-            data_00625EA1 = 0xF;
-            return;
-        }
 #endif
+        if (lookahead() == '.') {
             tk = lex();
             tk = lex();
             if (tk != TK_IDENTIFIER) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 CError_Error(ASM_ERR(8));
 #else
-            CError_Error(8);
+                CError_Error(8);
 #endif
             }
 #if MWCCPS2
@@ -1060,56 +1056,42 @@ void func_00487F60(char* buf) {
             for (p = tkidentifier->name; *p;) {
                 if (*p == 'x') {
                     data_00625EA1 |= 8;
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     p++;
-#endif
                 } else if (*p == 'y') {
                     data_00625EA1 |= 4;
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     p++;
-#endif
                 } else if (*p == 'z') {
                     data_00625EA1 |= 2;
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     p++;
-#endif
                 } else if (*p == 'w') {
                     data_00625EA1 |= 1;
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     p++;
-#endif
                 } else {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     CError_Error(ASM_ERR(8)); // without advancing
 #else
                     CError_Error(8);
-                    continue;
 #endif
                 }
-#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
-                p++;
-#endif
             }
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
+#else
+            for (p = tkidentifier->name; *p; p++) {
+                if (*p == 'x') {
+                    data_00625EA1 |= 8;
+                } else if (*p == 'y') {
+                    data_00625EA1 |= 4;
+                } else if (*p == 'z') {
+                    data_00625EA1 |= 2;
+                } else if (*p == 'w') {
+                    data_00625EA1 |= 1;
+                } else {
+                    CError_Error(8);
+                }
+            }
+#endif
         } else {
             data_00625EA1 = 0xF;
         }
-#endif
-#else
-        for (p = tkidentifier->name; *p; p++) {
-            if (*p == 'x') {
-                data_00625EA1 |= 8;
-            } else if (*p == 'y') {
-                data_00625EA1 |= 4;
-            } else if (*p == 'z') {
-                data_00625EA1 |= 2;
-            } else if (*p == 'w') {
-                data_00625EA1 |= 1;
-            } else {
-                CError_Error(8);
-            }
-        }
-#endif
         return;
     }
 
@@ -1429,7 +1411,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     OpcodeDef* def = &data_006115F8[opcode];
 #else
-        OpcodeDef* def;
+    OpcodeDef* def;
 #endif
     MAsmInstruction* rec;
     MAsmOperand* operand;
@@ -1440,9 +1422,9 @@ void* func_00488180(UInt16 opcode) {
     char pairplus = 0;
     char flag7 = 0;
 #else
-        char vfpupair;
-        char pairplus;
-        char flag7;
+    char vfpupair;
+    char pairplus;
+    char flag7;
 #endif
     UInt32 i;
 #if MWCCPS2 && MWCCPS2_BUILD < 198
@@ -1458,17 +1440,17 @@ void* func_00488180(UInt16 opcode) {
     if (opcode >= OPC(0x355) && opcode <= OPC(0x3BC)) {
         InlineAsm_SyntaxError(0x105);
 #else
-        def = &data_006115F8[opcode];
-        if (opcode >= 0x37E && opcode <= 0x3E5) {
-            InlineAsm_SyntaxError(0xA2);
+    def = &data_006115F8[opcode];
+    if (opcode >= 0x37E && opcode <= 0x3E5) {
+        InlineAsm_SyntaxError(0xA2);
 #endif
     }
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     if (data_00625E7F && opcode >= OPC(0x3BD)) {
         func_004C5890(0x64);
 #else
-        if (data_00625E7F && opcode >= BE_NUM_OPCODES) {
-            func_004C5890(1);
+    if (data_00625E7F && opcode >= BE_NUM_OPCODES) {
+        func_004C5890(1);
 #endif
     }
     if (data_00625E98 == 0) {
@@ -1476,14 +1458,14 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             func_004C5890(0x66);
 #else
-                func_004C5890(3);
+            func_004C5890(3);
 #endif
         }
     } else if (data_00625E98 == 1 && (def->flags & 0x400000) && copts.warn_inlineasm) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
         func_004C5940(0x65);
 #else
-            func_004C5940(2);
+        func_004C5940(2);
 #endif
     }
 
@@ -1492,7 +1474,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     rec->flags = volatileasm ? 4 : 0;
 #else
-        rec->flags = (volatileasm | data_00625EAC) ? 4 : 0;
+    rec->flags = (volatileasm | data_00625EAC) ? 4 : 0;
 #endif
     rec->nops = 0;
     data_00624810 = 0;
@@ -1504,8 +1486,8 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     for (fmt = def->format, operand = rec->ops; *fmt; fmt++) {
 #else
-        if (*fmt) {
-            do {
+    if (*fmt) {
+        do {
 #endif
         InlineAsm_SkipComment();
         vfpupair = 0;
@@ -1516,7 +1498,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 InlineAsm_SyntaxError(ASM_ERR(0x11));
 #else
-                        InlineAsm_SyntaxError(0x11);
+                    InlineAsm_SyntaxError(0x11);
 #endif
             }
             if (InlineAsm_gccmode && fmt[1] == 'p') {
@@ -1534,23 +1516,23 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             mode = 2, ++fmt;
 #else
-                    fmt++;
-                    mode = 2;
+                fmt++;
+                mode = 2;
 #endif
         } else if (*fmt == '+') {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             mode = 3, ++fmt;
 #else
-                    mode = 3;
-                    fmt++;
+                mode = 3;
+                fmt++;
 #endif
         }
         if (*fmt == '!') {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             mode |= 0x8000, ++fmt;
 #else
-                    mode |= 0x8000;
-                    fmt++;
+                mode |= 0x8000;
+                fmt++;
 #endif
             if (copts.mips_option1A) {
                 mode |= 0x20;
@@ -1566,15 +1548,15 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             vfpupair = 1, fmt++;
 #else
-                    fmt++;
-                    vfpupair = 1;
+                fmt++;
+                vfpupair = 1;
 #endif
             if (*fmt == '+') {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 pairplus = 1, fmt++;
 #else
-                        pairplus = 1;
-                        fmt++;
+                    pairplus = 1;
+                    fmt++;
 #endif
             }
         }
@@ -1582,8 +1564,8 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             flag7 = 1, fmt++;
 #else
-                    fmt++;
-                    flag7 = 1;
+                fmt++;
+                flag7 = 1;
 #endif
         } else if (*fmt == ';') {
             break;
@@ -1595,7 +1577,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     InlineAsm_SyntaxError(ASM_ERR(0x2D));
 #else
-                            InlineAsm_SyntaxError(0x2D);
+                        InlineAsm_SyntaxError(0x2D);
 #endif
                 }
                 tk = lex();
@@ -1605,7 +1587,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     InlineAsm_SyntaxError(ASM_ERR(0x2D));
 #else
-                            InlineAsm_SyntaxError(0x2D);
+                        InlineAsm_SyntaxError(0x2D);
 #endif
                 }
                 tk = lex();
@@ -1621,7 +1603,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     InlineAsm_SyntaxError(ASM_ERR(0xF));
 #else
-                            InlineAsm_SyntaxError(0xF);
+                        InlineAsm_SyntaxError(0xF);
 #endif
                 }
                 tk = lex();
@@ -1631,7 +1613,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     InlineAsm_SyntaxError(ASM_ERR(0x10));
 #else
-                            InlineAsm_SyntaxError(0x10);
+                        InlineAsm_SyntaxError(0x10);
 #endif
                 }
                 tk = lex();
@@ -1707,7 +1689,7 @@ void* func_00488180(UInt16 opcode) {
                 tk = lex();
 #endif
 #else
-                        func_004896F0(operand);
+                    func_004896F0(operand);
 #endif
                 rec->nops++;
                 operand++;
@@ -1717,14 +1699,14 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     func_004890B0(operand, 6, 0, mode);
 #else
-                            func_004890B0(operand, 6, 1, mode);
+                        func_004890B0(operand, 6, 1, mode);
 #endif
                 } else {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     InlineAsm_IntOperand(operand);
 #else
-                            operand->type = 0;
-                            operand->u.imm = InlineAsm_Int64Expression();
+                        operand->type = 0;
+                        operand->u.imm = InlineAsm_Int64Expression();
 #endif
                 }
                 rec->nops++;
@@ -1735,7 +1717,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     func_004890B0(operand, 6, 1, mode);
 #else
-                            func_004890B0(operand, 6, 2, mode);
+                        func_004890B0(operand, 6, 2, mode);
 #endif
                     rec->nops++;
                     operand++;
@@ -1746,7 +1728,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     func_004890B0(operand, 6, 3, mode);
 #else
-                            func_004890B0(operand, 6, 4, mode);
+                        func_004890B0(operand, 6, 4, mode);
 #endif
                     rec->nops++;
                     operand++;
@@ -1766,7 +1748,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 CError_ASSERT(858, vfpupair);
 #else
-                        CError_ASSERT(ASM_LINE(2061, 1038), vfpupair);
+                    CError_ASSERT(ASM_LINE(2061, 1038), vfpupair);
 #endif
             case 'd':
             case 's':
@@ -1777,7 +1759,7 @@ void* func_00488180(UInt16 opcode) {
                 );
                 vfpupair = pairplus = 0;
 #else
-                        func_004890B0(operand, vfpupair ? (pairplus ? 4 : 3) : 0, -1, mode);
+                    func_004890B0(operand, vfpupair ? (pairplus ? 4 : 3) : 0, -1, mode);
 #endif
                 rec->nops++;
                 operand++;
@@ -1804,7 +1786,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 func_004890B0(operand, vfpupair ? (char)5 : (char)1, flag7 ? -1 : -3, mode);
 #else
-                        func_004890B0(operand, vfpupair ? 5 : 1, flag7 ? -1 : -3, mode);
+                    func_004890B0(operand, vfpupair ? 5 : 1, flag7 ? -1 : -3, mode);
 #endif
                 rec->nops++;
                 operand++;
@@ -1823,7 +1805,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 func_004890B0(operand, vfpupair ? (char)5 : (char)1, flag7 ? -1 : -3, mode);
 #else
-                        func_004890B0(operand, vfpupair ? 5 : 1, flag7 ? -1 : -3, mode);
+                    func_004890B0(operand, vfpupair ? 5 : 1, flag7 ? -1 : -3, mode);
 #endif
                 rec->nops++;
                 operand++;
@@ -1833,7 +1815,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     func_004890B0(operand, 6, 2, mode);
 #else
-                            func_004890B0(operand, 6, 3, mode);
+                        func_004890B0(operand, 6, 3, mode);
 #endif
                     rec->nops++;
                     operand++;
@@ -1847,7 +1829,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCCPS2 && MWCCPS2_BUILD < 198
                 func_00489410(operand, 1, mode); // b145: as 'o'
 #else
-                        func_00489410(operand, 0, mode);
+                    func_00489410(operand, 0, mode);
 #endif
                 rec->nops++;
                 operand++;
@@ -1856,9 +1838,9 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 if (vfpupair) {
 #else
-                        if (!vfpupair) {
-                            CError_FATAL(ASM_LINE(2144, 1121));
-                        } else {
+                    if (!vfpupair) {
+                        CError_FATAL(ASM_LINE(2144, 1121));
+                    } else {
 #endif
                     func_00488EB0(operand, 1);
                     rec->nops++;
@@ -1902,7 +1884,7 @@ void* func_00488180(UInt16 opcode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 CError_FATAL(959);
 #else
-                        CError_FATAL(ASM_LINE(2186, 1158));
+                    CError_FATAL(ASM_LINE(2186, 1158));
 #endif
                 break;
         }
@@ -1918,7 +1900,7 @@ if (tk == ',') {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     InlineAsm_SyntaxError(0x105);
 #else
-                InlineAsm_SyntaxError(0xA2);
+            InlineAsm_SyntaxError(0xA2);
 #endif
 }
 if (data_00624810) {
@@ -2379,7 +2361,7 @@ void func_0048AA50(MAsmOperand* op, SInt32 min, SInt32 max) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             n = CInt64_GetULong(&value);
 #else
-                    n = value.lo;
+                n = value.lo;
 #endif
 #else
             qconst = tkintconst;
@@ -2489,23 +2471,21 @@ void func_0048AA50(MAsmOperand* op, SInt32 min, SInt32 max) {
                         if (tk = lex() != ')') {
                             InlineAsm_SyntaxError(ASM_ERR(0x10));
                         } else {
-#endif
-                            tk = lex();
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-                        }
 #else
+                tk = lex();
                 if (tk != ')') {
                     InlineAsm_SyntaxError(0x10);
+                } else {
 #endif
+                            tk = lex();
+                        }
                         return;
                     }
-#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
-                    tk = lex();
-#endif
                 }
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             }
-#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
-        } else if (tk == TK_INTCONST) {
+#else
+    } else if (tk == TK_INTCONST) {
 #endif
 #if MWCCPS2
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
@@ -2874,7 +2854,7 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     } else if (sub == 2 && rclass == 6) {
 #else
-        } else if (sub == 3 && rclass == 6) {
+    } else if (sub == 3 && rclass == 6) {
 #endif
         fields = TRUE;
     } else if (sub == -3 && rclass == 5) {
@@ -2889,9 +2869,9 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
             (!strcmp("at", tkidentifier->name) || !strcmp("AT", tkidentifier->name))) {
             func_004C5890(0x66);
 #else
-            if (!data_00625E98 &&
-                (!strcmp("at", tkidentifier->name) || !strcmp("AT", tkidentifier->name))) {
-                func_004C5890(3);
+        if (!data_00625E98 &&
+            (!strcmp("at", tkidentifier->name) || !strcmp("AT", tkidentifier->name))) {
+            func_004C5890(3);
 #endif
         }
     } else if (tk == '%' && InlineAsm_gccmode) {
@@ -2901,19 +2881,19 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
             CError_Error(ASM_ERR(0x2D));
         } else {
 #else
-            if (tk == TK_INTCONST) {
+        if (tk == TK_INTCONST) {
 #endif
             c = tkintconst;
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             n = CInt64_GetULong(&c);
 #else
-                n = c.lo;
+            n = c.lo;
 #endif
             if (n < 0) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 CError_Error(ASM_ERR(0x2D));
 #else
-                    CError_Error(0x2D);
+                CError_Error(0x2D);
 #endif
             }
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
@@ -2942,7 +2922,7 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 CError_Error(ASM_ERR(0x2D));
 #else
-                    CError_Error(0x2D);
+                CError_Error(0x2D);
 #endif
             }
             if (op->u.gcc.xyzw) {
@@ -2958,7 +2938,7 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             for (p = name; *p; p++) {}
 #else
-                for (p = name; *p; p++) {}
+            for (p = name; *p; p++) {}
 #endif
             p--;
             while (p > name) {
@@ -2968,8 +2948,8 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
                         if (ASM_IS_XYZW(*p)) {
                             *p = 0, --p;
 #else
-                            if ((UInt8)(*p - 'w') <= 3) {
-                                *p-- = 0;
+                        if ((UInt8)(*p - 'w') <= 3) {
+                            *p-- = 0;
 #endif
                         } else {
                             break;
@@ -2979,33 +2959,33 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                             *p = 0, --p;
 #else
-                                *p-- = 0;
+                            *p-- = 0;
 #endif
                         } else if (*p == 'y' && ((signed char)data_00625EA1 & 4)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                             *p = 0, --p;
 #else
-                                *p-- = 0;
+                            *p-- = 0;
 #endif
                         } else if (*p == 'z' && ((signed char)data_00625EA1 & 2)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                             *p = 0, --p;
 #else
-                                *p-- = 0;
+                            *p-- = 0;
 #endif
                         } else if (*p == 'w' && ((signed char)data_00625EA1 & 1)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                             *p = 0, --p;
 #else
-                                *p-- = 0;
+                            *p-- = 0;
 #endif
                         } else {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                             if (ASM_IS_XYZW(*p)) {
                                 CError_Error(ASM_ERR(0x2D));
 #else
-                                if ((UInt8)(*p - 'w') <= 3) {
-                                    CError_Error(0x2D);
+                            if ((UInt8)(*p - 'w') <= 3) {
+                                CError_Error(0x2D);
 #endif
                             }
                             break;
@@ -3016,33 +2996,33 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                         *p = 0, --p;
 #else
-                            *p-- = 0;
+                        *p-- = 0;
 #endif
                     } else if (*p == 'y' && ((signed char)data_00625ECD & 4)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                         *p = 0, --p;
 #else
-                            *p-- = 0;
+                        *p-- = 0;
 #endif
                     } else if (*p == 'z' && ((signed char)data_00625ECD & 2)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                         *p = 0, --p;
 #else
-                            *p-- = 0;
+                        *p-- = 0;
 #endif
                     } else if (*p == 'w' && ((signed char)data_00625ECD & 1)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                         *p = 0, --p;
 #else
-                            *p-- = 0;
+                        *p-- = 0;
 #endif
                     } else {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                         if (ASM_IS_XYZW(*p)) {
                             CError_Error(ASM_ERR(0x2D));
 #else
-                            if ((UInt8)(*p - 'w') <= 3) {
-                                CError_Error(0x2D);
+                        if ((UInt8)(*p - 'w') <= 3) {
+                            CError_Error(0x2D);
 #endif
                         }
                         break;
@@ -3067,8 +3047,8 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
         c = tkintconst;
         n = CInt64_GetULong(&c);
 #else
-            c2 = tkintconst;
-            n = c2.lo;
+        c2 = tkintconst;
+        n = c2.lo;
 #endif
         tk = lex();
         if (n == 0 && tk == TK_INTCONST) {
@@ -3076,8 +3056,8 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
             c = tkintconst;
             n = CInt64_GetULong(&c);
 #else
-                c3 = tkintconst;
-                n = c3.lo;
+            c3 = tkintconst;
+            n = c3.lo;
 #endif
             tk = lex();
         }
@@ -3091,14 +3071,14 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             InlineAsm_SyntaxError(ASM_ERR(0x2D));
 #else
-                InlineAsm_SyntaxError(0x2D);
+            InlineAsm_SyntaxError(0x2D);
 #endif
         }
     } else if (tk == TK_IDENTIFIER && func_0053EBB0(name)) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
         InlineAsm_SyntaxError(ASM_ERR(0x2D));
 #else
-            InlineAsm_SyntaxError(0x2D);
+        InlineAsm_SyntaxError(0x2D);
 #endif
     } else if (func_0050CCC0(&obj, &offset)) {
         if (obj) {
@@ -3114,14 +3094,14 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             InlineAsm_SyntaxError(ASM_ERR(0x2D));
 #else
-                InlineAsm_SyntaxError(0x2D);
+            InlineAsm_SyntaxError(0x2D);
 #endif
         }
     } else {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
         InlineAsm_SyntaxError(ASM_ERR(0x2D));
 #else
-            InlineAsm_SyntaxError(0x2D);
+        InlineAsm_SyntaxError(0x2D);
 #endif
     }
 }
@@ -3247,8 +3227,8 @@ void func_00489410(MAsmOperand* op, Boolean kind, SInt16 mode) {
                 result.object->u.var.info->noregister = TRUE;
                 result.object->u.var.info->used = TRUE;
 #else
-                    Registers_GetVarInfo(result.object)->noregister = TRUE;
-                    Registers_GetVarInfo(result.object)->used = TRUE;
+                Registers_GetVarInfo(result.object)->noregister = TRUE;
+                Registers_GetVarInfo(result.object)->used = TRUE;
 #endif
             } else {
                 op->type = MOpnd_GlobalObj;
@@ -3258,7 +3238,7 @@ void func_00489410(MAsmOperand* op, Boolean kind, SInt16 mode) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             result.object->u.var.uid = 0; // b69 zeroes +0x2C (3.0.1: u.var.offset)
 #else
-                result.object->u.var.offset = 0;
+            result.object->u.var.offset = 0;
 #endif
             op->u.obj.obj = result.object;
             op->u.obj.offset = 0;
@@ -3289,19 +3269,19 @@ void func_00489410(MAsmOperand* op, Boolean kind, SInt16 mode) {
             CError_Error(ASM_ERR(0x2D));
         } else {
 #else
-            if (tk == TK_INTCONST) {
+        if (tk == TK_INTCONST) {
 #endif
             c = tkintconst;
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             n = CInt64_GetULong(&c);
 #else
-                n = c.lo;
+            n = c.lo;
 #endif
             if (n < 0) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 CError_Error(ASM_ERR(0x2D));
 #else
-                    CError_Error(0x2D);
+                CError_Error(0x2D);
 #endif
             }
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
@@ -3328,10 +3308,10 @@ void func_00489410(MAsmOperand* op, Boolean kind, SInt16 mode) {
         InlineAsm_SyntaxError(0x2D); // b145 declares no label here
 #endif
 #else
-            tk = lex();
-            result.label = InlineAsm_DeclareLabel(tkidentifier);
-            op->type = MOpnd_Lab;
-            op->u.lab.label = result.label;
+        tk = lex();
+        result.label = InlineAsm_DeclareLabel(tkidentifier);
+        op->type = MOpnd_Lab;
+        op->u.lab.label = result.label;
 #endif
     }
 }
@@ -4320,15 +4300,15 @@ void ps2_gcc_quadmove(Statement* stmt, Object* var, Object* temp, Boolean in, Bo
     }
     mi->flags = 0;
 #else
-        mi = lalloc(
-            (in ? &data_006115F8[0x266] : &data_006115F8[0x264])->nargs * sizeof(MAsmOperand) + 8
-        );
-        if (in) {
-            mi->opcode = 0x266;
-        } else {
-            mi->opcode = 0x264;
-        }
-        mi->flags = 32;
+    mi = lalloc(
+        (in ? &data_006115F8[0x266] : &data_006115F8[0x264])->nargs * sizeof(MAsmOperand) + 8
+    );
+    if (in) {
+        mi->opcode = 0x266;
+    } else {
+        mi->opcode = 0x264;
+    }
+    mi->flags = 32;
 #endif
     mi->nops = 2;
     mi->ops[0].type = MOpnd_Reg;
@@ -4433,7 +4413,7 @@ void func_00482000(Statement* stmt) {
 #if MWCC_CORE == MWCC_CORE_B52
                 data_00625E56 &= 0xBF77;
 #else
-                    data_00625E56 &= 0xBFF7;
+                data_00625E56 &= 0xBFF7;
 #endif
 #else
             data_00625E56 &= 0xBF77;
@@ -4445,7 +4425,7 @@ void func_00482000(Statement* stmt) {
 #if MWCC_CORE == MWCC_CORE_B52
                 data_00625E56 |= 0x4088;
 #else
-                    data_00625E56 |= 0x4008;
+                data_00625E56 |= 0x4008;
 #endif
 #else
             data_00625EAC = 1;
@@ -4497,10 +4477,10 @@ void func_00482000(Statement* stmt) {
             pc->flags &= ~0x4000;
 #endif
 #else
-            // vcallms/vcallmsr (0x278..0x27A) mark the block as starting a VU0
-            // micro program
-            if ((UInt16)(pc->op - 0x278) <= 2) {
-                data_006246B4->flags2E |= 0x80;
+        // vcallms/vcallmsr (0x278..0x27A) mark the block as starting a VU0
+        // micro program
+        if ((UInt16)(pc->op - 0x278) <= 2) {
+            data_006246B4->flags2E |= 0x80;
 #endif
         }
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
@@ -5148,7 +5128,7 @@ void func_00482000(Statement* stmt) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             def = ASM_TREE_DEF(mi->opcode);
 #else
-            def = &data_006115F8[mi->opcode];
+        def = &data_006115F8[mi->opcode];
 #endif
             fmt = def->format;
             vfpupair = FALSE;
@@ -5165,7 +5145,7 @@ void func_00482000(Statement* stmt) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             pc->op = ASM_BE_OP(mi->opcode);
 #else
-            pc->op = mi->opcode;
+        pc->op = mi->opcode;
 #endif
             pc->unk20 = data_00624D84;
             pc->flags |= def->flags;
@@ -5194,12 +5174,12 @@ void func_00482000(Statement* stmt) {
 #endif
             }
 #else
-            if (volatileasm || data_00625EAC || (mi->flags & 4)) {
-                if (!(mi->flags & 0x20)) {
-                    pc->flags |= 0x100;
-                    pc->flags &= ~0x4010;
-                }
+        if (volatileasm || data_00625EAC || (mi->flags & 4)) {
+            if (!(mi->flags & 0x20)) {
+                pc->flags |= 0x100;
+                pc->flags &= ~0x4010;
             }
+        }
 #endif
 
             op = mi->ops;
@@ -5386,14 +5366,14 @@ void func_00482000(Statement* stmt) {
                                 case 0x1CF:
                                 case 0x1D0:
 #else
-                                case 0x68:
-                                case 0x69:
-                                case 0x6A:
-                                case 0x6B:
-                                case 0x1CD:
-                                case 0x1CE:
-                                case 0x1CF:
-                                case 0x1D0:
+                            case 0x68:
+                            case 0x69:
+                            case 0x6A:
+                            case 0x6B:
+                            case 0x1CD:
+                            case 0x1CE:
+                            case 0x1CF:
+                            case 0x1D0:
 #endif
                                     arg->kind = 0;
                                     if (pc->args[1].reg == 0x14) {
@@ -5427,19 +5407,19 @@ void func_00482000(Statement* stmt) {
                                 case 0x2DB:
                                 case OPC(0x2E2):
 #else
-                                case 0x26C:
-                                case 0x273:
-                                case 0x27C:
-                                case 0x296:
-                                case 0x29D:
-                                case 0x2B3:
-                                case 0x2BA:
-                                case 0x2C2:
-                                case 0x2C9:
-                                case 0x2D4:
-                                case 0x2D8:
-                                case 0x2DB:
-                                case 0x2E2:
+                            case 0x26C:
+                            case 0x273:
+                            case 0x27C:
+                            case 0x296:
+                            case 0x29D:
+                            case 0x2B3:
+                            case 0x2BA:
+                            case 0x2C2:
+                            case 0x2C9:
+                            case 0x2D4:
+                            case 0x2D8:
+                            case 0x2DB:
+                            case 0x2E2:
 #endif
                                     arg->kind = 0;
                                     arg->rclass = 4;
@@ -5459,17 +5439,17 @@ void func_00482000(Statement* stmt) {
                                 case 0x2DA:
                                 case 0x2E1:
 #else
-                                case 0x26B:
-                                case 0x272:
-                                case 0x295:
-                                case 0x29C:
-                                case 0x2A3:
-                                case 0x2B2:
-                                case 0x2B9:
-                                case 0x2C1:
-                                case 0x2C8:
-                                case 0x2DA:
-                                case 0x2E1:
+                            case 0x26B:
+                            case 0x272:
+                            case 0x295:
+                            case 0x29C:
+                            case 0x2A3:
+                            case 0x2B2:
+                            case 0x2B9:
+                            case 0x2C1:
+                            case 0x2C8:
+                            case 0x2DA:
+                            case 0x2E1:
 #endif
                                     arg->kind = 0;
                                     arg->rclass = 4;
@@ -5481,9 +5461,9 @@ void func_00482000(Statement* stmt) {
                                 case 0x2D3:
                                 case 0x2D5:
 #else
-                                case 0x2D1:
-                                case 0x2D3:
-                                case 0x2D5:
+                            case 0x2D1:
+                            case 0x2D3:
+                            case 0x2D5:
 #endif
                                     arg->kind = 0;
                                     arg->rclass = 4;
@@ -5515,25 +5495,25 @@ void func_00482000(Statement* stmt) {
                             arg++;
                             break;
 #else
-                        case 'p':
-                            arg->kind = 6;
-                            MOP_SETLABEL(*arg, op->u.lab.label->pclabel);
-                            if (!arg->value) {
-                                CError_FATAL(4499);
-                            }
-                            op++;
-                            arg++;
-                            break;
-                        case 'l':
-                            pc->unk38 = 2;
-                            arg->kind = 6;
-                            MOP_SETLABEL(*arg, op->u.lab.label->pclabel);
-                            if (!arg->value) {
-                                CError_FATAL(4509);
-                            }
-                            op++;
-                            arg++;
-                            break;
+                    case 'p':
+                        arg->kind = 6;
+                        MOP_SETLABEL(*arg, op->u.lab.label->pclabel);
+                        if (!arg->value) {
+                            CError_FATAL(4499);
+                        }
+                        op++;
+                        arg++;
+                        break;
+                    case 'l':
+                        pc->unk38 = 2;
+                        arg->kind = 6;
+                        MOP_SETLABEL(*arg, op->u.lab.label->pclabel);
+                        if (!arg->value) {
+                            CError_FATAL(4509);
+                        }
+                        op++;
+                        arg++;
+                        break;
 #endif
                         case 'b':
                             if (vfpupair) {
@@ -5589,7 +5569,7 @@ memory:
                                 arg->reg =
                                     2; // b69's ACC (its register table: I 0, Q 1, ACC 2, R 3)
 #else
-                                arg->reg = 3;
+                            arg->reg = 3;
 #endif
                                 arg->flags = mode;
                                 pc->flags |= 0x100;
@@ -5614,8 +5594,8 @@ memory:
                                 if (op->u.reg.object &&
                                     Registers_GetVarInfo(op->u.reg.object) &&
 #else
-                                if (op->u.reg.object &&
-                                    Registers_GetVarInfo(op->u.reg.object) &&
+                            if (op->u.reg.object &&
+                                Registers_GetVarInfo(op->u.reg.object) &&
 #endif
                                     Registers_GetVarInfo(op->u.reg.object)->reg) {
                                     arg->reg = Registers_GetVarInfo(op->u.reg.object)->reg;
@@ -5657,10 +5637,10 @@ memory:
 #if MWCCPS2 && MWCCPS2_BUILD < 210
                         {
 #else
-                            if (op->type == MOpnd_Lab) {
-                                arg->kind = 6;
-                                MOP_SETLABEL(*arg, op->u.lab.label->pclabel);
-                            } else {
+                        if (op->type == MOpnd_Lab) {
+                            arg->kind = 6;
+                            MOP_SETLABEL(*arg, op->u.lab.label->pclabel);
+                        } else {
 #endif
                             arg->kind = 4;
                             MOP_SETOBJ(*arg, op->u.obj.obj);
@@ -5721,9 +5701,9 @@ memory:
                                 op->u.reg.object->type->type != TYPEFLOAT &&
                                 !vfpupair) {
 #else
-                            if (op->u.reg.object &&
-                                op->u.reg.object->type->type != TYPEFLOAT &&
-                                !vfpupair) {
+                        if (op->u.reg.object &&
+                            op->u.reg.object->type->type != TYPEFLOAT &&
+                            !vfpupair) {
 #endif
                                 op->u.reg.num = 0;
                                 CError_Error(0x2D);
@@ -5760,17 +5740,17 @@ memory:
                                     ((arg - 1)->value ^ 15) &&
                                     pc->op == OPC(0x2AF)) {
 #else
-                                if ((arg->flags & 2) && data_006115F8[pc->op].format[0] == '&') {
-                                    mode = 0;
-                                    a = arg;
-                                    while (a->kind != 2) {
-                                        if (++mode >= 5) {
-                                            CError_FATAL(ASM_LINE(4803, 3725));
-                                        }
-                                        a--;
+                            if ((arg->flags & 2) && data_006115F8[pc->op].format[0] == '&') {
+                                mode = 0;
+                                a = arg;
+                                while (a->kind != 2) {
+                                    if (++mode >= 5) {
+                                        CError_FATAL(ASM_LINE(4803, 3725));
                                     }
-                                    if (a->value != 15) {
-                                        pc->flags &= ~0x4010;
+                                    a--;
+                                }
+                                if (a->value != 15) {
+                                    pc->flags &= ~0x4010;
 #endif
                                     arg->flags |= 3;
                                 }
