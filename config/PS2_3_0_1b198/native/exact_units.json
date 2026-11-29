@@ -600,6 +600,8 @@
    "-O4,p",
    "-inline",
    "auto",
+   "-opt",
+   "noschedule",
    "-sym",
    "on",
    "-Cpp_exceptions",
