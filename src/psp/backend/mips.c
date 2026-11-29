@@ -1407,55 +1407,35 @@ extern MOperand func_004C3DD0(char rclass); // a new virtual register (VReg.c: U
 extern MOperand func_004C3C60(VOperand* v);
 extern MOperand func_004C3D50(CInt64 value);
 
+// dst = a op b, a constant b as the immediate
+static inline VOperand emit_binary_immediate(UInt16 op, VOperand* a, CInt64 value) {
+    MPCode* pc;
+
+    pc = func_00480420(op, 3);
+    pc->args[0] = func_004C3DD0(0);
+    pc->args[1] = func_004C3C60(a);
+    pc->args[2] = func_004C3D50(value);
+    appendpcode(data_006246B4, pc);
+    return func_004C3B10(pc->args[0]);
+}
+
 // dst = a op b in a new register; a constant b becomes the immediate.
 VOperand func_0047F740(UInt16 op, VOperand* a, VOperand* b, char rclass) {
     MPCode* pc;
-    CInt64 imm;
 
     if (b->kind == 3) {
-        imm = b->imm;
-        pc = func_00480420(op, 3);
-        pc->args[0] = func_004C3DD0(0);
-        pc->args[1] = func_004C3C60(a);
-        pc->args[2] = func_004C3D50(imm);
-        appendpcode(data_006246B4, pc);
-        return func_004C3B10(pc->args[0]);
-    } else {
-        pc = func_00480420(op, 3);
-        pc->args[0] = func_004C3DD0(rclass);
-        pc->args[1] = func_004C3C60(a);
-        pc->args[2] = func_004C3C60(b);
-        appendpcode(data_006246B4, pc);
-        return func_004C3B10(pc->args[0]);
+        return emit_binary_immediate(op, a, b->imm);
     }
+    pc = func_00480420(op, 3);
+    pc->args[0] = func_004C3DD0(rclass);
+    pc->args[1] = func_004C3C60(a);
+    pc->args[2] = func_004C3C60(b);
+    appendpcode(data_006246B4, pc);
+    return func_004C3B10(pc->args[0]);
 }
 
 #if MWCCPS2
 extern MOperand func_004C3D90(SInt32 value);
-// b210 inlines func_0047F740 into func_0047F2D0, func_0047ECC0 and func_0047EF00
-inline static VOperand ps2_binop_inline(UInt16 op, VOperand* a, VOperand* b, char rclass) {
-    MPCode* pc;
-    CInt64 imm;
-
-    if (b->kind == 3) {
-        imm = b->imm;
-        pc = func_00480420(op, 3);
-        pc->args[0] = func_004C3DD0(0);
-        pc->args[1] = func_004C3C60(a);
-        pc->args[2] = func_004C3D50(imm);
-        appendpcode(data_006246B4, pc);
-        return func_004C3B10(pc->args[0]);
-    } else {
-        pc = func_00480420(op, 3);
-        pc->args[0] = func_004C3DD0(rclass);
-        pc->args[1] = func_004C3C60(a);
-        pc->args[2] = func_004C3C60(b);
-        appendpcode(data_006246B4, pc);
-        return func_004C3B10(pc->args[0]);
-    }
-}
-// b210 has no call to func_0047F740 inside this unit: every use is inline
-#define func_0047F740 ps2_binop_inline
 #endif
 
 // After a call: the result ($v0/$v1 or $f0/$f1) in new virtual registers.
@@ -1506,7 +1486,7 @@ VOperand func_0047F2D0(VOperand* src) {
     }
     tmp = func_004C3BA0(src->reg, 0);
 #if MWCCPS2
-    result = ps2_binop_inline(MACRO_OP(0x44), src, &tmp, 0);
+    result = func_0047F740(MACRO_OP(0x44), src, &tmp, 0);
 #else
     result = func_0047F740(MACRO_OP(0x44), src, &tmp, 0);
 #endif
@@ -1778,7 +1758,7 @@ VOperand func_0047ECC0(VOperand* src, CInt64* value, Type* type) {
     if (IS_TYPE_LL(type) && !CInt64_IsInRange(*value, 4)) {
         v = func_0047F9F0(*value, type);
 #if MWCCPS2
-        return ps2_binop_inline(0x79, src, &v, 0);
+        return func_0047F740(0x79, src, &v, 0);
 #else
         return func_0047F740(0x79, src, &v, 0);
 #endif
@@ -1813,7 +1793,7 @@ VOperand func_0047EF00(VOperand* src, SInt32 value, Type* type) {
             return func_0047EF00(&tmp, value + 0x8000, type);
         } else {
             tmp = func_004C3BA0(func_0047F680(value), 0);
-            return ps2_binop_inline(0x79, src, &tmp, 0); // daddu
+            return func_0047F740(0x79, src, &tmp, 0); // daddu
         }
     } else if (value >= -0x8000 && value < 0x8000) {
         pc = func_00480420(3, 3);
@@ -1830,7 +1810,7 @@ VOperand func_0047EF00(VOperand* src, SInt32 value, Type* type) {
         return func_0047EF00(&tmp, value + 0x8000, NULL);
     } else {
         tmp = func_004C3BA0(func_0047F680(value), 0);
-        return ps2_binop_inline(4, src, &tmp, 0);
+        return func_0047F740(4, src, &tmp, 0);
     }
 }
 #else
@@ -2293,7 +2273,10 @@ BE_NOINLINE
 VOperand func_0047D8B0(VOperand* src, CInt64* value, Type* type) {
     CInt64 next;
 
-    if (IS_TYPE_LL(type) && !CInt64_IsInRange(*value, 4)) {
+    if (IS_TYPE_LL(type)) {
+        if (CInt64_IsInRange(*value, 4)) {
+            return func_0047D9A0(src, value->lo);
+        }
         if (CInt64_Equal(*value, cint64_max)) {
             return func_004C3BA0(func_0047F680(1), 0);
         }
@@ -2377,7 +2360,10 @@ VOperand func_0047CD10(VOperand* src, CInt64* value, Type* type);
 VOperand func_0047D780(VOperand* src, CInt64* value, Type* type) {
     CInt64 next;
 
-    if (IS_TYPE_LL(type) && !CInt64_IsInRange(*value, 4)) {
+    if (IS_TYPE_LL(type)) {
+        if (CInt64_IsInRange(*value, 4)) {
+            return func_0047D870(src, value->lo);
+        }
         if (CInt64_Equal(*value, cint64_min)) {
             return func_004C3BA0(func_0047F680(1), 0);
         }
