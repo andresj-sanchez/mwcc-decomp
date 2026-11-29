@@ -496,9 +496,22 @@ SInt32 ObjGen_GetObjectSection(Object* obj) {
 #define CError_B52_SHIFT (-19)
 #endif
 void ObjGen_GetObjectAddress(Object* obj, ObjAddress* addr) {
+#if MWCCPS2 && !MWCC_CORE
+    VarInfo* vi;
+#endif
     SInt32 sec;
 
     addr->gpreg = 0;
+#if MWCCPS2 && !MWCC_CORE
+    if (!obj ||
+        (obj->datatype == DDATA &&
+         (vi = obj->u.data.info) != NULL &&
+         (vi->reg || vi->unk24[2] == 5 || (vi->unk24[3] && !vi->unk24[2])))) {
+        addr->basereg = -1;
+        addr->near = 0;
+        return;
+    }
+#else
     if (!obj) {
         addr->basereg = -1;
         addr->near = 0;
@@ -529,22 +542,22 @@ void ObjGen_GetObjectAddress(Object* obj, ObjAddress* addr) {
         }
     }
 #endif
+#endif
     if (obj->datatype == DLOCAL) {
         addr->basereg = data_00625E3E;
         addr->near = 0;
         return;
     }
 
-    sec = ObjGen_GetObjectSection(obj);
-    switch (data_005ECF98[sec].mode) {
+    switch (data_005ECF98[sec = ObjGen_GetObjectSection(obj)].mode) {
+        case 1:
+            addr->basereg = 0;
+            addr->near = 1;
+            break;
         case 0:
         case 2:
             addr->basereg = 0;
             addr->near = 0;
-            break;
-        case 1:
-            addr->basereg = 0;
-            addr->near = 1;
             break;
         case 3:
             if (copts.mips_option08) {
