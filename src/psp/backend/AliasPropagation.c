@@ -130,12 +130,16 @@ Alias* func_0053BC90(MPCode* pc) {
 // is the one definition reaching it, when there is one
 Alias* func_0053B500(MPCode* pcode, int index, UInt32* myvec, MPCode** pdef) {
     RegUseOrDef301* list;
-    MPCode* defpcode = NULL;
     Alias* alias;
-    Alias* result = NULL;
-    MOperand* op = &pcode->args[index];
-    int count = 0;
+    Alias* result;
+    MOperand* op;
+    MPCode* defpcode;
+    int count;
 
+    result = NULL;
+    defpcode = NULL;
+    count = 0;
+    op = &pcode->args[index];
     for (list = data_00624BFC[op->rclass][op->reg]; list; list = list->next) {
         defpcode = data_00624B58[list->id].pcode;
         if (func_0053BDF0(defpcode, list->id, op->reg, pcode, myvec, 0)) {
@@ -154,7 +158,11 @@ Alias* func_0053B500(MPCode* pcode, int index, UInt32* myvec, MPCode** pdef) {
             }
         }
     }
-    *pdef = (count == 1) ? defpcode : NULL;
+    if (count == 1) {
+        *pdef = defpcode;
+    } else {
+        *pdef = NULL;
+    }
     return result;
 }
 
