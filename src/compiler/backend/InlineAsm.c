@@ -381,8 +381,7 @@ SInt32 InlineAsm_StructMemberOffset(Type* type) {
             if (tk != TK_IDENTIFIER) {
                 InlineAsm_SyntaxError(ERR_IDENTIFIER_EXPECTED);
             }
-            member = ismember(TYPE_STRUCT(type), tkidentifier);
-            if (!member) {
+            if (!(member = ismember(TYPE_STRUCT(type), tkidentifier))) {
                 CError_Error(ERR_NOT_STRUCT_UNION_CLASS_MEMBER, tkidentifier->name);
             }
             offset += member->offset;
@@ -420,8 +419,7 @@ SInt32 InlineAsm_StructArrayMemberOffset(Type* type) {
                 if (tk != TK_IDENTIFIER) {
                     InlineAsm_SyntaxError(ERR_IDENTIFIER_EXPECTED);
                 }
-                member = ismember(TYPE_STRUCT(type), tkidentifier);
-                if (!member) {
+                if (!(member = ismember(TYPE_STRUCT(type), tkidentifier))) {
                     CError_Error(ERR_NOT_STRUCT_UNION_CLASS_MEMBER, tkidentifier->name);
                 }
                 offset += member->offset;
