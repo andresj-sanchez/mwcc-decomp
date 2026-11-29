@@ -1113,7 +1113,7 @@ Boolean CExpr_IsOne(ENode* expr) {
 }
 
 Boolean CExpr_AllBitsSet(ENode* expr) {
-    SInt32 v;
+    UInt32 v;
 
     if (ENODE_IS(expr, EINTCONST)) {
         switch (expr->rtype->size) {
@@ -1128,7 +1128,7 @@ Boolean CExpr_AllBitsSet(ENode* expr) {
                 return v == 0xFFFFFF;
             case 4:
                 v = CInt64_GetULong(&expr->data.intval) & 0xFFFFFFFF;
-                return v == (SInt32)0xFFFFFFFF;
+                return v == 0xFFFFFFFF;
             default:
                 return CInt64_Equal(expr->data.intval, cint64_negone);
         }
@@ -3685,7 +3685,7 @@ Boolean CExpr_GetFuncMatchArgs(
     }
 
     if (expr) {
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
         intexpr = CExpr_NewENode(EINTCONST);
 #else
         intexpr = lalloc(sizeof(ENode));
