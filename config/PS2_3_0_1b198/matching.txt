@@ -32,3 +32,6 @@ src/msl/arith.c
 src/driver/CLWriteObjectFile.c
 src/driver/ClientGlue.c
 src/compiler/frontend/CBrowse.c
+src/msl/bsearch.c
+src/msl/ctype.c
+src/msl/mbstring.c
