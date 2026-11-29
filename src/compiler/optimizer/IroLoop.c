@@ -4918,24 +4918,24 @@ IRONaturalLoop* IRO_FindLoopHeaders301(void) {
 #endif
 
 void func_00589A80(IRONaturalLoop* loops) {
+    IRONaturalLoop* loop;
     IRONaturalLoop* next;
 
-    while (loops) {
-        next = loops->next;
-        if (loops->nodes) {
-            FREE_BV(loops->nodes);
+    for (loop = loops; loop; loop = next) {
+        next = loop->next;
+        if (loop->nodes) {
+            FREE_BV(loop->nodes);
         }
-        if (loops->xC) {
-            FREE_BV(loops->xC);
+        if (loop->xC) {
+            FREE_BV(loop->xC);
         }
-        if (loops->x54) {
-            FREE_BV(loops->x54);
+        if (loop->x54) {
+            FREE_BV(loop->x54);
         }
-        if (loops->x58) {
-            FREE_BV(loops->x58);
+        if (loop->x58) {
+            FREE_BV(loop->x58);
         }
-        IRO_free(loops);
-        loops = next;
+        IRO_free(loop);
     }
 }
 
