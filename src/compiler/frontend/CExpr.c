@@ -3685,7 +3685,7 @@ ENode* CExpr_ClassAccessNode301(
     if (obj) {
         while (obj->datatype == DALIAS) {
             obj = obj->u.alias.object;
-            CError_ASSERT(1396, obj->nspace->theclass);
+            CError_ASSERT(1396, obj->nspace->theclass != NULL);
             expr = CClass_ClassPointerCast(
                 expr, memberclass, obj->nspace->theclass, FALSE, TRUE, FALSE
             );
@@ -6591,7 +6591,7 @@ static ENode* pm_expression(void) {
         tk = lex();
     }
 
-    if (di.name) {
+    if (di.name != NULL) {
         CError_Error(ERR_ILLEGAL_TYPE_CAST);
     }
 
@@ -10405,6 +10405,12 @@ ENode* assignment_expression(void) {
         case '=':
             nt = EASS;
             break;
+        case TK_ADD_ASSIGN:
+            nt = EADDASS;
+            break;
+        case TK_SUB_ASSIGN:
+            nt = ESUBASS;
+            break;
         case TK_MULT_ASSIGN:
             nt = EMULASS;
             break;
@@ -10413,12 +10419,6 @@ ENode* assignment_expression(void) {
             break;
         case TK_MOD_ASSIGN:
             nt = EMODASS;
-            break;
-        case TK_ADD_ASSIGN:
-            nt = EADDASS;
-            break;
-        case TK_SUB_ASSIGN:
-            nt = ESUBASS;
             break;
         case TK_SHL_ASSIGN:
             nt = ESHLASS;
