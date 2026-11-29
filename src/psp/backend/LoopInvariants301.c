@@ -239,14 +239,14 @@ static void moveinvariants(Loop301* loop) {
 
 // 0x4B3090
 void BE_LoopInvariants(Object* func) {
-    char rclass;
+    RegClass301 rclass;
 
     data_006250A8 = 0;
     if (func_0054AB90(0)) {
         gather_alias_info();
         func_004C34A0();
         func_0054AAB0();
-        for (rclass = 0; rclass < 7; rclass++) {
+        for (rclass = 0; rclass < RC301_MAX; rclass++) {
             data_005F3D8C[rclass] = oalloc(data_00625A98[rclass] * sizeof(SInt32));
             data_005F3D70[rclass] = oalloc(data_00625A98[rclass] * sizeof(SInt32));
         }
