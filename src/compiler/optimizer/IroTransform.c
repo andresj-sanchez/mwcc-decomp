@@ -2246,6 +2246,59 @@ static void DoTransformations11(IROLinear* nd) {
 // 3.0.1 (0x573390): both operands the same value. Unlike 2.4.7: the test is
 // func_00555190; x && x / x || x become !!x (unless x is already 0 or 1);
 // min(x, x) / max(x, x) become x.
+#if MWCCPS2 && !MWCC_CORE // b210/b198 (0x588650)
+static void DoTransformations12(IROLinear* nd) {
+    IROLinear* left;
+    IROLinear* right;
+
+    if (nd->type == IROLinearOp2Arg) {
+        left = nd->u.diadic.left;
+        right = nd->u.diadic.right;
+        if (IS_TYPE_FLOAT(nd->rtype) || IS_TYPE_FLOAT(left->rtype) || IS_TYPE_FLOAT(right->rtype)) {
+            return;
+        }
+
+        if (!IRO_HasSideEffect(left) && func_00555190(left, right)) {
+            switch (nd->nodetype) {
+                case ESUBV:
+                case ESUB:
+                case ELESS:
+                case EGREATER:
+                case ENOTEQU:
+                case EXOR:
+                    ReplaceExprWithConst301(nd, cint64_zero);
+                    break;
+                case ELESSEQU:
+                case EGREATEREQU:
+                case EEQU:
+                    ReplaceExprWithConst301(nd, cint64_one);
+                    break;
+                case EAND:
+                case EOR:
+                case EASS:
+                case EANDASS:
+                case EORASS:
+                case EMIN:
+                case EMAX:
+                    ReplaceExprWithLeftChild301(nd);
+                    break;
+                case ELAND:
+                case ELOR:
+                    nd->u.diadic.left = func_005544D0(left, TRUE);
+                    ReplaceExprWithLeftChild301(nd);
+                    break;
+                case ESUBASS:
+                case EXORASS:
+                    nd->nodetype = EASS;
+                    ReplaceExprWithConst301(right, cint64_zero);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+}
+#else
 static void DoTransformations12(IROLinear* nd) {
     IROLinear* left;
     IROLinear* right;
@@ -2300,6 +2353,7 @@ static void DoTransformations12(IROLinear* nd) {
             break;
     }
 }
+#endif
 #else
 static void switchFatherLeft(IROLinear* nd, int isRight) {
     IROLinear* child;
@@ -2583,60 +2637,6 @@ static void DoTransformations11(IROLinear* nd) {
     }
 }
 
-#if MWCCPS2 && !MWCC_CORE // b210/b198 (0x588650)
-static void DoTransformations12(IROLinear* nd) {
-    IROLinear* left;
-    IROLinear* right;
-
-    if (nd->type == IROLinearOp2Arg) {
-        left = nd->u.diadic.left;
-        right = nd->u.diadic.right;
-        if (IS_TYPE_FLOAT(nd->rtype) || IS_TYPE_FLOAT(left->rtype) || IS_TYPE_FLOAT(right->rtype)) {
-            return;
-        }
-
-        if (!IRO_HasSideEffect(left) && func_00555190(left, right)) {
-            switch (nd->nodetype) {
-                case ESUBV:
-                case ESUB:
-                case ELESS:
-                case EGREATER:
-                case ENOTEQU:
-                case EXOR:
-                    ReplaceExprWithConst301(nd, cint64_zero);
-                    break;
-                case ELESSEQU:
-                case EGREATEREQU:
-                case EEQU:
-                    ReplaceExprWithConst301(nd, cint64_one);
-                    break;
-                case EAND:
-                case EOR:
-                case EASS:
-                case ESHRASS:
-                case EXORASS:
-                case ECOMMA:
-                case EMIN:
-                case EMAX:
-                    ReplaceExprWithLeftChild301(nd);
-                    break;
-                case ELAND:
-                case ELOR:
-                    nd->u.diadic.left = func_005544D0(left, TRUE);
-                    ReplaceExprWithLeftChild301(nd);
-                    break;
-                case EADDASS:
-                case EANDASS:
-                    nd->nodetype = EASS;
-                    ReplaceExprWithConst301(right, cint64_zero);
-                    break;
-                default:
-                    break;
-            }
-        }
-    }
-}
-#else
 static void DoTransformations12(IROLinear* nd) {
     IROLinear* left;
     IROLinear* right;
@@ -2683,7 +2683,6 @@ static void DoTransformations12(IROLinear* nd) {
         }
     }
 }
-#endif
 
 #endif
 #if MWCCPSP
@@ -4030,47 +4029,8 @@ done:
 static void DoTransformations24(IROLinear* expr);
 static void DoTransformations25(IROLinear* nd);
 
-// 3.0.1's RemoveUnreffed, inlined into DoTransformations24
-static inline void RemoveUnreffed24(IROLinear* nd) {
-    if (!(nd->flags & IROLF_Reffed)) {
-        switch (nd->type) {
-            case IROLinearOperand:
-            case IROLinearOp1Arg:
-            case IROLinearOp2Arg:
-            case IROLinearOp3Arg:
-            case IROLinearScope:
-            case IROLinearFunccall:
-                switch (nd->nodetype) {
-                    case ELAND:
-                    case ELOR:
-                    case ECOMMA:
-                    case ECOND:
-                    case ECONDASS:
-                        break;
-                    default:
-                        IRO_NopNonSideEffects(nd, 0);
-                        break;
-                }
-                break;
-            default:
-                break;
-        }
-    }
-}
-
-// a changed node is cleaned up and transformed again
-static void Redo24(IROLinear* nd) {
-    RemoveUnreffed24(nd);
-    DoTransformations(nd);
-    DoTransformations11(nd);
-    DoTransformations12(nd);
-    DoTransformations13(nd);
-    DoTransformations21(nd);
-    DoTransformations22(nd);
-    DoTransformations23(nd);
-    DoTransformations24(nd);
-    DoTransformations25(nd);
-}
+static inline void RemoveUnreffed301(IROLinear* nd);
+static inline void DoDiadic301(IROLinear* nd);
 
 // 3.0.1 (0x570060). Unlike 2.4.7: operands match by func_00555190; the
 // common factor of (a*b) +- (a*c) is no longer pulled out (only a << in the
@@ -4380,11 +4340,11 @@ static void DoTransformations24(IROLinear* expr) {
             }
 
             if (changed) {
-                DoDiadic(nd);
+                DoDiadic301(nd);
                 if (changed == 2) {
-                    DoDiadic(nd->u.diadic.left);
+                    DoDiadic301(nd->u.diadic.left);
                 } else if (changed == 3) {
-                    DoDiadic(nd->u.diadic.right);
+                    DoDiadic301(nd->u.diadic.right);
                 }
             }
         }
@@ -4720,11 +4680,11 @@ static void DoTransformations24(IROLinear* expr) {
     }
 
     if (changed) {
-        Redo24(nd);
+        DoDiadic301(nd);
         if (changed == 2) {
-            Redo24(nd->u.diadic.left);
+            DoDiadic301(nd->u.diadic.left);
         } else if (changed == 3) {
-            Redo24(nd->u.diadic.right);
+            DoDiadic301(nd->u.diadic.right);
         }
     }
 }
@@ -5338,6 +5298,26 @@ static void DoTransformations25(IROLinear* nd) {
 }
 #endif
 
+#if MWCCPSP
+static inline Boolean isOrderingOperator(ENodeType op) {
+    Boolean result;
+
+    switch (op) {
+        case ELAND:
+        case ELOR:
+        case ECOMMA:
+        case ECOND:
+        case ECONDASS:
+            result = TRUE;
+            break;
+        default:
+            result = FALSE;
+            break;
+    }
+
+    return result;
+}
+#else
 static inline Boolean isOrderingOperator(ENodeType op) {
     switch (op) {
         case ELAND:
@@ -5350,6 +5330,7 @@ static inline Boolean isOrderingOperator(ENodeType op) {
             return FALSE;
     }
 }
+#endif
 
 static inline void RemoveUnreffed(IROLinear* nd) {
     if (!(nd->flags & IROLF_Reffed)) {
@@ -5761,31 +5742,14 @@ extern IROLinear* IRO_MakeTypeConversion(IROLinear* linear, Type* type, IROList*
 
 // an integer + or -
 static inline Boolean IsIntAddSub(IROLinear* nd) {
-#if MWCC_CORE == MWCC_CORE_B52
     return nd->type == IROLinearOp2Arg &&
         (nd->nodetype == EADD || nd->nodetype == ESUB) &&
-        nd->rtype->type == TYPEINT &&
-        TYPE_INTEGRAL(nd->rtype)->integral < IT_17;
-#else
-    return nd->type == IROLinearOp2Arg &&
-        (nd->nodetype == EADD || nd->nodetype == ESUB) &&
-        nd->rtype->type == TYPEINT &&
-        TYPE_INTEGRAL(nd->rtype)->integral < IT_17;
-#endif
+        IsIntType301(nd->rtype);
 }
 
 // an integer *
 static inline Boolean IsIntMul(IROLinear* nd) {
-#if MWCC_CORE == MWCC_CORE_B52
-    return nd->type == IROLinearOp2Arg &&
-        nd->nodetype == EMUL &&
-        nd->rtype->type == TYPEINT &&
-#else
-    return nd->type == IROLinearOp2Arg &&
-        nd->nodetype == EMUL &&
-        nd->rtype->type == TYPEINT &&
-#endif
-        TYPE_INTEGRAL(nd->rtype)->integral < IT_17;
+    return nd->type == IROLinearOp2Arg && nd->nodetype == EMUL && IsIntType301(nd->rtype);
 }
 
 static void VisitOutsideChain(IROLinear* nd, Boolean isEntry, void* arg);
@@ -5858,34 +5822,40 @@ static inline void RemoveUnreffed301(IROLinear* nd) {
     }
 }
 
+static inline void DoDiadic301(IROLinear* nd) {
+    RemoveUnreffed301(nd);
+    DoTransformations(nd);
+    DoTransformations11(nd);
+    DoTransformations12(nd);
+    DoTransformations13(nd);
+    DoTransformations21(nd);
+    DoTransformations22(nd);
+    DoTransformations23(nd);
+    DoTransformations24(nd);
+    DoTransformations25(nd);
+}
+
 void IRO_DoTransformations301(IROLinear* first) {
     IROLinear* nd;
 
     for (nd = first; nd; nd = nd->next) {
         switch (nd->type) {
-            case IROLinearOperand:
+            case IROLinearOp3Arg:
                 RemoveUnreffed301(nd);
+                func_0056F6C0(nd);
+                break;
+            case IROLinearOp2Arg:
+                DoDiadic301(nd);
                 break;
             case IROLinearOp1Arg:
                 RemoveUnreffed301(nd);
                 RemoveRedundantMonadicOp(nd);
                 ReverseOpForMonmin(nd);
                 break;
-            case IROLinearOp2Arg:
+            case IROLinearOperand:
                 RemoveUnreffed301(nd);
-                DoTransformations(nd);
-                DoTransformations11(nd);
-                DoTransformations12(nd);
-                DoTransformations13(nd);
-                DoTransformations21(nd);
-                DoTransformations22(nd);
-                DoTransformations23(nd);
-                DoTransformations24(nd);
-                DoTransformations25(nd);
                 break;
-            case IROLinearOp3Arg:
-                RemoveUnreffed301(nd);
-                func_0056F6C0(nd);
+            default:
                 break;
         }
     }
