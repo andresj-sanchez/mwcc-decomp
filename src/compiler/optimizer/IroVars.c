@@ -1753,6 +1753,11 @@ static void GetKillsByFunctionCall(IROLinear* linear) {
     }
 }
 
+static inline Boolean IsOrdinaryCall(IROLinear* linear) {
+    return linear->type == IROLinearFunccall &&
+        !(linear->u.funccall.functype->flags & FUNC_INTRINSIC);
+}
+
 #if MWCCPS2
 #line 1595 "IroVars.c"
 #endif
@@ -1778,8 +1783,7 @@ void IRO_GetKills(IROLinear* linear) {
             }
             break;
         case IROLinearFunccall:
-            if (!(linear->u.funccall.functype->flags & FUNC_INTRINSIC) ||
-                copts.opt_intrinsicfunctioncallscanhavesideeffects) {
+            if (IsOrdinaryCall(linear) || copts.opt_intrinsicfunctioncallscanhavesideeffects) {
                 GetKillsByFunctionCall(linear);
             }
             break;
