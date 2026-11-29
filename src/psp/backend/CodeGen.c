@@ -4458,6 +4458,7 @@ void func_004383C0(Object* obj, SInt16 reg, Boolean isint) {
             vi->regHi = data_00625A98[0]++;
         }
 #endif
+        return;
     } else if (type->type == TYPEFLOAT) {
         if (type->type == TYPEFLOAT && IS_SOFTFLOAT(type)) {
             vi->rclass = 0;
@@ -4471,9 +4472,13 @@ void func_004383C0(Object* obj, SInt16 reg, Boolean isint) {
             vi->rclass = 1;
             vi->reg = data_00625A98[1]++;
         }
-    } else if (func_00464B40(type)) {
+    } else {
+        if (!func_00464B40(type)) {
+            return;
+        }
         vi->rclass = 1;
         vi->reg = data_00625A98[1]++;
+        return;
     }
 }
 
