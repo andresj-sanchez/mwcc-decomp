@@ -353,7 +353,8 @@ static ENode* CTempl_ParseTemplArgExpr(Type* type, UInt32 qual) {
         expr = conv_assignment_expression();
     }
     disallowgreaterthan = FALSE;
-    return CInline_CopyExpression(CTempl_CheckTemplArgExpr301(expr, type, qual), CopyModeGlobal);
+    expr = CTempl_CheckTemplArgExpr301(expr, type, qual);
+    return CInline_CopyExpression(expr, CopyModeGlobal);
 }
 #else
 static ENode* CTempl_ParseTemplArgExpr(Type* type, UInt32 qual) {
@@ -589,7 +590,7 @@ defaultProc:
             break;
     }
 
-    if (param->name) {
+    if (param->name != NULL) {
         CTemplTool_InsertTemplateParameter(nspace, param);
     }
 
@@ -683,7 +684,11 @@ TemplArg* CTempl_ParseUncheckTemplArgs(TemplParam* params, Boolean is_global) {
                 last->next = lalloc(sizeof(TemplArg));
                 last = last->next;
             } else {
+#if MWCCPSP
+                last = lalloc(sizeof(TemplArg));
+#else
                 last = galloc(sizeof(TemplArg));
+#endif
                 args = last;
             }
         }
@@ -709,6 +714,9 @@ TemplArg* CTempl_ParseUncheckTemplArgs(TemplParam* params, Boolean is_global) {
                 }
             } else {
                 last->data.paramdecl.expr = CTempl_ParseTemplArgExpr(NULL, 0);
+#if MWCCPSP
+                last->data.paramdecl.is_ref = FALSE;
+#endif
                 last->pid.type = TPT_NONTYPE;
             }
         } else {
@@ -720,6 +728,9 @@ TemplArg* CTempl_ParseUncheckTemplArgs(TemplParam* params, Boolean is_global) {
                     break;
                 case TPT_NONTYPE:
                     last->data.paramdecl.expr = CTempl_ParseTemplArgExpr(NULL, 0);
+#if MWCCPSP
+                    last->data.paramdecl.is_ref = FALSE;
+#endif
                     break;
                 case TPT_TEMPLATE:
                     if (!(last->data.ttargtype = CTempl_ParseTemplArgTempl(params))) {
