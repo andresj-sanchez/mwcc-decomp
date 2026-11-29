@@ -157,7 +157,7 @@ static ENode* CInline_FoldConst(ENode* expr);
 static ENode* CInline_CopyNodes(ENode* node);
 static SInt32 CInline_EstimateSizeOfFunc(CI_FuncData* funcdata, SInt32 size, SInt32 level);
 static ENode* CInline_SerializeExpr(ENode* expr);
-static void CInline_AddFRefList_InlineFunc(CI_FuncData* data);
+static void CInline_AddFRefList_InlineFunc(const CI_FuncData* data);
 
 void CInline_Init(void) {
     cinline_exportlist = NULL;
@@ -7446,7 +7446,7 @@ static void CInline_AddFRefList_Statement(Statement* stmt) {
 #define CError_B52_SHIFT (0)
 #endif
 
-static void CInline_AddFRefList_InlineFunc(CI_FuncData* data) {
+static void CInline_AddFRefList_InlineFunc(const CI_FuncData* data) {
     short i;
     ExceptionAction* exc;
 
