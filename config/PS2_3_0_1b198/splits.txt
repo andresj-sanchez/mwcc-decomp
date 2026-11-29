@@ -174,7 +174,7 @@ src/msl/ps2/runinit.c:
 # dead); fwide's switch table at 0x5BB72C, the next function at 0x410E19
 # MSL direct_io.c: synchronized fwrite wrapper and its buffered writer;
 # the Wii-paired 0x410B70 is a branch inside the writer, not a function start.
-src/msl/direct_io.c:
+src/msl/direct_io_g.c:
 	.text start:0x00410A20 end:0x00410DB0
 src/msl/wchar_io.c:
 	.text start:0x00410DB0 end:0x00410E19
@@ -255,18 +255,18 @@ src/msl/ps2/strtoull.c:
 # File_io.win32 x6, the Wii compiler's module of the same name (__open_file, __read_file, __write_file,
 # __position_file, __close_file, __delete_file; the temp-file, wide and rename machinery is dead —
 # __close_file calls file_io.c's find_temp_info at 0x406EB0); buffer_io.c starts at 0x407600
-src/msl/file_io.win32.c:
+src/msl/file_io_win32_g.c:
 	.text start:0x00406EB0 end:0x00407600
 
 # Buffer_io x4, the Wii compiler's module of the same name (the Win32 no-op __convert_from_newlines,
 # __prep_buffer, __flush_buffer, setvbuf; the original source's __convert_to_newlines, __load_buffer and
 # setbuf were dead in the original's link); ansi_files.c's fclose starts at 0x407850
-src/msl/buffer_io.c:
+src/msl/buffer_io_g.c:
 	.text start:0x00407600 end:0x00407850
 
 # Ansi_files (the four remaining CW9.2 file-table accessors): find_unopened_file, init_file,
 # close_all and flush_all, ahead of the CRT global chain at 0x404550.
-src/msl/ps2/ansi_files.c:
+src/msl/ansi_files.c:
 	.text start:0x00404370 end:0x00404550
 
 # Wii CodeView globdest sequence and Ghidra: __register_global_object (0x404550),
@@ -308,7 +308,7 @@ src/msl/ps2/alloc.c:
 # __get_file_modes; the wide and handle variants are dead); this is ansi_files.c's part of
 # the CRT cluster (fn_00407850 pairing); the cold blocks at 0x407980/0x407990 and 0x407AC0/
 # 0x407AD0 are inside fflush's and freopen's extents
-src/msl/ps2/file_io.c:
+src/msl/file_io.c:
 	.text start:0x00407850 end:0x00407C20
 # Pool_alloc.win32 x2, the Wii compiler's module of the same name (__sys_alloc, __sys_free; the original
 # source's __sys_pointer_size was dead in the original's link); alloc.c's first function starts at 0x406EB0
@@ -469,7 +469,7 @@ src/msl/misc_io.c:
 	.text start:0x004153B0 end:0x004153D0
 # File_pos x4, the Wii compiler's module of the same name (_ftell, ftell, _fseek, fseek; fgetpos,
 # fsetpos and rewind are dead); the shipped library's _fseek has no < 0 clamp on SEEK_CUR's _ftell
-src/msl/file_pos.c:
+src/msl/file_pos_g.c:
 	.text start:0x004153D0 end:0x00415648
 
 # CWPluginsPrivate x38
