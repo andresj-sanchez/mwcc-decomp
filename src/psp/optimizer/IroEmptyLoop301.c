@@ -466,10 +466,13 @@ Boolean func_0058D780(IRONaturalLoop* loop) {
     }
     func_00587270(loop);
     if (loop->flags & LP301_FORM_UNRECOGNIZABLE) {
-        tailTest = FALSE;
-        headerTest = FALSE;
+        headerTest = tailTest = FALSE;
     } else {
-        headerTest = loop->x10 == loop->header && loop->x10 != loop->x20;
+        if (loop->x10 == loop->header && loop->x10 != loop->x20) {
+            headerTest = TRUE;
+        } else {
+            headerTest = FALSE;
+        }
         tailTest = !headerTest;
     }
     if (!tailTest && !headerTest) {
