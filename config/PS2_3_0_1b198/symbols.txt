@@ -2924,7 +2924,7 @@ _Plugins_Add = .text:0x0040ED30; // type:function size:0x750
 
 _Res_AddResource = .text:0x00407C20; // type:function size:0x8E
 
-_clState = .bss:0x00620AB4; // type:object size:0x540
+_clState = .bss:0x00620AB0; // type:object size:0x540
 _cmdline_build_date = .bss:0x00634C28; // type:object size:0x20
 
 _cmdline_build_time = .bss:0x00625A88; // type:object size:0x20

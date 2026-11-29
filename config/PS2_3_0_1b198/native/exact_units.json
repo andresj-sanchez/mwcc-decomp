@@ -2681,7 +2681,9 @@
    "-Isrc/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
@@ -2798,7 +2800,9 @@
    "-Isrc/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {

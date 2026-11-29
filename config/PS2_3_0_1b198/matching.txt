@@ -29,3 +29,5 @@ src/driver/Utils.c
 src/driver/WarningHelpers.c
 src/psp/backend/MIPSError.c
 src/msl/arith.c
+src/driver/CLWriteObjectFile.c
+src/driver/ClientGlue.c
