@@ -131,7 +131,7 @@ void func_004621A0(Object* obj, char rclass) {
 
 void func_004621F0(void) {
     RegClass301 rclass;
-    SInt32 i;
+    int i;
 
     for (rclass = 0; rclass < 7; rclass++) {
         for (i = 0; i < BE_MAX_CLASS_REGS; i++) { // b210: 32
@@ -647,15 +647,16 @@ void func_00461D60(Object* func, SInt32* regs) {
     if (!CParser_HasInternalLinkage(func)) {
         return;
     }
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-    for (e = data_005EAD88[func->name->hashval & 0x7F]; e && e->func != func; e = e->next) {}
-#else
-    for (e = data_005EAD88[func->name->hashval & 0x7F]; e && e->func != func; e = e->next) {}
-#endif
-    if (e) {
-        for (rclass = 0; rclass < 7; rclass++) {
-            regs[rclass] = e->written[rclass];
+    for (e = data_005EAD88[func->name->hashval & 0x7F]; e; e = e->next) {
+        if (e->func == func) {
+            break;
         }
+    }
+    if (!e) {
+        return;
+    }
+    for (rclass = 0; rclass < 7; rclass++) {
+        regs[rclass] = e->written[rclass];
     }
 }
 
