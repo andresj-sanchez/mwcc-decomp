@@ -86,12 +86,17 @@ void func_00480230(SInt16 align, void* unk) {
 #endif
 
 // branch_always: an unconditional branch ends the block.
+//! @matching_workaround opt_propagation off keeps op in a register; tried: an inline helper with a short or an int
+//! parameter, op as UInt16 or int, op assigned apart from its declaration, do while (0)
+#pragma push
+#pragma opt_propagation off
 void func_00480710(MPCodeLabel* label) {
     SInt16 op = 0x39;
     emitpcode(op, label);
     pcbranch(data_006246B4, label, 0);
     makepcblock();
 }
+#pragma pop
 
 extern MOperand func_004C3D90(SInt32 value); // an immediate operand
 
