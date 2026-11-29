@@ -4643,6 +4643,7 @@ p2cstrcpy = 0x00413890;
 pCmdLine = 0x005C9628;
 pCmdLineCompiler = 0x005C9644;
 pCmdLineLinker = 0x005C9918;
+pExtraWarningC = 0x00637344;
 pFrontEndC = 0x005C991E;
 pGlobalOptimizer = 0x005C9A6C;
 pLinker = 0x005C9A8C;
