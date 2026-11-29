@@ -1095,7 +1095,7 @@ extern int ps2_pragma_definesection(void); // 0x4338D0
 
     void CodeGen_ParsePragma(HashNameNode * name) {
         int ok;
-        int i;
+        unsigned int i;
         short t;
 
         if (!strcmp(name->name, "pack")) {
