@@ -1213,7 +1213,6 @@ extern MOperand func_004C3DD0(char rclass); // a new virtual register (VReg.c: U
 extern MOperand func_004C3C60(VOperand* v);
 extern MOperand func_004C3D50(CInt64 value);
 
-// the instruction dst = a op a constant
 static inline MPCode* make_binary_immediate(UInt16 op, VOperand* a, CInt64 value) {
     MPCode* pc;
 
