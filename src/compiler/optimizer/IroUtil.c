@@ -2267,7 +2267,11 @@ void IRO_ReplaceReferenceWithNode(IROLinear* nd, IROLinear* replacement) {
     IROLinear** ptr;
 
     if (LocateFatherHelper(nd, TRUE, &ptr)) {
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 1746
         CError_ASSERT(1673, ptr && *ptr);
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 0
         *ptr = replacement;
         replacement->flags |= IROLF_Reffed;
     } else {
