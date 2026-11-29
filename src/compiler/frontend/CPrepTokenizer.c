@@ -2904,7 +2904,6 @@ static short tpoin(short t) {
 
 static short tnumb(short t) {
     char* p;
-    short ch;
     Boolean failed;
     Boolean floatFailed;
 
@@ -2913,8 +2912,8 @@ static short tnumb(short t) {
     p = pos - 1;
     pos = CInt64_ScanDecString(&tkintconst, p, &failed);
 
-    ch = prepcurchar();
-    if (ch == '.' || ch == 'e' || ch == 'E') {
+    t = prepcurchar();
+    if (t == '.' || t == 'e' || t == 'E') {
         pos = CMach_FloatScan(p, &tkfloatconst, &floatFailed);
         if (floatFailed) {
             CPrep_Error(ERR_NUMBER_OUT_RANGE);
