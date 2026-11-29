@@ -544,8 +544,9 @@ Boolean Type_RequiresMemoryReturn(Type* type) {
 
 // 0x4652D0: the padding to put before a member of this type at offset
 SInt16 CMach_MemberAlignValue(Type* type, SInt32 offset) {
-    SInt16 align = CMach_GetTypeAlign(type);
-    if (align <= 1) {
+    int align;
+
+    if ((align = CMach_GetTypeAlign(type)) <= 1) {
         return 0;
     }
     return (align - 1) & (align - (offset & (align - 1)));
