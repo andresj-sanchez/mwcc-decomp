@@ -2868,7 +2868,7 @@ Boolean CScope_PossibleTypeName(HashNameNode* name) {
     memclrw(&result, sizeof(NameResult));
     CScope_NSIteratorInit(&iterator, cscope_current, &result);
     do {
-        if ((list = CScope_NSIteratorFind(&iterator, name))) {
+        if ((list = CScope_NSIteratorFind(&iterator, name)) != NULL) {
             switch (list->object->otype) {
                 case OT_TYPE:
                 case OT_NAMESPACE:
