@@ -291,6 +291,7 @@ CCompilerPSP.c/target_name = 0x00600008;
 CCompilerPSP.c/using_license_manager = 0x00600BA0;
 CDecl.c/AddVBaseToList = 0x004C7200;
 CDecl.c/CDecl_AddDefaultAssignmentOperator = 0x004C6470;
+CDecl.c/CDecl_AddDefArgConstructor = 0x004C6B40;
 CDecl.c/CDecl_AddDefaultCopyConstructor = 0x004C6760;
 CDecl.c/CDecl_AddDefaultDestructor = 0x004C6220;
 CDecl.c/CDecl_AddFunctionMember = 0x004C8C60;

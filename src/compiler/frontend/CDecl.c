@@ -5531,7 +5531,11 @@ static ObjMemberVar* CDecl_InstanceDataDeclarator(
 
 Boolean CDecl_CheckCtorIntegrity(FuncArg* args, TypeClass* tclass) {
     if (args && args->type == TYPE(tclass)) {
+#if MWCCPSP
+        if (!args->next || args->next->dexpr || args->next->is_deferred) {
+#else
         if (!args->next || args->next->dexpr) {
+#endif
             args->type = &stvoid;
             return FALSE;
         }
@@ -6070,7 +6074,7 @@ void CDecl_MakeVBaseList(TypeClass* tclass) {
     for (base = tclass->bases, offset = tclass->size; base; base = base->next) {
 #endif
         for (vbase = base->base->vbases; vbase; vbase = vbase->next) {
-            if ((new_vbase = AddVBaseToList(tclass, vbase->base))) {
+            if ((new_vbase = AddVBaseToList(tclass, vbase->base)) != NULL) {
                 new_vbase->offset = offset + CMach_MemberAlignValue(TYPE(vbase->base), offset);
                 offset = new_vbase->offset + vbase->base->size;
             }
@@ -6086,6 +6090,12 @@ void CDecl_MakeVBaseList(TypeClass* tclass) {
 Boolean CDecl_CheckNewBase(TypeClass* tclass, TypeClass* baseclass, Boolean is_virtual) {
     ClassList* scan;
 
+#if MWCCPSP
+    if (baseclass->mode == CLASS_MODE_UNION) {
+        CError_Warning(0x131);
+    }
+
+#endif
     if (tclass == baseclass) {
         CError_Error(ERR_ILLEGAL_STRUCT_UNION_ENUM_CLASS_DEFINITION);
         return FALSE;
@@ -6349,7 +6359,7 @@ static void CDecl_AddDefaultConstructor(ClassLayout* decle, TypeClass* tclass) {
     ObjMemberVar* ivar;
     Boolean has_ctor;
 
-    if (CClass_Constructor(tclass)) {
+    if (CClass_Constructor(tclass) != NULL) {
         CDecl_AddDefArgConstructor(tclass);
         return;
     }
@@ -6420,7 +6430,7 @@ static void CDecl_AddDefaultCopyConstructor(ClassLayout* decle, TypeClass* tclas
     Boolean is_const;
     FuncArg* arg;
 
-    if (CClass_CopyConstructor(tclass)) {
+    if (CClass_CopyConstructor(tclass) != NULL) {
         return;
     }
 
@@ -6428,7 +6438,7 @@ static void CDecl_AddDefaultCopyConstructor(ClassLayout* decle, TypeClass* tclas
     is_const = TRUE;
     has_copyctor = FALSE;
 
-    if (CClass_Constructor(tclass)) {
+    if (CClass_Constructor(tclass) != NULL) {
         has_copyctor = TRUE;
     }
     if ((tclass->flags & CLASS_HAS_VBASES) || decle->has_vtable) {
@@ -6577,7 +6587,7 @@ static void CDecl_AddDefaultDestructor(ClassLayout* decle, TypeClass* tclass) {
     Boolean is_virtual;
     DeclInfo declinfo;
 
-    if (CClass_Destructor(tclass)) {
+    if (CClass_Destructor(tclass) != NULL) {
         return;
     }
 
