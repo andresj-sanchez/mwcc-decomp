@@ -292,7 +292,7 @@ Boolean IRO_RemoveUnreachable(void) {
     IRO_FindAsmBarriers();
     prevNode = IRO_FirstNode;
     for (node = IRO_FirstNode->nextnode; node; node = node->nextnode) {
-        if (node->first && !node->reachable && !node->hasAsmBarrier) {
+        if (node->first != NULL && !node->reachable && !node->hasAsmBarrier) {
             IRO_Dump("Removing unreachable code at: %d\n", node->index);
             prevNode->nextnode = node->nextnode;
             prevNode->last->next = node->last->next;
