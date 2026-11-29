@@ -3700,6 +3700,34 @@
   ]
  },
  {
+  "path": "src/msl/arith.c",
+  "host": "cw92",
+  "args": [
+   "-O4,p",
+   "-Cpp_exceptions",
+   "off",
+   "-flag",
+   "avoid_ebp",
+   "-sym",
+   "on",
+   "-align",
+   "8",
+   "-Iinclude",
+   "-i-",
+   "-Ibuild/msl92/MSL/MSL_C/MSL_Win32/Include",
+   "-Ibuild/msl92/MSL/MSL_C/MSL_Common/Include",
+   "-Ibuild/msl92/MSL/MSL_C/MSL_Common/Src",
+   "-Ibuild/msl92/MSL/MSL_C/MSL_X86",
+   "-Ibuild/msl92/MSL/MSL_C/MSL_Win32/Src",
+   "-Ibuild/msl92/MSL/MSL_Extras/MSL_Common/Include",
+   "-Ibuild/msl92/MSL/MSL_Extras/MSL_Win32/Include",
+   "-I$LIB/msl/extra",
+   "-I$LIB/msl/win32sdk",
+   "-I$LIB/msl/win32sdk/sys",
+   "-Iinclude/libc"
+  ]
+ },
+ {
   "path": "src/psp/driver/cc-psp.c",
   "host": "cw92",
   "args": [
