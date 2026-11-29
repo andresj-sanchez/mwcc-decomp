@@ -31,3 +31,4 @@ src/psp/backend/MIPSError.c
 src/msl/arith.c
 src/driver/CLWriteObjectFile.c
 src/driver/ClientGlue.c
+src/compiler/frontend/CBrowse.c
