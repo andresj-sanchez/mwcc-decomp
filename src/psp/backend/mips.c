@@ -1207,13 +1207,45 @@ SInt32 func_0047F680(SInt32 value) {
     return reg;
 }
 
+extern VOperand func_004C3B10(MOperand op);
+extern MPCode* func_00480420(int op, SInt16 nargs);
+extern MOperand func_004C3DD0(char rclass); // a new virtual register (VReg.c: UInt8)
+extern MOperand func_004C3C60(VOperand* v);
+extern MOperand func_004C3D50(CInt64 value);
+
+// dst = a op b, a constant b as the immediate
+static inline VOperand emit_binary_immediate(UInt16 op, VOperand* a, CInt64 value) {
+    MPCode* pc;
+
+    pc = func_00480420(op, 3);
+    pc->args[0] = func_004C3DD0(0);
+    pc->args[1] = func_004C3C60(a);
+    pc->args[2] = func_004C3D50(value);
+    appendpcode(data_006246B4, pc);
+    return func_004C3B10(pc->args[0]);
+}
+
+// dst = a op b in a new register; a constant b becomes the immediate.
+VOperand func_0047F740(UInt16 op, VOperand* a, VOperand* b, char rclass) {
+    MPCode* pc;
+
+    if (b->kind == 3) {
+        return emit_binary_immediate(op, a, b->imm);
+    }
+    pc = func_00480420(op, 3);
+    pc->args[0] = func_004C3DD0(rclass);
+    pc->args[1] = func_004C3C60(a);
+    pc->args[2] = func_004C3C60(b);
+    appendpcode(data_006246B4, pc);
+    return func_004C3B10(pc->args[0]);
+}
+
 // The constant as an integer register operand.
 VOperand func_0047F660(SInt32 value) {
     return func_004C3BA0(func_0047F680(value), 0);
 }
 
 extern SInt16 data_00625E48; // move
-extern VOperand func_004C3B10(MOperand op);
 
 // Move a value to the result register: $v0 (and $v1), or $f0.
 void func_0047FC80(VOperand op, int opcode, int fpr, Boolean pair) {
@@ -1401,38 +1433,6 @@ VOperand func_0047F9F0(CInt64 value, Type* type) {
     return func_004C3BA0(func_0047F680(value.lo), 0);
 }
 #endif
-
-extern MPCode* func_00480420(int op, SInt16 nargs);
-extern MOperand func_004C3DD0(char rclass); // a new virtual register (VReg.c: UInt8)
-extern MOperand func_004C3C60(VOperand* v);
-extern MOperand func_004C3D50(CInt64 value);
-
-// dst = a op b, a constant b as the immediate
-static inline VOperand emit_binary_immediate(UInt16 op, VOperand* a, CInt64 value) {
-    MPCode* pc;
-
-    pc = func_00480420(op, 3);
-    pc->args[0] = func_004C3DD0(0);
-    pc->args[1] = func_004C3C60(a);
-    pc->args[2] = func_004C3D50(value);
-    appendpcode(data_006246B4, pc);
-    return func_004C3B10(pc->args[0]);
-}
-
-// dst = a op b in a new register; a constant b becomes the immediate.
-VOperand func_0047F740(UInt16 op, VOperand* a, VOperand* b, char rclass) {
-    MPCode* pc;
-
-    if (b->kind == 3) {
-        return emit_binary_immediate(op, a, b->imm);
-    }
-    pc = func_00480420(op, 3);
-    pc->args[0] = func_004C3DD0(rclass);
-    pc->args[1] = func_004C3C60(a);
-    pc->args[2] = func_004C3C60(b);
-    appendpcode(data_006246B4, pc);
-    return func_004C3B10(pc->args[0]);
-}
 
 #if MWCCPS2
 extern MOperand func_004C3D90(SInt32 value);

@@ -2014,8 +2014,15 @@ VOperand func_0049A5C0(VOperand* src, UInt32 divisor); // unsigned divide by a c
 VOperand func_0049A430(VOperand* src, SInt32 divisor); // signed divide by a constant
 
 // log2 of a power-of-two constant, else -1 (or -2 when it needs more than 32 bits).
-inline SInt32 const_log2(CInt64 value) {
-    return CInt64_IsInRange(value, 4) ? getbit(value.lo) : -2;
+static inline int const_log2(CInt64 value) {
+    int result;
+
+    if (CInt64_IsInRange(value, 4)) {
+        result = getbit(value.lo);
+    } else {
+        result = -2;
+    }
+    return result;
 }
 
 // EDIV
