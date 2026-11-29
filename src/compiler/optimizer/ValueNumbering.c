@@ -943,7 +943,7 @@ void func_004B11D0(void) {
 #else
 void func_004B11D0(int moreAggressive) {
     MPCodeBlock* block;
-    int rclass;
+    RegClass301 rclass;
 
     moreaggressiveoptimization = moreAggressive;
 #endif
