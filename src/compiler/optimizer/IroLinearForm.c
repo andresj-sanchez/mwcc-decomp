@@ -1750,7 +1750,11 @@ static void GenerateNullcheckCondExpr(ENode* enode, Object** objptr) {
     } else {
         ind = IRO_NewENode(EINDIRECT);
         ind->data.monadic = create_objectrefnode(*objptr);
-        ind->rtype = NULLCHECK_TYPE(enode);
+        if (!IS_TYPE_VOID(enode->rtype)) {
+            ind->rtype = IRO_UnqualifiedType(enode->rtype);
+        } else {
+            ind->rtype = IRO_UnqualifiedType(enode->data.nullcheck.nullcheckexpr->rtype);
+        }
         stmt = IRO_NewStatement(ST_EXPRESSION, IRO_NewENode(EASS));
         stmt->expr->data.diadic.left = ind;
         stmt->expr->data.diadic.right = enode->data.nullcheck.condexpr;
@@ -1769,7 +1773,11 @@ static void GenerateNullcheckCondExpr(ENode* enode, Object** objptr) {
             conv->rtype = IRO_UnqualifiedType(stmt->expr->data.diadic.left->rtype);
             stmt->expr->data.diadic.right = conv;
         }
-        stmt->expr->rtype = NULLCHECK_TYPE(enode);
+        if (!IS_TYPE_VOID(enode->rtype)) {
+            stmt->expr->rtype = IRO_UnqualifiedType(enode->rtype);
+        } else {
+            stmt->expr->rtype = IRO_UnqualifiedType(enode->data.nullcheck.nullcheckexpr->rtype);
+        }
     }
     LinkStatement(stmt);
 }
@@ -2324,8 +2332,9 @@ Boolean IRO_AllOptimizationsOff(void) {
         !copts.opt_foldconstants &&
         !copts.opt_optimizecontrolflow &&
         !copts.opt_markcounterloops &&
+        !copts.opt_marknonregtemps;
 #else
-                return !copts.multiplepasses &&
+                if (!copts.multiplepasses &&
                     !copts.opt_rotateloops &&
                     !copts.opt_optimizenonregaccess &&
                     !copts.opt_removeemptyloops &&
@@ -2348,8 +2357,13 @@ Boolean IRO_AllOptimizationsOff(void) {
                     !copts.opt_foldconstants &&
                     !copts.opt_optimizecontrolflow &&
                     !copts.opt_markcounterloops &&
+                    !copts.opt_marknonregtemps &&
+                    !copts.opt_rebuildconditionals &&
+                    !copts.opt_rebuildlogicals) {
+                    return TRUE;
+                }
+                return FALSE;
 #endif
-        !copts.opt_marknonregtemps;
 }
 extern Boolean IRO_IsSinCall(IROLinear* linear, IROLinear** arg);
 extern Boolean IRO_IsCosCall(IROLinear* linear, IROLinear** arg);
