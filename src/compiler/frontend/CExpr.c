@@ -3554,12 +3554,13 @@ static ENode* CExpr_MemberVarAccess301(
     TypeClass* objclass;
 
     if (expr) {
-        objclass = TYPE_CLASS(expr->rtype);
-        if (!IS_TYPE_CLASS(objclass)) {
+        if (IS_TYPE_CLASS(expr->rtype)) {
+            objclass = TYPE_CLASS(expr->rtype);
+        } else {
             CError_Error(ERR_ILLEGAL_USE_NON_STATIC_MEMBER);
             return nullnode();
         }
-    } else if (!(objclass = cscope_currentclass)) {
+    } else if ((objclass = cscope_currentclass) == NULL) {
         CError_Error(ERR_ILLEGAL_USE_NON_STATIC_MEMBER);
         return nullnode();
     }
