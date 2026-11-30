@@ -5728,7 +5728,7 @@ _FE_Hook14 = .text:0x00439D90; // type:function size:0x3 scope:local
 _FE_Hook12 = .text:0x00439DA0; // type:function size:0x3 scope:local
 _FE_Hook16 = .text:0x00439DB0; // type:function size:0x3 scope:local
 _FE_Hook3 = .text:0x00439DC0; // type:function size:0x3 scope:local
-_func_0043A4E0 = .text:0x0043A3C0; // type:function scope:local
+_func_0043A4E0 = .text:0x0043A3C0; // type:function size:0x76 scope:local
 _FEInterface_CFile_5E26C3 = .data:0x005E26C3; // type:object
 _compileroptions = .data:0x005E26D4; // type:object
 
