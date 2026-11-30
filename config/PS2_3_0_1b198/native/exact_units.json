@@ -1114,7 +1114,9 @@
    "-Isrc/compiler/frontend",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "pool,noreadonly"
   ]
  },
  {

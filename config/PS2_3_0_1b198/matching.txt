@@ -93,3 +93,4 @@ src/psp/backend/PCodeUtilities.c
 src/psp/backend/PCodeInfo.c
 src/compiler/backend/InlineAsm.c
 src/compiler/backend/BitVectors.c
+src/compiler/frontend/CPreprocess.c
