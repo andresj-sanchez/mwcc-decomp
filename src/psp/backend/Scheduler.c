@@ -340,13 +340,25 @@ static inline Boolean overpressure(void) {
     return FALSE;
 }
 
+static inline int uncovers(DGNode* node) {
+    DGSuccessor* succ;
+    int count;
+
+    count = 0;
+    for (succ = node->successors; succ; succ = succ->next) {
+        if (succ->node->predCount == 1) {
+            count++;
+        }
+    }
+    return count;
+}
+
 static DGNode* selectinstruction(DGNode* nodes, UInt16 counter) {
     DGNode* node;
     DGNode* candidate;
     int nodeUncovers;
     int candidateUncovers;
     int best;
-    DGSuccessor* succ;
 
     node = nodes;
     while (node) {
@@ -397,18 +409,8 @@ static DGNode* selectinstruction(DGNode* nodes, UInt16 counter) {
                 continue;
             }
 
-            candidateUncovers = 0;
-            for (succ = candidate->successors; succ; succ = succ->next) {
-                if (succ->node->predCount == 1) {
-                    candidateUncovers++;
-                }
-            }
-            nodeUncovers = 0;
-            for (succ = node->successors; succ; succ = succ->next) {
-                if (succ->node->predCount == 1) {
-                    nodeUncovers++;
-                }
-            }
+            candidateUncovers = uncovers(candidate);
+            nodeUncovers = uncovers(node);
             if (nodeUncovers > candidateUncovers) {
                 continue;
             }
