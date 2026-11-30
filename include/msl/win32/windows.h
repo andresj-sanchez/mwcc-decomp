@@ -1,7 +1,11 @@
+#if defined(__MWERKS__) && defined(MWCCPS2_BUILD) && MWCCPS2_BUILD >= 198
+#include <stdarg.h>
+#endif
 #include <WINDEF.H>
 #include <WINBASE.H>
-#if defined(MWCCPS2_BUILD) && MWCCPS2_BUILD >= 198
+#if defined(__MWERKS__) && defined(MWCCPS2_BUILD) && MWCCPS2_BUILD >= 198
 #include <WINUSER.H>
+#include <excpt.h>
 #ifndef CTRL_C_EVENT
 #define CTRL_C_EVENT 0
 #endif

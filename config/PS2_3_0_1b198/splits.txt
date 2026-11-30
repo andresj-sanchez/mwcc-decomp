@@ -3,7 +3,7 @@
 # Main Windows CRT startup, call target of the PE entry point. The Wii CodeView
 # maincrt.obj precedes excrtl.obj. RET 0x4010D3 and NOP padding to 0x4010E0.
 # Exception registration table is the twelve-byte data record at 0x5C8020.
-src/runtime/ps2/maincrt.c:
+src/runtime/maincrt.c:
 	.text start:0x00401000 end:0x004010E0
 	.data start:0x005C8020 end:0x005C802C
 
@@ -17,13 +17,13 @@ src/runtime/excrtl.cpp:
 # _MWCHandler and _HandleUnexpectedSEHException in this order (pairing scores
 # 0.855 and 1.0). Original E8 and instruction boundaries are 0x401440 and
 # 0x401480; the apparent 0x401460 entry is an internal return block.
-src/runtime/ps2/exchand.cpp:
+src/runtime/exchand.cpp:
 	.text start:0x00401440 end:0x004014C0
 
 # C++ exception table registry and catcher, seven independent starts (0x401770
 # is referenced by both installed handlers, despite missing from Ghidra).
 # __dup_core at 0x401890 is MSL handle code, outside the exception runtime.
-src/runtime/ps2/ExceptionX86.cpp:
+src/runtime/ExceptionX86.cpp:
 	.text start:0x004014C0 end:0x00401890
 	.rdata start:0x005BB006 end:0x005BB0CC
 
@@ -167,7 +167,7 @@ src/msl/sysenv_win32.c:
 	.bss start:0x005FC058 end:0x005FC060
 # Wii CodeView runinit: startup constructor walker and x86 CPUID flag detector;
 # both real E8-called functions, next startup function at 0x4027E0.
-src/msl/ps2/runinit.c:
+src/runtime/runinit.c:
 	.text start:0x00402740 end:0x004027E0
 
 # Wchar_io x1, the Wii compiler's module of the same name (fwide; the ungetwc/fgetwc machinery is
@@ -290,7 +290,7 @@ src/msl/ansi_files.c:
 # The previous ansi_files.c ends at 0x404550; signal.c begins at 0x4045F0.
 # Exact 3-byte .rdata exception action records (0x5BB42C/0x5BB42D/0x5BB42E) stop before
 # printf_g.c's switch table at 0x5BB430 so link_config does not widen .rdata over file_io_win32_g.c.
-src/runtime/ps2/globdest.c:
+src/runtime/globdest.c:
 	.text start:0x00404550 end:0x004045F0
 	.rdata start:0x005BB42C end:0x005BB42F
 
@@ -346,7 +346,7 @@ src/msl/abort_exit.c:
 # MSL setup of startup command-line arguments (Wii CodeView setupargs):
 # cleanup, init, capacity grow, wildcard expansion and _SetupArgs.
 # The seven NOPs before the first function at 0x401DB0 are boundary padding.
-src/msl/ps2/setupargs.c:
+src/runtime/setupargs.c:
 	.text start:0x00401DA9 end:0x00402370
 	.data start:0x005C802C end:0x005C8038
 	.bss start:0x005FC048 end:0x005FC054
