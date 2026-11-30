@@ -1006,7 +1006,7 @@ src/compiler/frontend/CBrowse.c:
 # from 0x5E95F7 on and all of the .rdata; CBrowse's references only the first 0xE bytes of the .data, and the .bss.
 src/compiler/frontend/CPreprocess.c:
 	.text start:0x004D39A0 end:0x004D5000
-	.data start:0x005E95F7 end:0x005E9985
+	.data start:0x005E95F7 end:0x005E99B8
 	.rdata start:0x005BFC5C end:0x005C0310
 # IroPointerAnalysis x174, our own assertions name IroPointerAnalysisADTs.c
 src/ps2/optimizer/IroPointerAnalysisADTs.c:
