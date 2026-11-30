@@ -1665,7 +1665,7 @@ static Object* CSOM_FindRTFunc(char* namestr, char* sig) {
 static ENode* CSOM_MakeTempCondition(ENode* left, ENode* cond, ENode* expr1, ENode* right) {
     ENode* expr;
 
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
     expr = CExpr_NewENode(ECOND);
 #else
     expr = lalloc(sizeof(ENode));
