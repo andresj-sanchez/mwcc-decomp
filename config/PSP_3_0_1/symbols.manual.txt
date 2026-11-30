@@ -2117,3 +2117,10 @@ CPrec.c/CPrec_GetTypeClassPatch = 0x004F44D0;
 CPrec.c/CPrec_GetTemplClassPatch301 = 0x004F4710;
 CPrec.c/CPrec_GetTemplClassInstPatch301 = 0x004F4AB0;
 CPrec.c/CPrec_GetObjMemberVarPatch = 0x004F1940;
+
+// Real names of three globals and a function the sources also called by their address. The
+// functions named after each use them.
+cprep_nostring = 0x00625EC1; // InlineAsm_Assemble
+coloring = 0x0062482C; // func_005469C0
+functionbodyoffset = 0x006258B8; // func_00436F00
+Type_RequiresMemoryReturn = 0x00464EE0; // func_00436B30

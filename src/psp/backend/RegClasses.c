@@ -3,6 +3,7 @@
 #include "compiler/CompilerTools.h"
 #include "compiler/objects.h"
 #include "psp/BE.h"
+#include "compiler/Registers.h"
 #include "compiler/CParser.h"
 #include "compiler/CError.h"
 
@@ -23,7 +24,6 @@ extern SInt32 data_0060EF70[7][BE_MAX_CLASS_REGS]; // allocation order
 extern SInt32 data_0060E038[7][BE_MAX_CLASS_REGS];
 extern UInt8 data_0060FEE8[7][BE_MAX_CLASS_REGS]; // register in use
 extern SInt32 data_00625350;
-extern SInt32 data_0062482C;
 extern void bitvectorinitialize(UInt32* bv, UInt32 size, UInt32 initial);
 extern char* data_006242D8[7]; // class names, for listings
 extern char* data_00625214[7]; // register name formats
@@ -146,7 +146,7 @@ void func_004621F0(void) {
     for (rclass = 0; rclass < 7; rclass++) {
         data_00625A98[rclass] = data_00624744[rclass];
     }
-    data_0062482C = 1;
+    coloring = 1;
 }
 
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52

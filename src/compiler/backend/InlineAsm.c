@@ -770,10 +770,6 @@ static void ScanOptionalLabel(void) {
 extern void func_00483F30(void); // set up the MIPS assembler
 extern void func_00483C40(void); // an assembler directive
 extern void func_00483B20(void); // an instruction
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-#define func_0053D790 InlineAsm_gcc_parse // b69: 0x50C030
-#endif
-extern void func_0053D790(void); // GCC-style operands after ':'
 
 // 3.0.1 (0x52B660): asm statements up to endToken, for asm functions and
 // asm blocks; GCC-style "..." strings switch to GCC mode
@@ -810,7 +806,7 @@ void ScanStatements(volatile short endToken) {
                     }
                 }
                 if (tk == ':') {
-                    func_0053D790();
+                    InlineAsm_gcc_parse();
                     InlineAsm_gccmode = FALSE;
                 }
                 if (tk == ';' || tk == TK_EOL) {
@@ -1225,12 +1221,6 @@ char* InlineAsm_DumpStatement(Statement* stmt) {
 
 #endif
 #if MWCCPSP
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-#define data_00625EC1 cprep_nostring // b69 keeps GC's name (0x57E161)
-#else
-// 3.0.1: the MIPS assembler's statements (compiler/InlineAsmMIPS.h)
-extern Boolean data_00625EC1; // the tokenizer passes strings through
-#endif
 extern char data_00625FD6;
 extern char* func_00481FE0(MAsmInstruction* mi); // the instruction's mnemonic
 
@@ -1246,7 +1236,7 @@ void InlineAsm_Assemble(void) {
 #else
     data_00625FD6 = save_cpp;
 #endif
-    data_00625EC1 = TRUE;
+    cprep_nostring = TRUE;
     CFunc_AppendStatement(ST_NOP);
     first_ST_ASM = curstmt;
     ASMstmtnb++;
@@ -1258,7 +1248,7 @@ void InlineAsm_Assemble(void) {
     InlineAsm_gccmode = FALSE;
     in_assembler = FALSE;
     cprep_eoltokens = FALSE;
-    data_00625EC1 = FALSE;
+    cprep_nostring = FALSE;
 
     copts.asmpoundcomment = save_pc;
     copts.cplusplus = data_00625FD6;

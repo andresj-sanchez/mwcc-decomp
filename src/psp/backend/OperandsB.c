@@ -77,7 +77,6 @@ VOperand func_004A7390(VOperand* src) {
     return v;
 }
 
-extern Type data_005CB170; // the type an address is loaded as
 extern void func_004A64C0(VOperand* op, Type* type, short copy); // make the operand a value
 
 // Make the operand a memory reference (kind 4) and note whether the
@@ -86,7 +85,7 @@ void func_004A72B0(VOperand* op, ENode* expr) {
     switch (op->kind) {
         case 4:
             if (op->kind) {
-                func_004A64C0(op, &data_005CB170, 0);
+                func_004A64C0(op, TYPE(&void_ptr), 0);
             }
         case 0:
         case 1:

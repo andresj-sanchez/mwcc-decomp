@@ -92,8 +92,6 @@ void func_0048F630(MPCode* pc) {
     }
 }
 extern void func_0048B5D0(MPCode** pc, int flag);
-extern void func_004584C0(CInt64* dst, SInt32 value); // CInt64_SetLong
-extern CInt64 func_00458340(CInt64 a, CInt64 b); // CInt64_Add
 
 void func_0048F260(Object* func) {
     int i;
@@ -195,8 +193,8 @@ void func_0048F260(Object* func) {
         for (pc = block->first; pc; pc = pc->next) {
             if (pc->unk38 == 0x11) {
                 // an offset into the outgoing argument area
-                func_004584C0(&delta, data_006242B4);
-                *(CInt64*)&pc->args[2].value = func_00458340(*(CInt64*)&pc->args[2].value, delta);
+                CInt64_SetLong(&delta, data_006242B4);
+                *(CInt64*)&pc->args[2].value = CInt64_Add(*(CInt64*)&pc->args[2].value, delta);
                 pc->unk38 = 0;
             }
             if (pc->op >= MACRO_OP(0x00)) {

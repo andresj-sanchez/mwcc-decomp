@@ -1,6 +1,8 @@
 #include "compiler/mwcc_core.h"
 #include "compiler/common.h"
 #include "psp/BE.h"
+#include "compiler/Registers.h"
+#include "compiler/Alias.h"
 #include "compiler/CFunc.h"
 #include "compiler/objects.h"
 #include "compiler/CodeGen.h"
@@ -150,12 +152,10 @@ extern SInt32 data_00609810;
 extern SInt32 data_00609814;
 extern SInt32 data_00609818;
 extern SInt32 data_0060981C;
-extern SInt32 data_0062482C;
 void func_004B3740(void); // build the interference graph
 SInt32 BE_AssignColors(IGNode* node);
 void BE_ApplyColoring(void);
 void func_0054B9B0(void);
-extern void func_00446C10(void);
 extern void func_004AFFB0(SInt32 a, SInt32 b, SInt32 c, SInt32 d);
 
 void BE_ColorRegisters(SInt32 arg) {
@@ -227,7 +227,7 @@ void BE_ColorRegisters(SInt32 arg) {
             } else {
                 BE_ApplyColoring();
             }
-            func_00446C10();
+            freeoheap();
         } while (failed);
         data_00625A98[rclass] = data_00624744[rclass];
     }
@@ -241,7 +241,7 @@ void BE_ColorRegisters(SInt32 arg) {
 #endif
         func_004AFFB0(data_00609810, data_00609814, data_00609818, data_0060981C);
     }
-    data_0062482C = 0;
+    coloring = 0;
 }
 
 extern void* oalloc(SInt32 size);
@@ -489,13 +489,13 @@ void func_004B3650(void) {
             data_005F3DA8[i] = i;
         }
         do {
-            func_00446C10();
+            freeoheap();
             func_004B42D0();
             func_004B3EE0();
         } while (func_004B3B80());
         func_004B3910();
         func_004B3A70();
-        func_00446C10();
+        freeoheap();
     }
 }
 
@@ -510,7 +510,7 @@ void func_004B3740(void) {
         data_005F3DA8[i] = i;
     }
     do {
-        func_00446C10();
+        freeoheap();
         func_004B42D0();
         func_004B3EE0();
     } while (func_004B3B80());
@@ -549,7 +549,7 @@ void func_004B35D0(void) {
                 }
             }
         }
-        func_00446C10();
+        freeoheap();
     } while (changed);
 }
 
@@ -1102,7 +1102,6 @@ extern UInt16 func_0047FFD0(Type* type); // store opcode for a type
 extern UInt16 func_0047FD20(Type* type, SInt32* extra); // load opcode for a type
 extern MPCode* func_00480420(int op, SInt16 nargs);
 extern SInt32 func_0048FBE0(UInt16 op); // bytes an opcode moves
-extern struct Alias* func_004817A0(Object* obj, SInt32 offset, SInt32 size); // make_alias
 extern SInt16 data_00625E3E; // frame register
 #define OBJECT_FRAMEOFFSET(obj) (*(SInt32*)&((Object*)(obj))->u.var.offset) // +0x30
 
@@ -1122,11 +1121,9 @@ static void frame_operands(MPCode* pc, Object* obj, SInt32 off) {
     MOP_SETOBJ(pc->args[1], obj);
     pc->args[1].value = OBJECT_FRAMEOFFSET(obj) + off;
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-    pc->alias =
-        func_004817A0((Object*)MOP_OBJ(pc->args[1]), pc->args[1].value, func_0048FBE0(pc->op));
+    pc->alias = make_alias((Object*)MOP_OBJ(pc->args[1]), pc->args[1].value, func_0048FBE0(pc->op));
 #else
-    pc->alias =
-        func_004817A0((Object*)MOP_OBJ(pc->args[1]), pc->args[1].value, func_0048FBE0(pc->op));
+    pc->alias = make_alias((Object*)MOP_OBJ(pc->args[1]), pc->args[1].value, func_0048FBE0(pc->op));
 #endif
     pc->args[2].kind = 0;
     pc->args[2].rclass = 0;
@@ -1238,7 +1235,7 @@ MPCode* func_004B8B00(SInt16 reg, IGNode* node) {
         MOP_SETOBJ(pc->args[1], node->object);
         pc->args[1].value = OBJECT_FRAMEOFFSET(node->object) + off;
         pc->alias =
-            func_004817A0((Object*)MOP_OBJ(pc->args[1]), pc->args[1].value, func_0048FBE0(pc->op));
+            make_alias((Object*)MOP_OBJ(pc->args[1]), pc->args[1].value, func_0048FBE0(pc->op));
         pc->args[2].kind = 0;
         pc->args[2].rclass = 0;
         pc->args[2].reg = data_00625E3E;

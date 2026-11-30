@@ -16,7 +16,6 @@ extern MOperand* func_0048FAE0(MPCode* pc); // a branch's label operand
 extern void func_004C34A0(void);
 void func_004B7E20(MPCodeBlock* block, Boolean special);
 MPCode* func_004B88B0(MPCodeBlock* block);
-extern void func_00446C10(void);
 extern void BE_DumpPCode(char* name, char* label);
 void func_004B83A0(MPCodeBlock* block);
 
@@ -153,8 +152,6 @@ void func_004B8240(MPCodeBlock* block) {
 // the opcode table's flags (data_00611610 is data_006115F8[0].flags): OpcodeDef
 // in InlineAsmMIPS.h
 
-extern void func_0046F9B0(void); // recompute the predecessor lists
-
 static Boolean changed;
 static void func_004B7AE0(MPCodeBlock* block);
 static int func_004B7D10(MPCodeBlock* block);
@@ -182,7 +179,7 @@ void func_004B7A50(void) {
             for (block = data_00624FD0; block; block = block->next) {
                 block->predecessors = NULL;
             }
-            func_0046F9B0();
+            deleteunreachableblocks();
         }
     } while (changed);
 }
@@ -963,7 +960,7 @@ nop:
             for (block = data_00624FD0; block; block = block->next) {
                 func_004B7E20(block, special);
             }
-            func_00446C10();
+            freeoheap();
         }
         if (copts.debuglisting) {
             BE_DumpPCode(CMangler_GetLinkName(func)->name, "After Branch Delay Slot");
