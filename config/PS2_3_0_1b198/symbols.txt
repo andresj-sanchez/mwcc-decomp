@@ -1,8 +1,8 @@
 _mainCRTStartup = .text:0x00401000; // type:function size:0xD4
-_SEH_UnwindFilter = .text:0x004010E0; // type:function size:0x23
-_SEH_UnwindFrame = .text:0x00401110; // type:function size:0xDD
+?__SEHUnwindHandler@@YA?AW4_EXCEPTION_DISPOSITION@@PAU_EXCEPTION_RECORD@@PAUTryExceptFrame@@PAU_CONTEXT@@PAPAU3@@Z = .text:0x004010E0; // type:function size:0x23
+?SEHUnwindState@@YAXPAUTryExceptFrame@@PAU_CONTEXT@@H@Z = .text:0x00401110; // type:function size:0xDD
 ___SEHFrameHandler = .text:0x004011F0; // type:function size:0x22D
-_SEH_InitializeCPUInstructionSet = .text:0x00401420; // type:function size:0x11
+_$static_initializer$12 = .text:0x00401420; // type:function size:0x11
 __MWCHandler = .text:0x00401440; // type:function size:0x37
 __HandleUnexpectedSEHException = .text:0x00401480; // type:function size:0x3D
 ?set_terminate@std@@YAP6AXXZP6AXXZ@Z = .text:0x00402930; // type:function size:0x10
@@ -509,12 +509,12 @@ _fn_00430550 = .text:0x00430550; // type:function size:0x3
 # pairs name and either our own assertions name that module's file there, or the pair is
 # strong. The units already split are left to be renamed with their source.
 __RegisterExceptionTables = .text:0x004014C0; // type:function size:0x3C
-_ExX86_FindExceptionRecord = .text:0x00401500; // type:function size:0x188
-_ExX86_CurrentAction = .text:0x00401690; // type:function size:0x15
-_ExX86_NextAction = .text:0x004016B0; // type:function size:0xBC
-_ExX86_UnexpectedHandler = .text:0x00401770; // type:function size:0x13
+?ExX86_FindExceptionRecord@@YAXPADPAUExceptionInfo@@@Z = .text:0x00401500; // type:function size:0x188
+?ExX86_CurrentAction@@YAGPBUActionIterator@@@Z = .text:0x00401690; // type:function size:0x15
+?ExX86_NextActionSameFrame@@YAGPAUActionIterator@@@Z = .text:0x004016B0; // type:function size:0xBC
+?ignore@@YAXXZ = .text:0x00401770; // type:function size:0x13
 _ExX86_FindCatcher = .text:0x00401790; // type:function size:0xDA
-_ExX86_InitializeCPUInstructionSet = .text:0x00401870; // type:function size:0x11
+_$static_initializer$41 = .text:0x00401870; // type:function size:0x11
 ___get_MSL_init_count = .text:0x00401AD0; // type:function size:0x6
 __InitStdHandles = .text:0x00401AE0; // type:function size:0x15C
 __CRTStartup = .text:0x00401C40; // type:function size:0x4D

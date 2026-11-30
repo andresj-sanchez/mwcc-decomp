@@ -66,3 +66,4 @@ src/runtime/NMWException.cpp
 src/runtime/exchand.cpp
 src/runtime/globdest.c
 src/runtime/runinit.c
+src/runtime/ExceptionX86.cpp

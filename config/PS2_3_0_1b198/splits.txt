@@ -9,8 +9,11 @@ src/runtime/maincrt.c:
 
 # Windows SEH frame dispatcher, four original function starts with RET and NOP boundaries.
 # Wii CodeView has excrtl.obj between maincrt.obj and exchand.obj.
+# Owns static procflags in .bss at 0x5FC000..0x5FC004 and its .CRT$XCU static initializer pointer
+# (0x401420) in .CRT at 0x5FA004..0x5FA008.
 src/runtime/excrtl.cpp:
 	.text start:0x004010E0 end:0x00401440
+	.CRT start:0x005FA004 end:0x005FA008
 	.bss start:0x005FC000 end:0x005FC004
 
 # The Windows runtime exception dispatcher: Wii 1.0RC1 exchand.obj has
@@ -23,9 +26,14 @@ src/runtime/exchand.cpp:
 # C++ exception table registry and catcher, seven independent starts (0x401770
 # is referenced by both installed handlers, despite missing from Ghidra).
 # __dup_core at 0x401890 is MSL handle code, outside the exception runtime.
+# Owns its .CRT$XCU static initializer pointer (0x401870) in .CRT at 0x5FA008..0x5FA00C and its
+# 0x34-byte .bss block at 0x5FC008..0x5FC03C (FirstExceptionTable, procflags, def$3695, restore;
+# 8-byte aligned after excrtl.cpp 0x5FC004 and ending before startup_win32.c 0x5FC040).
 src/runtime/ExceptionX86.cpp:
 	.text start:0x004014C0 end:0x00401890
 	.rdata start:0x005BB006 end:0x005BB0CC
+	.CRT start:0x005FA008 end:0x005FA00C
+	.bss start:0x005FC008 end:0x005FC03C
 
 # CodeWarrior 9.2 startup.win32 archive member (merged from startup.win32_early.c and
 # startup.win32.c): __dup_core, __set_errno, __get_MSL_init_count, _InitStdHandles, _CRTStartup,
