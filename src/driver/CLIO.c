@@ -137,7 +137,6 @@ Boolean IO_HelpTerminate(void) {
 // 3.0.1: writes the lines of a text buffer with CRLF endings; a final line
 // without an end-of-line character gets none
 static Boolean SendTextToFile(FILE* file, char* text, UInt32 size) {
-    char* ptr;
     char* lineEnd;
     char* end;
     Boolean eol;
@@ -147,15 +146,15 @@ static Boolean SendTextToFile(FILE* file, char* text, UInt32 size) {
     }
 
     end = text + size;
-    for (ptr = text; ptr < end; ptr = lineEnd) {
-        lineEnd = ptr;
+    for (; text < end; text = lineEnd) {
+        lineEnd = text;
         while (lineEnd < end && *lineEnd != '\n' && *lineEnd != '\r') {
             lineEnd++;
         }
         eol = *lineEnd == '\n' || *lineEnd == '\r';
 
-        if (lineEnd - ptr) {
-            if (fwrite(ptr, lineEnd - ptr, 1, file) != 1) {
+        if (lineEnd - text) {
+            if (fwrite(text, lineEnd - text, 1, file) != 1) {
                 CLReportCError(CLStr10, errno);
                 return FALSE;
             }
