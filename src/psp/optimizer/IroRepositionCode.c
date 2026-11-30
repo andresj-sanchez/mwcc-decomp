@@ -37,7 +37,7 @@ extern void func_00589A80(IRONaturalLoop* loops); // free the loop records
 extern Boolean func_00555190(IROLinear* a, IROLinear* b);
 
 // 3.0.1's BitVector.h tests a bit with an inline function (its out-of-line
-// copy is IroBitVect.c's Bv_IsBitSet301)
+// copy is IroAggregateAssignment.c's Bv_IsBitSet301)
 HEADER_INLINE Boolean Bv_IsBitSet301(UInt32 bit, BitVector* bv) {
     int result = 0;
 

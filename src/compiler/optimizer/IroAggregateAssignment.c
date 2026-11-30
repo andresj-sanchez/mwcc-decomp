@@ -713,8 +713,6 @@ void func_0059B950(
 #undef SWAP
 }
 
-extern UInt32 func_0059B130(BitVector* bv); // IroLoop.c: how many bits are set
-
 // marks (IROLF_Unk200000) the assignments that define bits lo..hi-1 of the
 // candidate's variable from its source and reach its use
 static inline void MarkDefs301(IROAggCand* cand, SInt32 lo, SInt32 hi) {

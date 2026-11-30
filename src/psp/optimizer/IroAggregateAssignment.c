@@ -747,8 +747,6 @@ void func_0059B950(
 #undef SWAP
 }
 
-extern UInt32 func_0059B130(BitVector* bv); // IroLoop.c: how many bits are set
-
 // marks (IROLF_Unk200000) the assignments that define bits lo..hi-1 of the
 // candidate's variable from its source and reach its use
 static inline void MarkDefs301(IROAggCand* cand, SInt32 lo, SInt32 hi) {
@@ -1208,6 +1206,15 @@ void func_0057D2A0(IROAggCand* cand) {
         func_0057D850(var->object, src->object, offset, count, stmt, &list);
     }
     IRO_Paste(list.head, list.tail, cand->start);
+}
+
+int Bv_IsBitSet301(UInt32 bit, BitVector* bv) {
+    int result = 0;
+
+    if ((bit >> 5) < bv->size && (bv->data[bit >> 5] & (1 << (bit & 31)))) {
+        result = 1;
+    }
+    return result;
 }
 
 // 0x57D220: the candidates, best first

@@ -58,6 +58,9 @@ extern void Bv_Clear(BitVector* bv);
 extern void Bv_Set(BitVector* bv);
 extern Boolean Bv_IsSubset(const BitVector* a, const BitVector* b);
 extern Boolean Bv_IsEmpty(const BitVector* bv);
+#if MWCCPSP
+extern UInt32 func_0059B130(BitVector* bv);
+#endif
 
 HEADER_INLINE void Bv_SetBit(UInt32 bit, BitVector* bv) {
     if ((bit / 32) < bv->size) {

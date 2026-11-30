@@ -1526,7 +1526,9 @@
    "-DMWCCPSP=1",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "pool,noreadonly"
   ]
  },
  {

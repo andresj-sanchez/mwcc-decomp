@@ -864,7 +864,7 @@ Boolean IRO_PropagateSelfAssignments(void) {
 // --- IroLifetime.c (3.0.1): splitting a variable's independent live ranges ---
 
 extern IROLinear* IRO_FindAssignedObjRef(IROLinear* linear, Boolean* isBitfield); // IroVars.c
-extern int Bv_IsBitSet301(UInt32 bit, BitVector* bv); // IroBitVect.c
+extern int Bv_IsBitSet301(UInt32 bit, BitVector* bv); // IroAggregateAssignment.c
 
 BitVector* data_00608CCC; // the definitions not yet in a range
 BitVector* data_00608CC8; // the uses not yet in a range
