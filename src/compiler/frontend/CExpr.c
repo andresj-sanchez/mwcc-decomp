@@ -1469,7 +1469,7 @@ ENode* CExpr_MakeNameLookupResultExpr(NameResult* pr) {
 #else
                 CClass_CheckEnumAccess(pr->basePath, OBJ_ENUM_CONST(pr->object));
 #endif
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
                 expr = CExpr_NewENode(EINTCONST);
 #else
                 expr = lalloc(sizeof(ENode));
@@ -1730,7 +1730,7 @@ static ENode* CExpr_ParseNameResultExpr(
                         }
                     }
                 }
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
                 result = CExpr_NewENode(EINTCONST);
 #else
                 result = lalloc(sizeof(ENode));
@@ -2521,7 +2521,7 @@ static ENode* primary_expression(Boolean isAddressOf) {
 
     switch (tk) {
         case TK_TRUE:
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
             expr = CExpr_NewENode(EINTCONST);
 #else
             expr = lalloc(sizeof(ENode));
@@ -2534,7 +2534,7 @@ static ENode* primary_expression(Boolean isAddressOf) {
             tk = lex();
             return expr;
         case TK_FALSE:
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
             expr = CExpr_NewENode(EINTCONST);
 #else
             expr = lalloc(sizeof(ENode));
@@ -5983,7 +5983,7 @@ ENode* unary_expression(void) {
                 return nullnode();
             }
 
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
             expr = CExpr_NewENode(ELABEL);
 #else
             expr = lalloc(sizeof(ENode));
@@ -6532,7 +6532,7 @@ ENode* cast_expression(void) {
         }
 
         if (CodeGen_CollapseVectorExpression(expr, &vec, di.thetype)) {
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
             result = CExpr_NewENode(EVECTOR128CONST);
 #else
             result = lalloc(sizeof(ENode));
@@ -6745,7 +6745,7 @@ common_part:
                 goto restart;
             } else {
                 CError_ASSERT(4542, ENODE_IS(right, EINDIRECT));
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
                 result = CExpr_NewENode(EMFPOINTER);
 #else
                 result = lalloc(sizeof(ENode));
@@ -7648,7 +7648,7 @@ ENode* memberpointercompare(ENodeType nt, ENode* left, ENode* right) {
         arg->next->next = NULL;
     }
 
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
     left = CExpr_NewENode(EFUNCCALL);
 #else
     left = lalloc(sizeof(ENode));
@@ -7656,6 +7656,8 @@ ENode* memberpointercompare(ENodeType nt, ENode* left, ENode* right) {
 #endif
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     left->rtype = TYPE(&stofsulong);
+#elif MWCCPSP
+    left->rtype = TYPE(&stunsignedint);
 #else
     left->rtype = TYPE(&stsignedlong);
 #endif
@@ -8995,7 +8997,6 @@ static Boolean CExpr_IsBlockMoveType(Type* type) {
 #if MWCCPSP
 extern Boolean func_00501850(Type* type, Type* exprtype); // 3.0.1: class conversion is possible
 extern ENode* func_005390C0(ENode* expr, Type* type, UInt32 qual, Boolean a, Boolean b, Boolean c);
-extern Boolean func_00536560(ENode* left, ENode* right, Conversion* conv); // ?: operand match
 
 // 3.0.1: convert a class operand of ?: to the other operand's class type
 inline ENode* CExpr_CondClassConvert(ENode* expr, Type* type, UInt32 qual) {
@@ -9134,7 +9135,7 @@ ENode* CExpr_New_ECOND_Node(ENode* cond, ENode* expr1, ENode* expr2) {
                 expr1 = CExpr_Convert(expr1, expr2->rtype, ENODE_QUALS(expr2), FALSE, TRUE);
             } else if (CExpr_CanImplicitlyConvert(expr2, expr1->rtype, ENODE_QUALS(expr1))) {
                 expr2 = CExpr_Convert(expr2, expr1->rtype, ENODE_QUALS(expr1), FALSE, TRUE);
-            } else if (func_00536560(expr1, expr2, &conv)) {
+            } else if (CExpr_CondOperatorMatch(expr1, expr2, &conv)) {
                 CError_ASSERT(7437, !conv.expression);
                 expr1 = conv.left;
                 expr2 = conv.right;
