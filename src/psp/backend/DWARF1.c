@@ -148,7 +148,12 @@ extern ObjectList* data_006242D4; // the function's static locals
 
 void func_00535220(int kind); // begin a unit (dw_unit)
 void* func_00535110(Type* type); // the type's reference
-SInt32* func_00532800(SInt32 base, SInt32 size);
+typedef struct DwLine {
+    SInt32 line;
+    SInt32 offset;
+} DwLine;
+
+DwLine* func_00532800(SInt32 base, SInt32 size);
 SInt32 func_005328B0(DwNode* unit);
 void func_00532990(DwNode* node);
 SInt32 func_005331C0(DwNode* node);
@@ -1321,47 +1326,47 @@ SInt32 func_005340F0(DwNode* node) {
     }
 }
 #endif
-#undef CError_PS2_SHIFT
-#define CError_PS2_SHIFT 0
 
 // 0x5328B0: the function's .line table: its length, the base address (a
 // relocation), each (line, position, offset), and an end entry at the code
 // size; the offset of the length
 SInt32 func_005328B0(DwNode* unit) {
-    DwNode* func;
+    DwLine* table;
     ELFSection* line;
-    SInt32* table;
-    SInt32 count;
+    int i;
     SInt32 offset;
-    SInt32 i;
+    DwNode* func;
+    SInt32 count;
 
-    func = unit->first->next;
     line = unit->f1C;
+    func = unit->first->next;
     CError_ASSERT(2173, func && (func->tag == 0x14 || func->tag == 6));
     table = DW_PTR(func, 0x40);
-    count = table[0];
+    count = table->line;
     offset = func_00531580(line, (count + 1) * 10 + 8);
     func_00531580(line, 0);
     for (i = 1; i <= count; i++) {
-        func_00531580(line, table[i * 2]);
+        func_00531580(line, table[i].line);
         func_00531520(line, 0xFFFF);
-        func_00531580(line, table[i * 2 + 1]);
+        func_00531580(line, table[i].offset);
     }
     func_00531580(line, 0);
     func_00531520(line, 0xFFFF);
-    func_00531580(line, table[1]);
+    func_00531580(line, table->offset);
     return offset;
 }
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 0
 
 extern MPCodeBlock* data_00624FD0; // the function's first block
 
 // 0x532800: the function's line table: a count and the code size, then a
 // (line, offset) pair at each change of source line
-SInt32* func_00532800(SInt32 base, SInt32 size) {
+DwLine* func_00532800(SInt32 base, SInt32 size) {
     MPCodeBlock* block;
     MPCode* pc;
-    SInt32* table;
-    SInt32* entry;
+    DwLine* table;
+    DwLine* entry;
     SInt32 count;
     SInt32 last;
 
@@ -1375,18 +1380,18 @@ SInt32* func_00532800(SInt32 base, SInt32 size) {
             }
         }
     }
-    table = galloc((count + 1) * 8);
-    table[0] = count;
-    table[1] = size;
+    table = galloc((count + 1) * sizeof(DwLine));
+    table->line = count;
+    table->offset = size;
     entry = table;
     last = -1;
     for (block = data_00624FD0; block; block = block->next) {
         for (pc = block->first; pc; pc = pc->next) {
             if (!(pc->flags & 0x40000000) && pc->unk20 > 0 && pc->unk20 != last) {
-                entry += 2;
+                entry++;
                 last = pc->unk20;
-                entry[0] = last;
-                entry[1] = pc->offset + base;
+                entry->line = last;
+                entry->offset = pc->offset + base;
             }
         }
     }
