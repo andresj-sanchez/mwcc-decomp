@@ -800,8 +800,7 @@ Statement* CFunc_AppendStatement(StatementType sttype) {
     stmt->dobjstack = cexcept_dobjstack;
 
     curstmt->next = stmt;
-    curstmt = stmt;
-    return stmt;
+    return curstmt = stmt;
 }
 
 Statement* CFunc_InsertStatement(StatementType sttype, Statement* after) {
@@ -5226,20 +5225,22 @@ static void CFunc_CopyHiddenArgument(Statement* stmt, Object* arg) {
     Object* local;
     ObjectList* list;
     ObjectList* scan;
-    Statement* copy;
     ENode* ind;
 
     local = func_004AF320() ? galloc(sizeof(Object)) : lalloc(sizeof(Object));
     *local = *arg;
     CFunc_SetupLocalVarInfo(local);
 
-    if (!locals) {
-        list = lalloc(sizeof(ObjectList));
-        locals = list;
-    } else {
-        for (scan = locals; scan->next; scan = scan->next) {}
+    if (locals != NULL) {
+        scan = locals;
+        while (scan->next) {
+            scan = scan->next;
+        }
         list = lalloc(sizeof(ObjectList));
         scan->next = list;
+    } else {
+        list = lalloc(sizeof(ObjectList));
+        locals = list;
     }
     list->next = NULL;
     list->object = local;
@@ -5250,16 +5251,17 @@ static void CFunc_CopyHiddenArgument(Statement* stmt, Object* arg) {
     if (!stmt) {
         local->u.var.uid = CParser_GetUniqueID();
         CScope_InsertName(cscope_current, local->name)->object = OBJ_BASE(local);
-        copy = CFunc_AppendStatement(ST_EXPRESSION);
+        stmt = CFunc_AppendStatement(ST_EXPRESSION);
     } else {
         local->u.var.uid = arg->u.var.uid;
         arg->u.var.uid = CParser_GetUniqueID();
-        copy = CFunc_InsertStatement(ST_EXPRESSION, stmt);
+        stmt = CFunc_InsertStatement(ST_EXPRESSION, stmt);
     }
 
-    ind = makemonadicnode(create_objectnode(arg), EINDIRECT);
+    ind = create_objectnode(arg);
+    ind = makemonadicnode(ind, EINDIRECT);
     ind->rtype = local->type;
-    copy->expr = makediadicnode(create_objectnode(local), ind, EASS);
+    stmt->expr = makediadicnode(create_objectnode(local), ind, EASS);
 }
 
 #endif
