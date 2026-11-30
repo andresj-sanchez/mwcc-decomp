@@ -771,8 +771,11 @@ src/driver/COSToolsCLT.c:
 	.text start:0x00438E20 end:0x00439BF0
 # FEInterface.c assertion at 0x439D19; two leading callback/initializer routines
 # are provisionally associated with the FEInterface callback at 0x439CA0.
+# The unit's first function stores the addresses of the hooks at 0x439CA0, 0x439D90, 0x439DA0, 0x439DB0 and
+# 0x439DC0, and the code runs on from there without a gap through 0x439DD0 and 0x43A280 to the end of the
+# function at 0x43A3C0 (0x43A436).
 src/psp/frontend/FEInterface.c:
-	.text start:0x00439BF0 end:0x00439D90
+	.text start:0x00439BF0 end:0x0043A440
 	.rdata start:0x005BBCA8 end:0x005BBCC4
 # CPrep: assertions and CPrep source identify the preprocessor through 0x446110.
 # The 0x4451BA boundary was inside the function begun at 0x444840; its code continues
@@ -783,7 +786,7 @@ src/psp/frontend/FEInterface.c:
 # the next E8-called DropInCompilerLinkerPrivate function begins at 0x446110.
 # Original conditional/E9 branch targets remain inside their parent functions.
 src/compiler/frontend/CPrep.c:
-	.text start:0x00439D90 end:0x00446110
+	.text start:0x0043A440 end:0x00446110
 # DropInCompilerLinkerPrivate x19
 src/driver/DropInCompilerLinkerPrivate.cpp:
 	.text start:0x00446110 end:0x00446AB6
