@@ -47,7 +47,7 @@ __declspec(noinline) // b210 calls it (0x4BE1F0)
             data_005F3D70[rclass][i] = 0;
         }
     }
-    for (bl = loop->blocks; bl; bl = bl->next) {
+    for (bl = loop->blocks.list; bl; bl = bl->next) {
         for (pc = bl->block->first; pc; pc = pc->next) {
             FOR_ARGS(n, op, pc) {
                 if (op->kind == 0) {
@@ -172,7 +172,7 @@ static void moveinvariants(Loop301* loop) {
     n = 0;
 #endif
 #endif
-    for (bl = loop->blocks; bl; bl = bl->next) {
+    for (bl = loop->blocks.list; bl; bl = bl->next) {
         for (pc = bl->block->first; pc; pc = pc->next) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE != MWCC_CORE_B52
@@ -200,7 +200,7 @@ static void moveinvariants(Loop301* loop) {
     countregs(loop);
     do {
         changed = 0;
-        for (bl = loop->blocks; bl; bl = bl->next) {
+        for (bl = loop->blocks.list; bl; bl = bl->next) {
             for (pc = bl->block->first; pc; pc = next) {
                 next = pc->next;
                 invariant = 1;
@@ -219,7 +219,7 @@ static void moveinvariants(Loop301* loop) {
                     }
                 }
                 if (invariant && (pc->flags & 0x20002)) {
-                    for (bl2 = loop->blocks; bl2 && invariant; bl2 = bl2->next) {
+                    for (bl2 = loop->blocks.list; bl2 && invariant; bl2 = bl2->next) {
                         for (q = bl2->block->first; q; q = q->next) {
                             if ((q->flags & 0x40004) && may_alias((PCode*)pc, (PCode*)q)) {
                                 invariant = 0;
