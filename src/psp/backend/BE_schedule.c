@@ -975,11 +975,11 @@ nop:
     // Does user read op's register? Floating-point registers are compared by
     // even/odd pair.
     int func_004B8810(MOperand * op, MPCode * user) {
-        MOperand* arg;
-        RegClass301 rclass;
-        int reg;
-        int n;
         int i;
+        MOperand* arg;
+        int n;
+        int reg;
+        RegClass301 rclass;
 
         rclass = op->rclass;
         arg = user->args;
