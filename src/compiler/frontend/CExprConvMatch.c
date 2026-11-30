@@ -2485,12 +2485,42 @@ static Boolean CExpr_IsBetterMatch(Match* a, Match* b, int count) {
 #define CError_B52_SHIFT (0)
 #endif
 
+#if MWCCPSP
+static Boolean CExpr_MatchThisArg(ENode* expr, Object* func, ImplicitConv* conv) {
+    FuncArg* args;
+    ENode* newExpr;
+    Type* type;
+
+    if (expr == NULL) {
+        return FALSE;
+    }
+
+    newExpr = CExpr_NewENode(EINTCONST);
+    newExpr->flags = expr->flags;
+    newExpr->rtype = CDecl_NewPointerType(expr->rtype);
+
+    args = TYPE_FUNC(func->type)->args;
+    if (func->datatype == DALIAS) {
+        CError_ASSERT(2257, func->u.alias.member != NULL);
+        type = CDecl_NewPointerType(TYPE(func->u.alias.member));
+    } else {
+        type = args->type;
+    }
+
+    return CExpr_ImplicitConversionMatch(newExpr, type, args->qual, conv);
+}
+
+#endif
 static Boolean CExpr_MatchArgs(
     Object* func, ENodeList* argexprs, ENode* expr, ImplicitConv* convs
 ) {
+#if !MWCCPSP
     ENode* newExpr;
+#endif
     FuncArg* args;
+#if !MWCCPSP
     Type* type;
+#endif
 
     args = TYPE_FUNC(func->type)->args;
 
@@ -2502,11 +2532,16 @@ static Boolean CExpr_MatchArgs(
         convs->type = ICT_NONE;
         args = args->next;
     } else {
+#if MWCCPSP
+        if (!CExpr_MatchThisArg(expr, func, convs)) {
+            return FALSE;
+        }
+#else
         if (!expr) {
             return FALSE;
         }
 
-#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
+#if MWCC_CORE == MWCC_CORE_B52
         newExpr = CExpr_NewENode(EINTCONST);
 #else
         newExpr = lalloc(sizeof(ENode));
@@ -2527,6 +2562,7 @@ static Boolean CExpr_MatchArgs(
         if (!CExpr_ImplicitConversionMatch(newExpr, type, args->qual, convs)) {
             return FALSE;
         }
+#endif
         args = args->next;
     }
 
@@ -2692,6 +2728,7 @@ void CExpr_FuncArgMatch(
         if (object->otype == OT_OBJECT &&
             IS_TYPE_FUNC(type = object->type) &&
             (!excludeExplicit || !(object->qual & Q_EXPLICIT))) {
+#if !MWCCPSP
             if (object->datatype == DALIAS && (TYPE_FUNC(type)->flags & FUNC_METHOD)) {
                 for (j = list; j; j = j->next) {
                     if (j == i) {
@@ -2724,6 +2761,7 @@ void CExpr_FuncArgMatch(
                 }
             }
 
+#endif
             if (TYPE_FUNC(object->type)->flags & FUNC_IS_TEMPL) {
                 specialfunc = object;
                 object = CTempl_DeduceFromFunctionCall(object, templargs, argexprs);

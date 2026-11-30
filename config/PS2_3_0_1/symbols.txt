@@ -531,6 +531,7 @@ CExprConvMatch.c/CExpr_GetMatchObject = 0x00547240;
 CExprConvMatch.c/CExpr_IsBetterMatch = 0x005476D0;
 CExprConvMatch.c/CExpr_MatchBuiltin = 0x00546BC0;
 CExprConvMatch.c/CExpr_MatchOperands = 0x00545F80;
+CExprConvMatch.c/CExpr_MatchThisArg = 0x00547550;
 CExprConvMatch.c/CExpr_SetQualConversionResult = 0x0054A540;
 CExprConvMatch.c/CExpr_SetupStandardConversionResult = 0x0054A660;
 CExprConvMatch.c/CExpr_StandardConversionMatch = 0x00549820;
