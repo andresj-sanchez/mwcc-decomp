@@ -1136,7 +1136,7 @@ Object* InlineAsm_GetObjectOffset(void* p, SInt32 index, SInt32* offset) {
     return NULL;
 }
 
-char* InlineAsm_DumpStatement(Statement* stmt) {
+char* InlineAsm_DumpStatement(const Statement* stmt) {
     InlineAsm* ia;
     IAOperand* arg;
     int i;
@@ -1400,7 +1400,7 @@ Object* InlineAsm_GetObjectOffset(void* p, SInt32 index, SInt32* offset) {
     return NULL;
 }
 
-char* InlineAsm_DumpStatement(Statement* stmt) {
+char* InlineAsm_DumpStatement(const Statement* stmt) {
     MAsmInstruction* mi;
     MAsmOperand* arg;
     int i;
