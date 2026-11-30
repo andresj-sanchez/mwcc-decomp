@@ -1930,7 +1930,7 @@ Boolean CClass_ClassDominates(TypeClass* tclass, TypeClass* baseclass) {
 #undef CError_B52_SHIFT
 #define CError_B52_SHIFT (93)
 #endif
-SInt32 CClass_VirtualBaseOffset(TypeClass* tclass, TypeClass* baseclass) {
+SInt32 CClass_VirtualBaseOffset(TypeClass* tclass, const TypeClass* baseclass) {
     VClassList* vbase;
 
     for (vbase = tclass->vbases; vbase; vbase = vbase->next) {

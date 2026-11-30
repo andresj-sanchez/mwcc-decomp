@@ -72,7 +72,7 @@ extern ENode* CClass_ClassPointerCast(
 extern ENode* CClass_DirectBasePointerCast(ENode* expr, TypeClass* a, TypeClass* b);
 extern SInt32 CClass_GetPathOffset(BClassList* path);
 extern Boolean CClass_ClassDominates(TypeClass* tclass, TypeClass* baseclass);
-extern SInt32 CClass_VirtualBaseOffset(TypeClass* tclass, TypeClass* baseclass);
+extern SInt32 CClass_VirtualBaseOffset(TypeClass* tclass, const TypeClass* baseclass);
 extern SInt32 CClass_VirtualBaseVTableOffset(TypeClass* tclass, TypeClass* baseclass);
 extern Boolean CClass_OverridesBaseMember(TypeClass* tclass, HashNameNode* name, Object* obj);
 extern void CClass_DefineCovariantFuncs(Object* method, CI_FuncData* ifuncdata);
