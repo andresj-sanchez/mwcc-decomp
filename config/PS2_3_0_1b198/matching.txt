@@ -90,3 +90,4 @@ src/psp/optimizer/IroLoopRotation.c
 src/compiler/frontend/CMangler.c
 src/psp/driver/CompilerSetupOptions-ps2.c
 src/psp/backend/PCodeUtilities.c
+src/psp/backend/PCodeInfo.c
