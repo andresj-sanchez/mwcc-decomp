@@ -162,7 +162,7 @@ src/driver/StaticParserGlue.c:
 # Sysenv.win32 x7, the Wii compiler's module of the same name (__env_tstricmp, init_environ,
 # resize_environ, _SetupEnv, search_env, getenv, __msl_putenv; system is dead); the atexit walker at
 # 0x402740 belongs to the C++ runtime; _tenviron is at 0x635C1C, the length/max statics in .bss
-src/msl/sysenv.win32.c:
+src/msl/sysenv_win32.c:
 	.bss start:0x005FC058 end:0x005FC060
 	.text start:0x00402370 end:0x00402740
 # Wii CodeView runinit: startup constructor walker and x86 CPUID flag detector;
@@ -183,7 +183,7 @@ src/msl/wchar_io.c:
 # Signal x1 + signal_win32 x3, the Wii compiler's modules of the same name (raise in the CRT
 # cluster at 0x4045F0; __handler, __check_console_handler and signal at 0x427260-0x427353);
 # signal_funcs, ctrlc, ctrlbreak and ConsoleCtrlHandler are COMMON
-src/msl/ps2/signal.c:
+src/msl/signal.c:
 	.text start:0x004045F0 end:0x00404670
 # signal.win32: __handler, __check_console_handler, signal
 src/msl/signal_win32.c:
@@ -312,12 +312,12 @@ src/msl/file_io.c:
 	.text start:0x00407850 end:0x00407C20
 # Pool_alloc.win32 x2, the Wii compiler's module of the same name (__sys_alloc, __sys_free; the original
 # source's __sys_pointer_size was dead in the original's link); alloc.c's first function starts at 0x406EB0
-src/msl/pool_alloc.win32.c:
+src/msl/pool_alloc_win32_g.c:
 	.text start:0x00406E50 end:0x00406EB0
 # Abort_exit_win32 x4, the Wii compiler's module of the same name (abort, atexit, exit, __exit; _Exit is
 # dead); _CleanUpMSL at 0x401C90 belongs to startup.win32.c above; the C++ runtime's first function
 # follows at 0x401DB0
-src/msl/abort_exit_win32.c:
+src/msl/abort_exit.c:
 	.text start:0x00401D10 end:0x00401DA9
 # MSL setup of startup command-line arguments (Wii CodeView setupargs):
 # cleanup, init, capacity grow, wildcard expansion and _SetupArgs.
@@ -330,7 +330,7 @@ src/msl/ps2/setupargs.c:
 # Time.win32 x4, the Wii compiler's module of the same name (__systemtime_to_time_t, __get_time,
 # __to_gm_time and __isdst; __get_clock and tzset were dead in the original's link); its MonthDays static
 # is at 0x5E4614 and the two switch tables at 0x5BC304; the next unit starts at 0x44E130
-src/msl/time.win32.c:
+src/msl/time_win32.c:
 	.text start:0x0044DF60 end:0x0044E130
 	.data start:0x005E4614 end:0x005E4644
 	.rdata start:0x005BC304 end:0x005BC31C
@@ -440,7 +440,7 @@ src/driver/Arguments.c:
 	.data start:0x005DE1F4 end:0x005DE378
 # Provisional case-insensitive MSL comparator island; true original filename
 # uncertain (weak Wii CToLowercase pair does not fit the two-argument behavior).
-src/msl/CaseFoldCompare.c:
+src/msl/extras.c:
 	.text start:0x00414840 end:0x00414900
 # Targets x4, the Wii compiler's module of the same name (0x38, 0x9C, 0x6A, 0x32); the old range
 # also held MSL's _isalpha (0x414A70) and _tolower (0x414AA0)
@@ -458,7 +458,7 @@ src/msl/startup.win32.c:
 # _DisposeThreadDataIndex, _InitializeThreadData, _InitializeMainThreadData, _GetThreadLocalData; the
 # original source's release_thread_data, _DisposeThreadData and _DisposeAllThreadData are dead);
 # _gThreadDataIndex (-1) with the unit's strings follow in .data, the static firstTLD in .bss
-src/msl/ps2/ThreadLocalData.c:
+src/msl/ThreadLocalData.c:
 	.text start:0x00402970 end:0x00402CD1
 	.data start:0x005C8124 end:0x005C816C
 	.bss start:0x005FC060 end:0x005FC064
@@ -540,7 +540,7 @@ src/driver/CLTarg.c:
 	.data start:0x005DF6A0 end:0x005DF6B4
 # MSL assert.win32: dialog helper, assertion reporter and original three strings,
 # Wii CodeView pairing and direct calls (including >100 to __msl_assertion_failed).
-src/msl/assert.win32.c:
+src/msl/assert.c:
 	.text start:0x0041E940 end:0x0041EA00
 	.data start:0x005DF6B4 end:0x005DF7C8
 # MacSpecs x13, the Wii compiler's module of the same name (its sizes 0xc7, 0x48, 0xd0, 0x155,
