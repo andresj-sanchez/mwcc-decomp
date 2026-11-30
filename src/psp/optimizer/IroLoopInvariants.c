@@ -255,8 +255,6 @@ void func_00593920(
 
 // --- what a candidate kills, against the rest of the loop ------------------
 
-extern void func_0056A2E0(IROLinear* linear, Boolean isEntry); // IroVars.c: kills of one linear
-
 // clear the nodes' marks and queue the loop header
 static inline void StartQueue(IRONodeQueue* q, IRONaturalLoop* loop) {
     IRONode* node;

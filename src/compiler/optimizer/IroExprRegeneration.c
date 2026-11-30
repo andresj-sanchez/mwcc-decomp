@@ -554,11 +554,15 @@ static void Regen_GetExprUses(IROLinear* linear, Boolean isEntry) {
     }
 }
 
-static void Regen_GetExprKills(IROLinear* linear, Boolean isEntry) {
-    if (isEntry) {
-        IRO_GetKills(linear);
-    }
-}
+#if MWCCPSP
+#define Regen_GetExprKills func_0056A2E0
+#else
+                static void Regen_GetExprKills(IROLinear * linear, Boolean isEntry) {
+                    if (isEntry) {
+                        IRO_GetKills(linear);
+                    }
+                }
+#endif
 
 static void CheckUnorderedRegionForSideEffectsAndUses(
     IROLinear* nd, BitVector* bv1, BitVector* bv2, Boolean* result

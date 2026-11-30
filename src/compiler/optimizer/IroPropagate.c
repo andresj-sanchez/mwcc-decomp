@@ -128,10 +128,6 @@ inline static Boolean Bv_BitsInCommon_inl(const BitVector* a, const BitVector* b
     return FALSE;
 }
 
-extern void func_0056A2E0(
-    IROLinear* linear, Boolean isEntry
-); // IroVars.c, the same as GetExprKills
-
 // b210 does not inline it into func_00551740
 __declspec(noinline) static void CheckUnorderedRegionForDefs(
     IROLinear* linear, BitVector* kills, BitVector* uses, Boolean* found
