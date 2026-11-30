@@ -619,7 +619,9 @@
    "-Isrc/compiler/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
@@ -4836,7 +4838,9 @@
    "-Isrc/psp/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
@@ -4857,7 +4861,9 @@
    "-Isrc/psp/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {

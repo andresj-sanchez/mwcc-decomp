@@ -71,3 +71,7 @@ src/driver/CLBrowser.c
 src/driver/CLOverlays.c
 src/driver/CLPrefs.c
 src/driver/CLProj.c
+src/driver/CWSecretPluginCallbacks.cpp
+src/psp/driver/cc-psp-mw.c
+src/compiler/driver/TargetOptimizerHelpers-eabi-ppc.c
+src/psp/driver/libimp-psp.c

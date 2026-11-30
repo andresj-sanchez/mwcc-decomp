@@ -403,16 +403,21 @@ src/driver/CLStaticMain.c:
 	.text start:0x004027E0 end:0x00402904
 	.data start:0x005C8038 end:0x005C811C
 # Static target/plugin registration wrappers from 0x4048D0 through 0x40495F
-src/compiler/driver/cc-eabi-ppc-mw.c:
+src/psp/driver/cc-psp-mw.c:
 	.text start:0x004048D0 end:0x00404960
 # Static compiler and linker plugin wrappers observed from 0x004102B0 through 0x004104AF.
-src/compiler/driver/cc-eabi-ppc.c:
+# Owns its 0x42CC-byte plugin descriptor and resource string block in .data at
+# 0x5D8FC4..0x5DD290 (from DropInFlags directly after 0x5D8FC4 through "CmdLine Tool Strings").
+src/psp/driver/cc-psp.c:
 	.text start:0x004102B0 end:0x004104B0
+	.data start:0x005D8FC4 end:0x005DD290
 # Five ELF importer callback/registration routines recovered from the callback arrays
-# at 0x5DD318 and 0x5DD33C. The next runtime function is __rt_divu64.
-src/ps2/driver/libimp-eabi-ppc.c:
+# at 0x5DD318 and 0x5DD33C. Owns its full 0x168-byte .data block at 0x5DD290..0x5DD3F8
+# (VersionInfo vi at 0x5DD290 through "ELF Importer Errors", ending directly before
+# ansifp_x86.c at 0x5DD3F8). The next runtime function is __rt_divu64.
+src/psp/driver/libimp-psp.c:
 	.text start:0x004104B0 end:0x00410510
-	.data start:0x005DD318 end:0x005DD354
+	.data start:0x005DD290 end:0x005DD3F8
 # ParserHelpers x14
 src/driver/ParserHelpers.c:
 	.text start:0x00410E19 end:0x004115B1
@@ -621,7 +626,7 @@ src/driver/MacFileTypes.c:
 # CWSecretPluginCallbacks x4, the Wii compiler's module of the same name (ValidateContext 0x19,
 # CWSecretAttachHandle 0x36, CWSecretDetachHandle 0x36, CWSecretGetNamedPreferences 0x4D); the old
 # range started at CWSecretAttachHandle and cut GetNamedPreferences in half
-src/driver/CWSecretPluginCallbacks.c:
+src/driver/CWSecretPluginCallbacks.cpp:
 	.text start:0x00420C30 end:0x00420D20
 # CWParserPluginsPrivate x15
 src/driver/CWParserPluginsPrivate.cpp:
@@ -671,7 +676,7 @@ src/driver/CLPluginAPI.c:
 src/driver/Utils.c:
 	.text start:0x00424834 end:0x00424C10
 	.data start:0x005DFBDE end:0x005DFBE6
-src/driver/TargetOptimizerHelpers-mips.c:
+src/compiler/driver/TargetOptimizerHelpers-eabi-ppc.c:
 	.text start:0x00424C10 end:0x00424C71
 	.rdata start:0x005BB80C end:0x005BB810
 	.data start:0x005DFBE6 end:0x005DFC0A
@@ -1277,5 +1282,5 @@ src/msl/printf_g.c:
 	.data start:0x005C95E0 end:0x005C9628
 	.rdata start:0x005BB430 end:0x005BB708
 # MIPS/PlayStation 2 parser preference callbacks and registration.
-src/driver/ParserGlue-ps2-cc.c:
+src/psp/driver/ParserGlue-psp.c:
 	.text start:0x00406A90 end:0x00406E50
