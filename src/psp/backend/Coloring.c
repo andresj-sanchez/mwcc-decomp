@@ -645,29 +645,32 @@ void func_004B3910(void) {
     attach_variables(locals);
 }
 
+#line 580 "InterferenceGraph.c"
+// Representative of a coalesced node.
+static inline SInt16 coalesce_find(SInt16 r) {
+    if ((UInt32)r > data_00625A98[data_00625ECC]) {
+        CError_FATAL(400);
+    }
+    while (r != data_005F3DA8[r]) {
+        r = data_005F3DA8[r];
+    }
+    return r;
+}
+
 // After coalescing: flag merged nodes, color the ones merged into a physical
 // register, and mark variables whose node absorbed others.
-#if MWCCPS2 // b210 builds this one from InterferenceGraph.c (its assert names it)
-#line 580 "InterferenceGraph.c"
-#endif
 void func_004B3A70(void) {
     UInt32 n;
     UInt32 i;
-    SInt16 r;
+    int r;
     IGNode* node;
 
     n = data_00625A98[data_00625ECC];
     for (i = 0; i < n; i++) {
         node = &data_0062520C[i];
         if (i != data_005F3DA8[i]) {
-            r = i;
             node->flags |= 4;
-            if ((UInt32)r > data_00625A98[data_00625ECC]) {
-                CError_FATAL(400);
-            }
-            while (r != data_005F3DA8[r]) {
-                r = data_005F3DA8[r];
-            }
+            r = coalesce_find(i);
             data_0062520C[r].flags |= 8;
             if ((UInt32)r < data_00624744[data_00625ECC]) {
                 node->color = r;
@@ -681,9 +684,7 @@ void func_004B3A70(void) {
         }
     }
 }
-#if MWCCPS2
 #line 614 "Coloring.c"
-#endif
 
 extern IGEdge* data_005F3DBC[0x4000]; // edge hash table
 
@@ -917,17 +918,6 @@ void func_004B46E0(UInt32 a, UInt32 b) {
 SInt32 func_004B4650(UInt32 a, UInt32 b);
 Boolean func_004B89A0(SInt32 a, SInt32 b);
 extern void func_004AFFD0(SInt32 keep, SInt32 gone);
-
-// Representative of a coalesced node.
-static SInt16 coalesce_find(SInt16 r) {
-    if ((UInt32)r > data_00625A98[data_00625ECC]) {
-        CError_FATAL(400);
-    }
-    while (r != data_005F3DA8[r]) {
-        r = data_005F3DA8[r];
-    }
-    return r;
-}
 
 // Merge the operands of register copies that do not interfere; returns
 // nonzero if anything was merged.
