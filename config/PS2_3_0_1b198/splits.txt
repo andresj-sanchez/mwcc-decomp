@@ -27,11 +27,14 @@ src/runtime/ps2/ExceptionX86.cpp:
 	.text start:0x004014C0 end:0x00401890
 	.rdata start:0x005BB006 end:0x005BB0CC
 
-# Two Windows-MSL routines from the CodeWarrior 9.2 startup.win32 archive member.
-# Split separately to retain source linking of the four exact startup routines.
-src/msl/startup.win32_early.c:
-	.text start:0x00401890 end:0x00401AD0
+# CodeWarrior 9.2 startup.win32 archive member (merged from startup.win32_early.c and
+# startup.win32.c): __dup_core, __set_errno, __get_MSL_init_count, _InitStdHandles, _CRTStartup,
+# _CleanUpMSL. Carries __set_errno's switch table in .rdata at 0x5BB0CC..0x5BB28C and
+# __MSL_init_count in .bss at 0x5FC040..0x5FC044.
+src/msl/startup_win32.c:
+	.text start:0x00401890 end:0x00401D10
 	.rdata start:0x005BB0CC end:0x005BB28C
+	.bss start:0x005FC040 end:0x005FC044
 
 # Two C++ runtime default handler wrappers at 0x402910 and 0x402920.
 # Both are referenced by the exception-handler globals and exception table.
@@ -163,8 +166,8 @@ src/driver/StaticParserGlue.c:
 # resize_environ, _SetupEnv, search_env, getenv, __msl_putenv; system is dead); the atexit walker at
 # 0x402740 belongs to the C++ runtime; _tenviron is at 0x635C1C, the length/max statics in .bss
 src/msl/sysenv_win32.c:
-	.bss start:0x005FC058 end:0x005FC060
 	.text start:0x00402370 end:0x00402740
+	.bss start:0x005FC058 end:0x005FC060
 # Wii CodeView runinit: startup constructor walker and x86 CPUID flag detector;
 # both real E8-called functions, next startup function at 0x4027E0.
 src/msl/ps2/runinit.c:
@@ -293,19 +296,17 @@ src/runtime/ps2/globdest.c:
 	.text start:0x00404550 end:0x004045F0
 	.rdata start:0x005BB42C end:0x005BB42F
 
-# Wii CodeView string.c run: strcpy through strstr, ten functions at 0x402CE0
-# through 0x402F40. The following strerror belongs to the errno/string-error code.
-src/msl/ps2/string.c:
-	.text start:0x00402CE0 end:0x00402FD0
-
-# Wii CodeView strerror.c: strerror wrapper at 0x402FD0 and __strerror switch
-# at 0x402FF0; memmove begins at 0x403300. Ghidra confirms the 100-entry
-# jump table at 0x5BB29C and original MSL error messages at 0x5C816C.
-# __strerror ends at 0x4032FA; a six-byte imported RtlUnwind thunk follows.
-src/msl/strerror.c:
-	.text start:0x00402FD0 end:0x004032FA
-	.data start:0x005C816C end:0x005C850F
+# CodeWarrior 9.2 string.c (merged from ps2/string.c and strerror.c): strcpy through strstr,
+# strerror, and __strerror (0x402CE0..0x4032FA; memmove begins at 0x403300). Owns the 100-entry
+# __strerror jump table in .rdata at 0x5BB29C..0x5BB42C, MSL error messages in .data at
+# 0x5C816C..0x5C8510 (4-byte padded end of last string @671), and the 40-byte (__max_errstr)
+# static errstr buffer in .bss at 0x5FC068..0x5FC090 (between ThreadLocalData.c 0x5FC064 and
+# alloc.c .bss at 0x5FC090).
+src/msl/string.c:
+	.text start:0x00402CE0 end:0x004032FA
+	.data start:0x005C816C end:0x005C8510
 	.rdata start:0x005BB29C end:0x005BB42C
+	.bss start:0x005FC068 end:0x005FC090
 
 # CodeWarrior MSL x86 mem.c, four functions confirmed by Ghidra and Wii CodeView.
 # Following 0x403450 is setjmp_x86.c.
@@ -468,12 +469,6 @@ src/msl/extras.c:
 src/driver/Targets.c:
 	.text start:0x00414900 end:0x00414A70
 	.data start:0x005DE378 end:0x005DE3E8
-# Startup.win32 x3, the Wii compiler's module of the same name (__get_MSL_init_count, _InitStdHandles,
-# _CRTStartup; the 2005 MSL took _InitStdHandles in from crtl.c; __set_errno and __dup_core are dead);
-# the exit path's first function starts at 0x401C90
-src/msl/startup.win32.c:
-	.text start:0x00401AD0 end:0x00401D10
-	.bss start:0x005FC040 end:0x005FC044
 
 # ThreadLocalData x5, the Wii compiler's module of the same name (_InitializeThreadDataIndex,
 # _DisposeThreadDataIndex, _InitializeThreadData, _InitializeMainThreadData, _GetThreadLocalData; the

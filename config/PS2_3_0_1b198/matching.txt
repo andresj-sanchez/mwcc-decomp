@@ -47,4 +47,6 @@ src/msl/direct_io_g.c
 src/msl/wchar_io.c
 src/msl/misc_io.c
 src/msl/file_pos_g.c
+src/msl/string.c
+src/msl/startup_win32.c
 src/psp/backend/FuncLevelAsm.c
