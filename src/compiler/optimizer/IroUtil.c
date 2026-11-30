@@ -855,13 +855,7 @@ static Boolean NotNoppable(IROLinear* linear) {
         IRO_IsAssignment(linear) ||
         ((linear->type == IROLinearOperand) && ENODE_IS(linear->u.node, EINSTRUCTION)) ||
         (linear->rtype &&
-#if MWCCPS2 // b210/b198 read rtype again
-         CParser_IsVolatile(
-             ((volatile IROLinear*)linear)->rtype, linear->nodeflags & ENODE_FLAG_QUALS
-         )) ||
-#else
-                 CParser_IsVolatile(linear->rtype, linear->nodeflags & ENODE_FLAG_QUALS)) ||
-#endif
+         CParser_IsVolatile(linear->rtype, linear->nodeflags & ENODE_FLAG_QUALS)) ||
         ((linear->type == IROLinearOperand) &&
          ENODE_IS(linear->u.node, EOBJREF) &&
          is_volatile_object(linear->u.node->data.objref));

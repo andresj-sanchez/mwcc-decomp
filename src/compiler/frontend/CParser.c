@@ -2810,7 +2810,7 @@ Boolean CParser_IsConst(Type* type, UInt32 qual) {
     return (qual & Q_CONST) != 0;
 }
 
-Boolean CParser_IsVolatile(Type* type, UInt32 qual) {
+Boolean CParser_IsVolatile(const Type* type, UInt32 qual) {
     while (IS_TYPE_ARRAY(type)) {
         type = TYPE_POINTER(type)->target;
     }

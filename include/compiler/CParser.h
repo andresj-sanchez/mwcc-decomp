@@ -666,7 +666,7 @@ extern Boolean CParser_IsReadOnly(Type* type, UInt32 qual);
 #endif
 #endif
 extern Boolean CParser_IsConst(Type* type, UInt32 qual);
-extern Boolean CParser_IsVolatile(Type* type, UInt32 qual);
+extern Boolean CParser_IsVolatile(const Type* type, UInt32 qual);
 extern Boolean is_const_object(Object* obj);
 extern Boolean is_volatile_object(Object* obj);
 extern Boolean CParserIsConstExpr(ENode* expr);
@@ -1576,7 +1576,7 @@ extern UInt32 CParser_GetCVTypeQualifiers(Type* type, UInt32 qual);
 extern Boolean CParser_IsReadOnly(Type* type, UInt32 qual);
 #endif
 extern Boolean CParser_IsConst(Type* type, UInt32 qual);
-extern Boolean CParser_IsVolatile(Type* type, UInt32 qual);
+extern Boolean CParser_IsVolatile(const Type* type, UInt32 qual);
 extern Boolean is_const_object(Object* obj);
 #if MWCCPSP
 extern Boolean CParser_IsDataObject(Object* obj);
