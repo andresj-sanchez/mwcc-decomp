@@ -2163,7 +2163,6 @@ IRO_FreeGotoTargets = 0x00561DB0;
 IRO_FunctionCallMightThrowException = 0x00563C00;
 IRO_FunctionFirstNode = 0x0058BE20;
 IRO_GenerateCombinedOperations = 0x005AE7E0;
-IRO_GenerateCondAssignments = 0x005AF3F0;
 IRO_GetAsmEffectsHook = 0x006366D0;
 IRO_GetGotoTargets = 0x00561DE0;
 IRO_GetKills = 0x0057EFF0;
