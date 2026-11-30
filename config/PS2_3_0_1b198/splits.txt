@@ -229,7 +229,7 @@ src/msl/scanf.c:
 # Two original x86 long-long arithmetic routines named by Wii CodeView.
 # E8 callers from longlong2str and strtoull and exception records at
 # .exc:0x5BA0E8/0x5BA0F0 identify distinct starts; numeric MSL follows at 0x410600.
-src/runtime/ps2/LongLongx86.c:
+src/runtime/LongLongx86.c:
 	.text start:0x00410510 end:0x00410600
 	.rdata start:0x005BB714 end:0x005BB716
 
@@ -305,13 +305,13 @@ src/msl/string.c:
 
 # CodeWarrior MSL x86 mem.c, four functions confirmed by Ghidra and Wii CodeView.
 # Following 0x403450 is setjmp_x86.c.
-src/msl/ps2/mem.c:
+src/msl/mem.c:
 	.text start:0x00403300 end:0x00403450
 
 # MSL x86 setjmp module: two independent E8-called starts at 0x403450 and
 # 0x403470, each padded to 32 bytes. The register/stack context ABI is native
 # to x86; functions are the MSL _Setjmp and longjmp from Wii CodeView pairing.
-src/msl/ps2/setjmp_x86.c:
+src/msl/setjmp_x86.c:
 	.text start:0x00403450 end:0x00403490
 
 # CW9.2 MSL C allocator after x86 setjmp and before ansi_files, 0x403490..0x404370.
