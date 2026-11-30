@@ -5316,8 +5316,8 @@ void func_00591E00(IRONaturalLoop* loop, IROLinear* pre) {
             (!expr->couldError || expr->node->unk3F) &&
             (expr->linear->flags & IROLF_LoopInvariant)) {
 #endif
-            IRO_Dump("Found loop invariant: %d\n", expr->linear->index);
             found = FALSE;
+            IRO_Dump("Found loop invariant: %d\n", expr->linear->index);
             for (scan = moved; scan; scan = scan->next) {
                 if (IRO_ExprsSame(scan->linear, expr->linear)) {
                     IRO_ReplaceReference(expr->linear, scan->temp, expr->linear);
