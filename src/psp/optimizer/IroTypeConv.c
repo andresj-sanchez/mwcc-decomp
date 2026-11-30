@@ -106,7 +106,7 @@ void IRO_SpellType(Type* type, char* buf) {
     switch (type->type) {
         case TYPEVOID:
             strcpy(buf, "void");
-            break;
+            return;
         case TYPEINT:
             switch (TYPE_INTEGRAL(type)->integral) {
                 case IT_BOOL:
@@ -173,45 +173,7 @@ void IRO_SpellType(Type* type, char* buf) {
             }
             break;
         case TYPESTRUCT:
-            if (IS_TYPESTRUCT_VECTOR(TYPE_STRUCT(type))) {
-                switch (TYPE_STRUCT(type)->stype) {
-                    case STRUCT_VECTOR_UCHAR:
-                        strcpy(buf, "vector unsigned char ");
-                        break;
-                    case STRUCT_VECTOR_SCHAR:
-                        strcpy(buf, "vector signed char ");
-                        break;
-                    case STRUCT_VECTOR_BCHAR:
-                        strcpy(buf, "vector bool char ");
-                        break;
-                    case STRUCT_VECTOR_USHORT:
-                        strcpy(buf, "vector unsigned short ");
-                        break;
-                    case STRUCT_VECTOR_SSHORT:
-                        strcpy(buf, "vector signed short ");
-                        break;
-                    case STRUCT_VECTOR_BSHORT:
-                        strcpy(buf, "vector bool short ");
-                        break;
-                    case STRUCT_VECTOR_UINT:
-                        strcpy(buf, "vector unsigned long ");
-                        break;
-                    case STRUCT_VECTOR_SINT:
-                        strcpy(buf, "vector signed long ");
-                        break;
-                    case STRUCT_VECTOR_BINT:
-                        strcpy(buf, "vector bool long ");
-                        break;
-                    case STRUCT_VECTOR_FLOAT:
-                        strcpy(buf, "vector float ");
-                        break;
-                    case STRUCT_VECTOR_PIXEL:
-                        strcpy(buf, "vector pixel ");
-                        break;
-                }
-            } else {
-                strcpy(buf, "struct ");
-            }
+            strcpy(buf, "struct ");
             if (TYPE_STRUCT(type)->name) {
                 strcat(buf, TYPE_STRUCT(type)->name->name);
             }
