@@ -508,13 +508,14 @@ src/driver/Generic.c:
 # exactly; its PutHandle, Terminate, AddPanel and SetContentsByName are the later builds); the
 # unit's .data is the out-of-memory text, the pluginDebug message and the empty name
 src/driver/CLPrefs.c:
-	.text start:0x0041A650 end:0x0041A869
+	.text start:0x0041A650 end:0x0041A840
 	.data start:0x005DF2F0 end:0x005DF32C
 	.bss start:0x005FF300 end:0x005FF304
 # CLPluginRequests x19
-# CLPrefs owns the exact 0x0041A840 function as currently attributed; port CLProj termination from 0x0041A870.
+# CLProj.c from 0x41A840: Proj_Initialize, then Proj_Terminate at 0x41A870, the two functions of the reference
+# compiler's CLProj.c.
 src/driver/CLProj.c:
-	.text start:0x0041A870 end:0x0041A8A0
+	.text start:0x0041A840 end:0x0041A8A0
 	.data start:0x005DF32C end:0x005DF348
 # CLPluginRequests C++ source preserved; 17 original E8 called entries, unconfigured
 src/driver/CLPluginRequests.cpp:
@@ -951,16 +952,14 @@ src/compiler/frontend/CTemplateNew.c:
 src/compiler/frontend/CScope.c:
 	.text start:0x004F63F0 end:0x004FC7BE
 # CPrec x60, our own assertions name CPrec.c
-# Precompiled-header teardown/setup callbacks 0x506460/0x506470 are
-# separately E8-called RET-only functions, each padded to 16 bytes.
-# The following FuncLevelAsm routine independently starts at 0x506480.
 src/compiler/frontend/CPrec.c:
-	.text start:0x004FC7C0 end:0x00506480
-# FuncLevelAsm.c asserted at 0x5065E5: single 0x19D-byte original
-# E8-called function 0x506480, followed by three NOPs to IroMalloc.
+	.text start:0x004FC7C0 end:0x00506460
+# FuncLevelAsm.c asserted at 0x5065E5. It starts at 0x506460 with CleanupAssembler and SetupAssembler, two
+# RET-only functions padded to 16 bytes, which the reference compiler defines in FuncLevelAsmPPC.c, then the
+# 0x19D-byte Assembler at 0x506480, followed by three NOPs to IroMalloc.
 # Recovers function-level assembly statement to PCode translation.
 src/psp/backend/FuncLevelAsm.c:
-	.text start:0x00506480 end:0x00506620
+	.text start:0x00506460 end:0x00506620
 	.data start:0x005E9C99 end:0x005E9CA8
 # IroMalloc x18
 # Ghidra's independently E8-called 0x506DC0 CInline_Finish and 0x506FB0

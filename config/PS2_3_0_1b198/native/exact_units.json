@@ -2567,7 +2567,9 @@
    "-Iinclude/libc",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
@@ -5246,7 +5248,9 @@
    "-Isrc/psp/backend",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "pool,noreadonly"
   ]
  },
  {
