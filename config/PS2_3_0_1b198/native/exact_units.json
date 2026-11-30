@@ -5040,6 +5040,29 @@
   ]
  },
  {
+  "path": "src/psp/optimizer/IroLoopVector.c",
+  "host": "cw92",
+  "args": [
+   "-O4,p",
+   "-inline",
+   "auto,deferred",
+   "-sym",
+   "on",
+   "-Cpp_exceptions",
+   "off",
+   "-enum",
+   "min",
+   "-DMWCCPS2=1",
+   "-DMWCCPS2_BUILD=198",
+   "-DVERSION=4",
+   "-DMWCCPSP=1",
+   "-Isrc/psp/optimizer",
+   "-Iinclude",
+   "-i-",
+   "-Iinclude/libc"
+  ]
+ },
+ {
   "path": "src/psp/optimizer/IroLoopRotation.c",
   "host": "cw92",
   "args": [

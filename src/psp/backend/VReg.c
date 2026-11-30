@@ -298,7 +298,3 @@ MOperand func_004C3E70(SInt16 reg, UInt8 rclass, UInt16 flags) {
     return op;
 }
 #endif
-
-Boolean func_004C40A0(void) {
-    return 0;
-}

@@ -972,14 +972,15 @@ src/compiler/backend/LiveRegisters.c:
 	.text start:0x004CF550 end:0x004CFED0
 # The VReg.c operand wrappers begin at 0x4CFED0 (Ghidra assertion at +0x75).
 src/psp/backend/VReg.c:
-	.text start:0x004CFED0 end:0x004D0530
-# IroSubable reference initializer; preceding VReg has an exact 3-byte callback at 0x4D0520.
-src/compiler/optimizer/IroSubable.c:
-	.text start:0x004D0530 end:0x004D0800
+	.text start:0x004CFED0 end:0x004D0330
 # IroLoopVector: PE base relocations establish two callback starts; E8 calls establish three helpers.
 # Wii 0x4D0900/0x4D0A30 are interior branches. Optimizer flag setup starts at 0x4D0C80.
-src/compiler/optimizer/IroLoopVector.c:
-	.text start:0x004D0800 end:0x004D0C80
+# The start is provisional and rests on the call graph: func_004C3EC0 (0x4D0330),
+# IRO_DefaultIsAddressMultiply (0x4D0520) and IRO_InitializeIsArithmeticOpArray (0x4D0530) are
+# the optimizer's default hooks and the table they read, and nothing of VReg.c calls them or is
+# called by them.
+src/psp/optimizer/IroLoopVector.c:
+	.text start:0x004D0330 end:0x004D0C80
 # IrOptimizer: original E8 entries at 0x4D0C80, 0x4D0ED0, 0x4D0EF0, 0x4D1030.
 # IrOptimizer.c assertion at 0x4D104A; 0x4D1D10 starts independently called register-list code.
 src/compiler/optimizer/IrOptimizer.c:

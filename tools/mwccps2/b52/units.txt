@@ -2,6 +2,7 @@
 src/compiler/optimizer/IROUseDef.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IROUseDef301.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IrOptimizer.c	b52		src/compiler/optimizer
+src/psp/optimizer/IroLoopVector.c	b52		src/psp/optimizer
 src/compiler/optimizer/IroAggregateAssignment.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroBitFieldTemps301.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroBitVect.c	b52		src/compiler/optimizer

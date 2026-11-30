@@ -8,6 +8,7 @@
 #endif
 #include "compiler/IroFlowgraph.h"
 #include "compiler/IroLinearForm.h"
+#include "compiler/IroLoopVector.h"
 #include "compiler/IroMalloc.h"
 #include "compiler/IroPointerAnalysis.h"
 #include "compiler/IroSubable.h"
@@ -911,11 +912,6 @@ static Boolean IRO_DoesNotHaveVectorOperand(IROLinear* linear) {
 }
 
 #if MWCCPSP
-// 0x4C47F0: the back end's vector-operand check (none on the PSP)
-CSE_NOINLINE Boolean func_004C47F0(IROLinear* linear) {
-    return TRUE;
-}
-
 #if MWCCPS2
 #line 873 "IroExprs.c" // b210 names this part in its asserts
 #endif

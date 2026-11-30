@@ -3,6 +3,7 @@
 #include "compiler/IroMalloc.h"
 #endif
 #include "compiler/IroLoop.h"
+#include "compiler/IroLoopVector.h"
 #include "compiler/IroCSE.h"
 #include "compiler/IroDump.h"
 #if MWCCPSP
@@ -7220,76 +7221,70 @@ static IROLinear* RearrangeInvarianceInAddressExpr(IROLinear* nd, IROList* list)
     return result;
 }
 
-#if MWCCPS2 // b210 has one copy (0x4D0EB0), func_004C46C0 itself
+#if MWCCPSP && MWCC_CORE != MWCC_CORE_B52
 #define FindAddendForReductionPattern func_004C46C0
-IROLinear* FindAddendForReductionPattern(
 #else
     static IROLinear* FindAddendForReductionPattern(
-#endif
-    IROLinear* target, IROLinear* sum, Boolean* inLeft
-) {
-    IROLinear* left;
-    IROLinear* right;
-    IROLinear* inner;
-    Boolean subInLeft;
+        IROLinear * target, IROLinear * sum, Boolean * inLeft
+    ) {
+        IROLinear* left;
+        IROLinear* right;
+        IROLinear* inner;
+        Boolean subInLeft;
 
-    left = sum->u.diadic.left;
-    right = sum->u.diadic.right;
-    if (sum->nodetype == EADD || sum->nodetype == ESUB) {
-        inner = left;
-        while (IS_LINEAR_MONADIC(inner, ETYPCON)) {
-            inner = inner->u.monadic;
-        }
+        left = sum->u.diadic.left;
+        right = sum->u.diadic.right;
+        if (sum->nodetype == EADD || sum->nodetype == ESUB) {
+            inner = left;
+            while (IS_LINEAR_MONADIC(inner, ETYPCON)) {
+                inner = inner->u.monadic;
+            }
 
-        if (IS_LINEAR_MONADIC(inner, EINDIRECT) &&
-            (inner->u.monadic->flags & IROLF_LoopInvariant) &&
-            IRO_ExprsSame(target, inner)) {
-            *inLeft = TRUE;
-            return left;
-        }
-
-        if (IS_LINEAR_DIADIC_2(inner, EADD, ESUB)) {
-            if ((inner = FindAddendForReductionPattern(target, inner, &subInLeft))) {
+            if (IS_LINEAR_MONADIC(inner, EINDIRECT) &&
+                (inner->u.monadic->flags & IROLF_LoopInvariant) &&
+                IRO_ExprsSame(target, inner)) {
                 *inLeft = TRUE;
-                return inner;
+                return left;
+            }
+
+            if (IS_LINEAR_DIADIC_2(inner, EADD, ESUB)) {
+                if ((inner = FindAddendForReductionPattern(target, inner, &subInLeft))) {
+                    *inLeft = TRUE;
+                    return inner;
+                }
             }
         }
-    }
 
-    *inLeft = FALSE;
-    if (sum->nodetype == EADD) {
-        inner = right;
-        while (IS_LINEAR_MONADIC(inner, ETYPCON)) {
-            inner = inner->u.monadic;
-        }
+        *inLeft = FALSE;
+        if (sum->nodetype == EADD) {
+            inner = right;
+            while (IS_LINEAR_MONADIC(inner, ETYPCON)) {
+                inner = inner->u.monadic;
+            }
 
-        if (IS_LINEAR_MONADIC(inner, EINDIRECT) &&
-            (inner->u.monadic->flags & IROLF_LoopInvariant) &&
-            IRO_ExprsSame(target, inner)) {
-            return right;
-        }
+            if (IS_LINEAR_MONADIC(inner, EINDIRECT) &&
+                (inner->u.monadic->flags & IROLF_LoopInvariant) &&
+                IRO_ExprsSame(target, inner)) {
+                return right;
+            }
 
-        if (IS_LINEAR_DIADIC_2(inner, EADD, ESUB)) {
-            if ((inner = FindAddendForReductionPattern(target, inner, &subInLeft))) {
-                return inner;
+            if (IS_LINEAR_DIADIC_2(inner, EADD, ESUB)) {
+                if ((inner = FindAddendForReductionPattern(target, inner, &subInLeft))) {
+                    return inner;
+                }
             }
         }
+
+        return NULL;
     }
+#endif
 
-    return NULL;
-}
-
-#if MWCCPSP
-// 0x4C46C0 (the back end's copy in 3.0.1, FEInterface.c's reduction hook)
-#if !MWCCPS2
+#if MWCC_CORE == MWCC_CORE_B52
 IROLinear* func_004C46C0(IROLinear* target, IROLinear* sum, Boolean* inLeft) {
     return FindAddendForReductionPattern(target, sum, inLeft);
 }
 #endif
-#endif
-#if MWCCPSP
 
-#endif
 static void ReorderOperandsForReductionPattern(IROLinear* target, IROLinear* sum) {
     IROLinear* left;
     IROLinear* right;
