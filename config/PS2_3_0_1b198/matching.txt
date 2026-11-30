@@ -41,4 +41,10 @@ src/msl/abort_exit.c
 src/msl/pool_alloc_win32_g.c
 src/msl/signal.c
 src/msl/signal_win32.c
+src/msl/file_io_win32_g.c
+src/msl/file_io.c
+src/msl/direct_io_g.c
+src/msl/wchar_io.c
+src/msl/misc_io.c
+src/msl/file_pos_g.c
 src/psp/backend/FuncLevelAsm.c

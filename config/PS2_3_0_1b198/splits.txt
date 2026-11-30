@@ -171,14 +171,19 @@ src/msl/ps2/runinit.c:
 	.text start:0x00402740 end:0x004027E0
 
 # Wchar_io x1, the Wii compiler's module of the same name (fwide; the ungetwc/fgetwc machinery is
-# dead); fwide's switch table at 0x5BB72C, the next function at 0x410E19
+# dead); fwide's switch table at 0x5BB72C, the next function at 0x410E19. Both direct_io_g.c and
+# wchar_io.c include ansi_files.h and emit its 0x300-byte static console_buff .bss block
+# (stderr_buff, stdout_buff, stdin_buff), filling the 0x600-byte gap 0x5FD160..0x5FD760 directly
+# ahead of ParserHelpers.c (.bss 0x5FD760).
 # MSL direct_io.c: synchronized fwrite wrapper and its buffered writer;
 # the Wii-paired 0x410B70 is a branch inside the writer, not a function start.
 src/msl/direct_io_g.c:
 	.text start:0x00410A20 end:0x00410DB0
+	.bss start:0x005FD160 end:0x005FD460
 src/msl/wchar_io.c:
 	.text start:0x00410DB0 end:0x00410E19
 	.rdata start:0x005BB72C end:0x005BB738
+	.bss start:0x005FD460 end:0x005FD760
 
 # Signal x1 + signal_win32 x3, the Wii compiler's modules of the same name (raise in the CRT
 # cluster at 0x4045F0; __handler, __check_console_handler and signal at 0x427260-0x427353);
@@ -254,9 +259,14 @@ src/msl/ps2/strtoull.c:
 
 # File_io.win32 x6, the Wii compiler's module of the same name (__open_file, __read_file, __write_file,
 # __position_file, __close_file, __delete_file; the temp-file, wide and rename machinery is dead —
-# __close_file calls file_io.c's find_temp_info at 0x406EB0); buffer_io.c starts at 0x407600
+# __close_file calls file_io.c's find_temp_info at 0x406EB0); buffer_io.c starts at 0x407600.
+# __msl_lseek's 3-entry switch table (0x406F59/0x406F5D/0x406F64) sits in .rdata at 0x5BB708..0x5BB714
+# right before LongLongx86.c, and its 0x11C-byte .bss (__previous_time at 0x5FC6D8, temp_info at
+# 0x5FC6DC reached by find_temp_info) sits at 0x5FC6D8..0x5FC7F4 after ___atexit_table (0x5FC6D4).
 src/msl/file_io_win32_g.c:
 	.text start:0x00406EB0 end:0x00407600
+	.rdata start:0x005BB708 end:0x005BB714
+	.bss start:0x005FC6D8 end:0x005FC7F4
 
 # Buffer_io x4, the Wii compiler's module of the same name (the Win32 no-op __convert_from_newlines,
 # __prep_buffer, __flush_buffer, setvbuf; the original source's __convert_to_newlines, __load_buffer and
@@ -266,14 +276,22 @@ src/msl/buffer_io_g.c:
 
 # Ansi_files (the four remaining CW9.2 file-table accessors): find_unopened_file, init_file,
 # close_all and flush_all, ahead of the CRT global chain at 0x404550.
+# Owns ___files in .data at 0x5C8528..0x5C8678 (0x150 bytes, ending at ClientGlue.c) whose
+# stdin/stdout/stderr buffer pointers point to 0x5FC2D0/0x5FC1D0/0x5FC0D0 in its 0x300-byte .bss
+# block at 0x5FC0D0..0x5FC3D0 (ending at ___atexit_count).
 src/msl/ansi_files.c:
 	.text start:0x00404370 end:0x00404550
+	.data start:0x005C8528 end:0x005C8678
+	.bss start:0x005FC0D0 end:0x005FC3D0
 
 # Wii CodeView globdest sequence and Ghidra: __register_global_object (0x404550),
 # __destroy_global_chain (0x404580), __register_atexit (0x4045B0).
 # The previous ansi_files.c ends at 0x404550; signal.c begins at 0x4045F0.
+# Exact 3-byte .rdata exception action records (0x5BB42C/0x5BB42D/0x5BB42E) stop before
+# printf_g.c's switch table at 0x5BB430 so link_config does not widen .rdata over file_io_win32_g.c.
 src/runtime/ps2/globdest.c:
 	.text start:0x00404550 end:0x004045F0
+	.rdata start:0x005BB42C end:0x005BB42F
 
 # Wii CodeView string.c run: strcpy through strstr, ten functions at 0x402CE0
 # through 0x402F40. The following strerror belongs to the errno/string-error code.
@@ -307,9 +325,12 @@ src/msl/ps2/alloc.c:
 # File_io x5, the Wii compiler's module of the same name (fclose, fflush, fopen, freopen,
 # __get_file_modes; the wide and handle variants are dead); this is ansi_files.c's part of
 # the CRT cluster (fn_00407850 pairing); the cold blocks at 0x407980/0x407990 and 0x407AC0/
-# 0x407AD0 are inside fflush's and freopen's extents
+# 0x407AD0 are inside fflush's and freopen's extents. Carries the 0x300-byte ansi_files.h static
+# console_buff .bss block at 0x5FC7F8..0x5FCAF8 (8-byte aligned after file_io_win32_g.c 0x5FC7F4,
+# ending at ResourceStrings.c 0x5FCAF8).
 src/msl/file_io.c:
 	.text start:0x00407850 end:0x00407C20
+	.bss start:0x005FC7F8 end:0x005FCAF8
 # Pool_alloc.win32 x2, the Wii compiler's module of the same name (__sys_alloc, __sys_free; the original
 # source's __sys_pointer_size was dead in the original's link); alloc.c's first function starts at 0x406EB0
 src/msl/pool_alloc_win32_g.c:
@@ -464,13 +485,17 @@ src/msl/ThreadLocalData.c:
 	.bss start:0x005FC060 end:0x005FC064
 
 # Misc_io x2, the Wii compiler's module of the same name (clearerr, __stdio_atexit; its feof and ferror are
-# inlined by the headers and perror was stripped in the original's link, so only the two remain)
+# inlined by the headers and perror was stripped in the original's link, so only the two remain).
+# Both misc_io.c and file_pos_g.c carry the 0x300-byte ansi_files.h static console_buff .bss block,
+# occupying 0x5FE1B8..0x5FE4B8 and 0x5FE4B8..0x5FE7B8 directly ahead of CWPluginsPrivate.cpp (0x5FE7B8).
 src/msl/misc_io.c:
 	.text start:0x004153B0 end:0x004153D0
+	.bss start:0x005FE1B8 end:0x005FE4B8
 # File_pos x4, the Wii compiler's module of the same name (_ftell, ftell, _fseek, fseek; fgetpos,
 # fsetpos and rewind are dead); the shipped library's _fseek has no < 0 clamp on SEEK_CUR's _ftell
 src/msl/file_pos_g.c:
 	.text start:0x004153D0 end:0x00415648
+	.bss start:0x005FE4B8 end:0x005FE7B8
 
 # CWPluginsPrivate x38
 src/driver/CWPluginsPrivate.cpp:
