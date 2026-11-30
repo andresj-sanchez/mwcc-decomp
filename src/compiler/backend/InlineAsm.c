@@ -47,7 +47,9 @@ jmp_buf InlineAsm_assemblererror;
 static char buffer[1024];
 static int ASMstmtnb;
 
+#if !MWCCPSP
 Boolean InlineAsm_setjmp_valid;
+#endif
 
 SInt32 InlineAsm_ConstantExpression(void);
 #if MWCCPSP

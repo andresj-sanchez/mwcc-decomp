@@ -1099,6 +1099,9 @@ src/compiler/frontend/CExpr2.c:
 # InlineAsm x13 (its file is also named where CExpr2.c is)
 src/compiler/backend/InlineAsm.c:
 	.text start:0x00539DA0 end:0x0053B510
+	.rdata start:0x005C40B4 end:0x005C4114
+	.data start:0x005E9E1C end:0x005E9E7D
+	.bss start:0x0061BD10 end:0x0061C114
 # Unmangle x9
 src/frontend/Unmangle.c:
 	.text start:0x0053B510 end:0x0053CC40
