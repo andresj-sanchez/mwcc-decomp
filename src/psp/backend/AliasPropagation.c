@@ -15,27 +15,27 @@ struct Alias* func_0053BD10(VOperand* mem, MPCode* pc) {
     struct Alias* alias;
 
     alias = NULL;
-    obj = (Object*)mem->object;
-    if (!obj) {
+    if (!mem->object) {
         CError_Internal("AliasPropagation.c", CError_B145_LINE(37));
     }
+    obj = (Object*)mem->object;
     if (obj->datatype == DLOCAL && mem->reg != data_00625E3E) {
-        alias = make_alias(obj, 0, 0);
+        alias = make_alias((Object*)mem->object, 0, 0);
     } else if (obj->datatype == DLOCAL) {
         alias = make_alias(
-            obj,
+            (Object*)mem->object,
             pc->args[1].value - ((Object*)MOP_OBJ(pc->args[1]))->u.var.offset,
             func_0048FBE0(pc->op)
         );
     } else if (obj->datatype == DDATA) {
-        alias = make_alias(obj, pc->args[1].value, func_0048FBE0(pc->op));
+        alias = make_alias((Object*)mem->object, pc->args[1].value, func_0048FBE0(pc->op));
 #if MWCCPS2 && MWCCPS2_BUILD < 198 // b145 has no function case
     } else {
         CError_Internal("AliasPropagation.c", 53);
     }
 #else
     } else if (obj->datatype == DFUNC) {
-        alias = make_alias(obj, pc->args[1].value, func_0048FBE0(pc->op));
+        alias = make_alias((Object*)mem->object, pc->args[1].value, func_0048FBE0(pc->op));
     } else {
         CError_Internal("AliasPropagation.c", CError_B145_LINE(57));
     }
