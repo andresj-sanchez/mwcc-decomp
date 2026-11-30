@@ -1,6 +1,7 @@
 #include "compiler/mwcc_core.h"
 #include "compiler/common.h"
 #include "psp/BE.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/Registers.h"
 #include "compiler/Alias.h"
 #include "compiler/CFunc.h"
@@ -1052,7 +1053,6 @@ void func_0054C170(void) {
 void func_0054BB30(void);
 extern UInt16 func_0047FFD0(Type* type); // store opcode for a type
 extern UInt16 func_0047FD20(Type* type, SInt32* extra); // load opcode for a type
-extern MPCode* func_00480420(int op, SInt16 nargs);
 extern SInt32 func_0048FBE0(UInt16 op); // bytes an opcode moves
 extern SInt16 data_00625E3E; // frame register
 #define OBJECT_FRAMEOFFSET(obj) (*(SInt32*)&((Object*)(obj))->u.var.offset) // +0x30

@@ -2,6 +2,7 @@
 #include "compiler/common.h"
 #include "psp/BE.h"
 #include "psp/PCodeInfo.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/CError.h"
 #include "compiler/CInt64.h"
 #include "compiler/CMangler.h"
@@ -95,7 +96,6 @@ extern SInt32 data_00624788; // word size
 extern void func_004A72B0(VOperand* op, ENode* expr);
 extern void func_004A64C0(VOperand* op, Type* type, int flags); // make the operand a value
 extern SInt16 CMach_GetTypeAlign(Type* type); // alignment
-extern void func_00480230(SInt16 align, void* unk);
 void func_0049B930(ENode* expr, VOperand* old, VOperand* updated);
 
 #define IS_AGGREGATE(t) \

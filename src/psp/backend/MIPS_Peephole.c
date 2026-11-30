@@ -11,6 +11,7 @@
 #include "compiler/CompilerTools.h"
 #include "compiler/objects.h"
 #include "psp/BE.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/Registers.h"
 #include "compiler/InlineAsmMIPS.h"
 
@@ -42,7 +43,6 @@ extern SInt32 func_0048FBE0(UInt16 op); // bytes a memory instruction accesses
 extern SInt32 func_0048FFA0(MPCode* a, MPCode* b);
 extern MPCode* func_0048FDC0(SInt32 kind, MOperand* a, MOperand* b);
 extern Boolean may_alias(MPCode* a, MPCode* b);
-extern MPCode* func_00480420(int op, SInt16 nargs);
 
 // the instruction defining a register use
 #define DEF(o) ((MPCode*)MOP_OBJ(o))

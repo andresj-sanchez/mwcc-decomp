@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include "psp/BE.h"
 #include "psp/DeadCodeElimination.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/Alias.h"
 #include "compiler/CError.h"
 #include "compiler/CParser.h"
@@ -49,7 +50,6 @@ typedef struct UsedRegs {
 
 extern void func_00436860(Object* func); // set up for a function
 extern void func_0046FA50(void); // start a labelled block
-extern MPCode* func_00480420(int op, SInt16 nargs);
 extern void BE_DumpPCode(char* name, char* label);
 extern void func_004AF700(Object* func);
 extern void func_0048AEF0(Object* func); // macro expansion B

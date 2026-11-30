@@ -1,6 +1,7 @@
 #include "compiler/mwcc_core.h"
 #include "compiler/common.h"
 #include "psp/BE.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/CError.h"
 #include "compiler/objects.h"
 #include "compiler/CInt64.h"
@@ -521,7 +522,6 @@ void func_004A5730(VOperand word, TypeBitfield* bf, VOperand* out) {
 
 extern SInt32 data_00624744[7]; // first virtual register of each class
 extern VOperand func_004C3BA0(SInt32 reg, UInt8 kind);
-extern MPCode* func_00480420(int op, SInt16 nargs);
 extern UInt16 func_0047FD20(Type* type, SInt32* fpr); // load opcode for the type
 extern VOperand func_0047F2D0(VOperand* src); // the address in a register
 extern MOperand func_004C3DD0(char rclass); // a new virtual register

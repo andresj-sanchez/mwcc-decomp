@@ -5,6 +5,7 @@
 #include "compiler/types.h"
 #include "psp/BE.h"
 #include "psp/PCodeInfo.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/CInt64.h"
 #include "compiler/Alias.h"
 #include "compiler/objects.h"
@@ -401,93 +402,6 @@ UInt16 func_0047FFD0(Type* type) {
         default:
             CError_Internal("mips.c", CError_B145_LINE(160));
             return 0;
-    }
-}
-#endif
-
-#if MWCCPS2
-// b210 0x48EFD0 (asserts name PCodeUtilities.c): a load just emitted from a
-// pointer of smaller alignment becomes an unaligned pair (ldl/ldr, lwl/lwr)
-extern MPCode* func_00480420(int op, SInt16 nargs);
-extern SInt16 data_00625E3E; // the stack pointer register
-
-void func_00480230(SInt16 align, void* unk) {
-    MPCode* pc;
-    MPCode* p;
-    UInt16 first;
-    UInt16 second;
-    Opcode op;
-
-    pc = data_006246B4->last;
-    op = pc->op;
-    switch (op) {
-        case MACRO_OP(0x5D):
-            CError_Internal("PCodeUtilities.c", CError_B145_LINE(577));
-            break;
-        case MACRO_OP(0x4A):
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-            if (pc->args[2].reg == data_00625E3E
-#if MWCC_CORE != MWCC_CORE_B52
-            || pc->args[2].reg == 0x1C
-#endif
-        ) {
-#else
-            if (pc->args[2].reg == data_00625E3E || pc->args[2].reg == 0x1C) {
-#endif
-                return;
-            }
-            if (align < 8) {
-                if (copts.littleendian) {
-                    first = MACRO_OP(0x4F);
-                    second = MACRO_OP(0x4E);
-                } else {
-                    first = MACRO_OP(0x4E);
-                    second = MACRO_OP(0x4F);
-                }
-                pc->op = first;
-                p = func_00480420(second, 3);
-                p->flags = pc->flags;
-                p->args[0] = pc->args[0];
-                p->args[0].flags |= 1;
-                p->args[1] = pc->args[1];
-                p->args[2] = pc->args[2];
-                p->alias = pc->alias;
-                insertpcodeafter(pc, p);
-                p->args[1].value += 7;
-            }
-            break;
-        case MACRO_OP(0x55):
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-            if (pc->args[2].reg == data_00625E3E
-#if MWCC_CORE != MWCC_CORE_B52
-            || pc->args[2].reg == 0x1C
-#endif
-        ) {
-#else
-            if (pc->args[2].reg == data_00625E3E || pc->args[2].reg == 0x1C) {
-#endif
-                return;
-            }
-            if (align < 4) {
-                if (copts.littleendian) {
-                    first = MACRO_OP(0x5B);
-                    second = MACRO_OP(0x5A);
-                } else {
-                    first = MACRO_OP(0x5A);
-                    second = MACRO_OP(0x5B);
-                }
-                pc->op = first;
-                p = func_00480420(second, 3);
-                p->flags = pc->flags;
-                p->args[0] = pc->args[0];
-                p->args[0].flags |= 1;
-                p->args[1] = pc->args[1];
-                p->args[2] = pc->args[2];
-                p->alias = pc->alias;
-                insertpcodeafter(pc, p);
-                p->args[1].value += 3;
-            }
-            break;
     }
 }
 #endif
@@ -1209,7 +1123,6 @@ SInt32 func_0047F680(SInt32 value) {
 }
 
 extern VOperand func_004C3B10(MOperand op);
-extern MPCode* func_00480420(int op, SInt16 nargs);
 extern MOperand func_004C3DD0(char rclass); // a new virtual register (VReg.c: UInt8)
 extern MOperand func_004C3C60(VOperand* v);
 extern MOperand func_004C3D50(CInt64 value);

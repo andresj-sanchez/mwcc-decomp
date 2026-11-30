@@ -18,6 +18,7 @@
 #include "compiler/CMangler.h"
 #include "psp/BE.h"
 #include "psp/PCodeInfo.h"
+#include "psp/PCodeUtilities.h"
 #include "compiler/CInt64.h"
 
 extern Type* CABI_GetSizeTType(void);
@@ -1463,7 +1464,6 @@ extern Object* rt_memcpy;
 extern Object* rt_strcpy;
 extern VOperand func_004C3BA0(SInt32 reg, UInt8 kind);
 extern MOperand func_004C3D50(CInt64 value);
-extern MPCode* func_00480420(int op, SInt16 nargs);
 extern void appendpcode(MPCodeBlock* block, MPCode* pc);
 extern void emitpcode(VarArgShort op, ...);
 extern CLabel* newlabel(void);
