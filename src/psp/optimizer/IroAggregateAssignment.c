@@ -423,6 +423,13 @@ void func_0057D020(IRONode* node, BitVector* nodes, UInt16 i) {
 
 // 0x57CE20: the nodes of loop i (2.4.7's ComputeLoopBody), each marked as in
 // loop i
+static inline void FreeVector(BitVector** bv) {
+    if (*bv != NULL) {
+        IRO_free(*bv);
+        *bv = NULL;
+    }
+}
+
 void func_0057CE20(IRONaturalLoop* loop, UInt16 i) {
     BitVector* nodes;
     IRONode* header;
@@ -430,8 +437,7 @@ void func_0057CE20(IRONaturalLoop* loop, UInt16 i) {
     UInt16 k;
 
     if (loop->nodes) {
-        IRO_free(loop->nodes);
-        loop->nodes = NULL;
+        FreeVector(&loop->nodes);
     }
     header = loop->header;
     Bv_AllocVector(&nodes, IRO_NumNodes + 1);
