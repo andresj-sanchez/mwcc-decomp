@@ -52,7 +52,6 @@ extern Type* func_0055A650(Type* type); // the integer type for a pointer type
 extern Type* func_0055A660(void); // the pointer-difference type
 extern IROLinear* func_00552790(Object* obj); // *&obj
 extern void func_0058C530(IROLinear* nd); // IroEval.c
-extern IROLinear* func_00554440(CLabel* label, IROLinear* start);
 extern Statement* IRO_PreLinearize301(Statement* stmt);
 extern CInt64 cint64_negone;
 
@@ -1723,7 +1722,7 @@ void func_0055F1B0(IRONaturalLoop* loop, CInt64 factor, UnrollWhilePattern* pat)
     pre = loop->preheader;
     ind = loop->induction;
     preLbl = pre->last->u.label.label;
-    target = func_00554440(preLbl, pre->last);
+    target = IRO_FindLabelNode(preLbl, pre->last);
 
     // the test, copied before the loop: exit when it fails
     IRO_InitList(&list);

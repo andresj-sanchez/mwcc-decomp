@@ -5284,8 +5284,6 @@ void func_00591060(IROLinear* nd, IROLinear* inv, IROLinear* sum, IROLinear* add
     }
 }
 
-extern void func_00552150(IROLinear* nd, Object* obj, IROLinear* after);
-extern void func_00552BC0(IROExpr* expr, IROLinear* linear);
 extern IROLinear* func_00551ED0(Object* temp, IROLinear* value, IROList* list);
 
 // 0x591E00: the loop's invariant expressions computed into temporaries
@@ -5315,7 +5313,7 @@ void func_00591E00(IRONaturalLoop* loop, IROLinear* pre) {
             found = FALSE;
             for (scan = moved; scan; scan = scan->next) {
                 if (IRO_ExprsSame(scan->linear, expr->linear)) {
-                    func_00552150(expr->linear, scan->temp, expr->linear);
+                    IRO_ReplaceReference(expr->linear, scan->temp, expr->linear);
                     IRO_NopOut(expr->linear);
                     IRO_Dump("Using already removed expr: %d\n", scan->linear->index);
                     IRO_RemoveExpr(expr);
@@ -5326,8 +5324,8 @@ void func_00591E00(IRONaturalLoop* loop, IROLinear* pre) {
             if (!found && !expr->temp) {
                 expr->temp = create_temp_object(IRO_UnqualifiedType(expr->linear->rtype));
                 IRO_FindVar(expr->temp, TRUE, TRUE);
-                func_00552150(expr->linear, expr->temp, expr->linear);
-                func_00552BC0(expr, pre);
+                IRO_ReplaceReference(expr->linear, expr->temp, expr->linear);
+                IRO_MoveExpression(expr, pre);
                 IRO_InitList(&list);
                 func_00551ED0(expr->temp, expr->linear, &list);
                 IRO_PasteAfter(list.head, list.tail, expr->linear);
@@ -5338,8 +5336,6 @@ void func_00591E00(IRONaturalLoop* loop, IROLinear* pre) {
         }
     }
 }
-
-extern IROLinear* func_00554440(CLabel* label, IROLinear* start);
 
 // 0x59C350: rotate a loop tested at its header: the test is copied,
 // inverted, into the preheader (jumping past the loop) and the loop is
@@ -5388,7 +5384,7 @@ Boolean func_0059C350(IRONaturalLoop* loop) {
             pre->nextnode == loop->x20 &&
             loop->x20 != loop->x10) {
 #endif
-            target = func_00554440(pre->last->u.label.label, pre->last);
+            target = IRO_FindLabelNode(pre->last->u.label.label, pre->last);
             IRO_InitList(&list);
             func_00552B00(target->next, loop->cond, &list);
             IRO_DuplicateExpr(loop->cond, &list);

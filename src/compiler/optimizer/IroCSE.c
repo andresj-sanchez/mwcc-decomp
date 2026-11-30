@@ -1549,9 +1549,7 @@ CSE_NOINLINE void func_0058E240(void) {
     }
 }
 
-extern void func_00552150(IROLinear* nd, Object* obj, IROLinear* after); // IroUtil.c
 extern IROLinear* func_00551ED0(Object* temp, IROLinear* value, IROList* list); // IroUtil.c
-extern void func_00551FC0(IROLinear* nd, IROLinear* replacement); // IroUtil.c
 
 // 0x58E150: the computations a recomputation may come from share one
 // temporary
@@ -1649,7 +1647,7 @@ CSE_NOINLINE void func_0058DFE0(void) {
                 if (!expr->temp) {
                     if (expr->use) {
                         from = ((IROExprUse*)expr->use)->expr;
-                        func_00552150(nd, from->temp, nd);
+                        IRO_ReplaceReference(nd, from->temp, nd);
                         IRO_RemoveExpr(nd->expr);
                         IRO_NopOut(nd);
                         IRO_Dump("Replacing common sub at %d\n", nd->index);
@@ -1657,7 +1655,7 @@ CSE_NOINLINE void func_0058DFE0(void) {
                 } else {
                     IRO_InitList(&list);
                     ass = func_00551ED0(expr->temp, expr->linear, &list);
-                    func_00551FC0(expr->linear, ass);
+                    IRO_ReplaceReferenceWithNode(expr->linear, ass);
                     IRO_PasteAfter(list.head, list.tail, expr->linear);
                     if (ass->flags & IROLF_Reffed) {
                         IRO_InitList(&copy);
