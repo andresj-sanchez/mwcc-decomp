@@ -957,12 +957,12 @@ src/compiler/optimizer/LoopDetection.c:
 # explicit start-to-next-callable-entry extents prevent treating internal jumps as functions.
 # Jump-table pointers in .rdata around 0x5BFA00 target internal cases at 0x4C9FF0,
 # 0x4CBDF0, 0x4CBFF0 and 0x4CDC50; distinct E8-called helpers remain split.
+# The five type constructors (0x4CF430 to 0x4CF550) are in this unit: twelve of its functions
+# (CDecl_MakeDefaultDtorType, CDecl_ScanPointer, makethetypepointer and others) have CDecl_NewPointerType
+# and its siblings expanded, which the host only does within one file, and the out of line copies follow
+# the rest of the unit. The Wii compiler's CTypeTools object is that later compiler's own layout.
 src/compiler/frontend/CDecl.c:
-	.text start:0x004C53B0 end:0x004CF430
-# Wii CTypeTools: five independently E8-called, exact type constructors,
-# contiguous from 0x4CF430 to the LiveRegisters module at 0x4CF550.
-src/compiler/frontend/CTypeTools.c:
-	.text start:0x004CF430 end:0x004CF550
+	.text start:0x004C53B0 end:0x004CF550
 # Wii CodeView LiveRegisters object: nine real functions from 0x4CF550 through
 # initialize_live_registers at 0x4CFEC0 (ten-byte function).
 src/compiler/backend/LiveRegisters.c:
