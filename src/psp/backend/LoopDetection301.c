@@ -66,38 +66,6 @@ static Boolean isexit(Loop301* loop, MPCodeBlock* block) {
     return 0;
 }
 
-// 0x54A9E0: op is read in first..last before it is written.
-Boolean func_0054A9E0(MPCode* first, MPCode* last, MOperand* op) {
-    MPCode* stop;
-    MPCode* pc;
-    MOperand* o;
-    int n;
-    Boolean read;
-    Boolean written;
-
-    written = 0;
-    read = 0;
-    stop = last->next;
-    for (pc = first; pc != stop; pc = pc->next) {
-        for (n = pc->argcount, o = pc->args; n; n--, o++) {
-            if (o->kind == op->kind && o->reg == op->reg && o->rclass == op->rclass) {
-                if (o->flags & 2) {
-                    written = 1;
-                } else {
-                    read = 1;
-                }
-            }
-        }
-        if (read) {
-            return 1;
-        }
-        if (written) {
-            return 0;
-        }
-    }
-    return 0;
-}
-
 // 0x54AD40
 static void walkloop(Loop301* loop, void (*func)(Loop301*), Boolean preorder) {
     Loop301* child;
