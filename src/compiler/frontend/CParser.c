@@ -1834,6 +1834,14 @@ Boolean is_arglistsame(const FuncArg* a, const FuncArg* b) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     const FuncArg* b69_dead;
 #endif
+#if MWCCPSP || MWCC_CORE == MWCC_CORE_B52
+    if (a == &oldstyle) {
+        return oldstylecompatible(b);
+    }
+    if (b == &oldstyle) {
+        return oldstylecompatible(a);
+    }
+#else
     if (a == &oldstyle) {
         if (b == &oldstyle) {
             return TRUE;
@@ -1845,6 +1853,7 @@ Boolean is_arglistsame(const FuncArg* a, const FuncArg* b) {
             return oldstylecompatible(a);
         }
     }
+#endif
 
     while (1) {
         if (!a || !b || a == &elipsis || b == &elipsis) {
