@@ -590,7 +590,9 @@
    "-Isrc/compiler/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
