@@ -487,6 +487,19 @@ static ENode* addconst(ENode* expr, SInt32 value) {
     return expr;
 }
 
+#if MWCCPSP
+//! @matching_workaround an inline function keeps the node in a second register; tried: the code in place, the same with the result returned from the if
+static inline ENode* CExpr_PromoteTo(ENode* expr, Type* type) {
+    if (ENODE_IS(expr, EINTCONST)) {
+        expr->data.intval = CExpr_IntConstConvert(type, expr->rtype, expr->data.intval);
+    } else {
+        expr = makemonadicnode(expr, ETYPCON);
+    }
+    expr->rtype = type;
+    return expr;
+}
+#endif
+
 static ENode* integralpointerpromote(ENode* expr) {
     Boolean uns;
     Type* type;
@@ -533,6 +546,9 @@ static ENode* integralpointerpromote(ENode* expr) {
             }
         }
 
+#if MWCCPSP
+        expr = CExpr_PromoteTo(expr, type);
+#else
         if (ENODE_IS(expr, EINTCONST)) {
             expr->data.intval = CExpr_IntConstConvert(type, expr->rtype, expr->data.intval);
         } else {
@@ -540,6 +556,7 @@ static ENode* integralpointerpromote(ENode* expr) {
         }
 
         expr->rtype = type;
+#endif
     }
 
     return expr;
