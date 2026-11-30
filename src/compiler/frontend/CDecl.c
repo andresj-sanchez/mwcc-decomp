@@ -1974,8 +1974,10 @@ static inline void CDecl_AddThisPointerArgumentInline(TypeFunc* tfunc, TypeClass
 // 0x4C08F0: is a C redeclaration of a function the same function? An
 // old-style definition with parameter names matches a prototype with the
 // same number of (promotion-compatible) parameters. Name not known.
-static Boolean CDecl_IsSameCFunction(TypeFunc* a, TypeFunc* b, FuncArg* names, Boolean hasNames) {
-    FuncArg* args;
+static Boolean CDecl_IsSameCFunction(
+    const TypeFunc* a, const TypeFunc* b, const FuncArg* names, Boolean hasNames
+) {
+    const FuncArg* args;
 
     if (!IS_TYPE_FUNC(b) || !IS_TYPE_FUNC(a)) {
         return FALSE;
@@ -2004,7 +2006,7 @@ static Boolean CDecl_IsSameCFunction(TypeFunc* a, TypeFunc* b, FuncArg* names, B
             if (names) {
                 return FALSE;
             }
-            return oldstylecompatible(b->args);
+            break;
         }
         if (!names) {
             return FALSE;
@@ -2012,6 +2014,7 @@ static Boolean CDecl_IsSameCFunction(TypeFunc* a, TypeFunc* b, FuncArg* names, B
         args = args->next;
         names = names->next;
     }
+    return oldstylecompatible(b->args);
 }
 
 #endif
