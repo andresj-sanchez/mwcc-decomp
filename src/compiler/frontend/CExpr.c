@@ -5394,7 +5394,6 @@ static ENode* CExpr_UnaryMinus301(ENode* expr);
 static ENode* CExpr_BinNot301(ENode* expr);
 static ENode* CExpr_LogNot301(ENode* expr);
 ENode* func_0051F4D0(Boolean global); // delete
-extern ENode* func_0051FEE0(Boolean global); // new (CExpr2.c)
 
 extern ENode* func_0051F530(
     ENode* expr, Boolean isGlobal, Boolean isArray
@@ -5740,11 +5739,11 @@ ENode* unary_expression(void) {
                     return func_0051F4D0(TRUE);
                 case TK_NEW:
                     tk = lex();
-                    return func_0051FEE0(TRUE);
+                    return scannew(TRUE);
             }
             return postfix_expression(FALSE);
         case TK_NEW:
-            return func_0051FEE0(FALSE);
+            return scannew(FALSE);
         case TK_DELETE:
             return func_0051F4D0(FALSE);
         case TK_INCREMENT:

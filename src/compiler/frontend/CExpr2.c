@@ -6248,6 +6248,7 @@ static ENode* CExpr_NewClass(
     }
 }
 
+#if !MWCCPSP
 ENode* scannew(Boolean isGlobal) {
     Type* type;
     UInt32 qual;
@@ -6396,6 +6397,7 @@ ENode* scannew(Boolean isGlobal) {
         return expr;
     }
 }
+#endif
 
 #if MWCCPSP
 // 3.0.1 scan_new_declarator: a new[] bound goes to di->arrayBound
@@ -6445,7 +6447,7 @@ static inline Type* CExpr_NewTypeName301(UInt32* qual, ENode** bound) {
 }
 
 // 0x51FEE0: new [(placement)] type [(initializer)]
-ENode* func_0051FEE0(Boolean isGlobal) {
+ENode* scannew(Boolean isGlobal) {
     Boolean hasInit;
     ENodeList* placement;
     ENodeList* init;
