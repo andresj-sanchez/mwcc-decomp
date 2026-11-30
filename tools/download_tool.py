@@ -328,6 +328,17 @@ def msl92(output):
     output.touch()
 
 
+def runtime92(output):
+    """The runtime's sources of CodeWarrior 9.2 (Tools/Win32-x86_Support/Libraries/Runtime/(Sources): maincrt.c,
+    ExceptionX86.cpp and the rest), under OUTPUT's folder as Runtime/."""
+    with tempfile.TemporaryDirectory() as temporary:
+        files = cw92_files(Path(temporary))
+        target = output.parent / "Runtime"
+        shutil.rmtree(target, ignore_errors=True)
+        shutil.copytree(files / "Tools/Win32-x86_Support/Libraries/Runtime/(Sources)", target)
+    output.touch()
+
+
 def cw94_mwld():
     """CodeWarrior 9.4's archive holds a ThinApp package: one large file with the installed tree, every file stored as
     it is. The linker is found in it by its banner and cut out by its own section table. Needs bsdtar or 7z."""
@@ -493,6 +504,7 @@ TOOLS = (
     "cw92",
     "cw94_mwld",
     "msl92",
+    "runtime92",
 )
 
 
@@ -519,6 +531,10 @@ def main():
     if tool == "msl92":
         if not output.exists():
             msl92(output)
+        return
+    if tool == "runtime92":
+        if not output.exists():
+            runtime92(output)
         return
     if tool == "compilers":
         data = checked("compilers", fetch(f"https://files.decomp.dev/compilers_{COMPILERS_TAG}.zip"))

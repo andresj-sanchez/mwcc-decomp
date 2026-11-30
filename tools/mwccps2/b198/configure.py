@@ -7,7 +7,7 @@ The build, in the order ninja runs it:
 
   1. fetch the original (get_orig.py), the tools (delink, objdiff-cli, wibo), CodeWarrior 9.2's x86 compiler, which
      tools/exact uses too (build/mwcc-compilers/cw92), the C library sources of the same release, which the library
-     units compile (build/msl92/MSL) with the discs' library that tools/exact calls $LIB (build/mwcc-compilers/lib), and
+     units compile (build/msl92/MSL; the runtime's, build/runtime92/Runtime) with the discs' library that tools/exact calls $LIB (build/mwcc-compilers/lib), and
      CodeWarrior 9.4's linker (tools/download_tool.py);
   2. describe the original for delink and split it into one object per original source file (describe.py, with
      config/PS2_3_0_1b198/symbols.txt and splits.txt);
@@ -36,6 +36,7 @@ from mw import project  # noqa: E402
 
 COMPILER = "build/mwcc-compilers/cw92/mwcc.exe"
 LIBRARY = "build/msl92/ok"
+RUNTIME = "build/runtime92/ok"
 # tools/exact's $LIB: the CodeWarrior discs' C library and runtime, in its compilers folder
 LIB = "build/mwcc-compilers/lib"
 LINKER = "build/compilers/cw94/mwld.exe"
@@ -67,7 +68,8 @@ def generate() -> str:
     for tool, path in (("delink", "build/tools/delink"), ("objdiff-cli", "build/tools/objdiff-cli"), ("wibo", WIBO)):
         out += [f"build {path}: download", f"  tool = {tool}"]
     out += [f"build {COMPILER}: download", "  tool = cw92", f"build {LINKER}: download", "  tool = cw94_mwld"]
-    out += [f"build {LIBRARY}: download", "  tool = msl92", f"build {LIB}/ok: download", "  tool = lib", ""]
+    out += [f"build {LIBRARY}: download", "  tool = msl92", f"build {RUNTIME}: download", "  tool = runtime92"]
+    out += [f"build {LIB}/ok: download", "  tool = lib", ""]
     out += [
         "rule get_orig",
         f"  command = $python {TOOLS}/get_orig.py",
@@ -109,6 +111,7 @@ def generate() -> str:
         check = f"{build}/relocs/{name}.txt"
         checks.append(check)
         library = f" {LIBRARY} {LIB}/ok" if source.startswith(("src/msl/", "src/runtime/")) else ""
+        library += f" {RUNTIME}" if source.startswith("src/runtime/") else ""
         out += [
             f"build {obj}: mwcc {source} | {COMPILER} {WIBO}{library}",
             f"  cflags = {shlex.join(a.replace('$LIB', LIB) for a in settings['args'])}",
