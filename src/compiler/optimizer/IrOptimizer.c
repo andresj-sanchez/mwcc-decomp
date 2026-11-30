@@ -12,6 +12,7 @@
 #include "compiler/IroPointerAnalysis.h"
 #include "compiler/IroPropagate.h"
 #include "compiler/IroRangePropagation.h"
+#include "compiler/IroSerializeAssignments.h"
 #include "compiler/IroSubable.h"
 #include "compiler/IroTransform.h"
 #include "compiler/IroUnrollLoop.h"
@@ -174,7 +175,6 @@ extern Statement* IRO_PreLinearize301(Statement* stmt);
 extern void IRO_CollectAddressedLabels(IROLinear* first, IROLinear* last);
 extern void IRO_DoTransformations301(IROLinear* first);
 extern void IRO_EvaluateStandardFunctionCalls(IROLinear* first);
-extern void IRO_SerializeAllAssignments(void);
 extern void IRO_DecomposeAssignments(void);
 extern void IRO_RangePropagateInFNodes(int unused);
 extern void IRO_UseDef301(void);
