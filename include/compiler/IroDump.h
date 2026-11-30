@@ -34,6 +34,8 @@ extern void IRO_FlushDump(void);
 #endif
 #if MWCCPSP && MWCC_CORE != MWCC_CORE_B52
 extern void IRO_DumpType(Type* type);
+extern void DumpLinearNode(IROLinear* linear);
+extern void IRO_DumpIntTree(IROLinear* linear);
 #endif
 
 #ifdef __cplusplus
