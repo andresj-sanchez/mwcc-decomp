@@ -55,3 +55,7 @@ src/msl/alloc_g.c
 src/msl/printf_g.c
 src/msl/strtoul.c
 src/compiler/driver/StdTargetWarningHelpers-cc.c
+src/msl/mem.c
+src/msl/setjmp_x86.c
+src/runtime/LongLongx86.c
+src/runtime/stackall.c
