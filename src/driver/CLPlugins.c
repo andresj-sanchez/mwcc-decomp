@@ -208,7 +208,11 @@ const VersionInfo* Plugin_GetVersionInfo(Plugin* pl) {
 char* Plugin_GetVersionInfoASCII(Plugin* pl) {
     const VersionInfo* vi;
     char* buffer;
+#if MWCCPSP
+    char vernum[20];
+#else
     char vernum[16];
+#endif
     char* bptr;
 
     if (!pl && useToolVersion) {
