@@ -1022,9 +1022,10 @@ CInt64 CMach_CalcIntMonadic(Type* type, short op, CInt64 val) {
 // 3.0.1 (0x465A60 down to 0x465510; addresses from the reverse link order)
 CInt64 CMach_CalcIntConvertFromFloat(Type* type, Float fval) {
     CInt64 result;
+    long double value = fval.data.value;
 
     if (is_unsigned(type)) {
-        CInt64_ConvertUFromLongDouble(&result, fval.data.value);
+        CInt64_ConvertUFromLongDouble(&result, value);
         switch (type->size) {
             case 1:
                 CInt64_ConvertUInt8(&result);
@@ -1044,7 +1045,7 @@ CInt64 CMach_CalcIntConvertFromFloat(Type* type, Float fval) {
                 CError_FATAL(623);
         }
     } else {
-        CInt64_ConvertFromLongDouble(&result, fval.data.value);
+        CInt64_ConvertFromLongDouble(&result, value);
         switch (type->size) {
             case 1:
                 CInt64_ConvertInt8(&result);
