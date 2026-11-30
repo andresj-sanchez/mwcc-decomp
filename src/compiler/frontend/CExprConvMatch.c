@@ -2448,18 +2448,30 @@ static Boolean CExpr_IsBetterMatch(Match* a, Match* b, int count) {
     }
 
     if (b->object) {
+#if MWCCPSP
+        CError_ASSERT(2211, IS_TYPE_FUNC(b->object->type));
+#else
         CError_ASSERT(2165, IS_TYPE_FUNC(b->object->type));
+#endif
         if (b->object->u.func.inst) {
             if (!a->object) {
                 return TRUE;
             }
 
+#if MWCCPSP
+            CError_ASSERT(2215, IS_TYPE_FUNC(a->object->type));
+#else
             CError_ASSERT(2169, IS_TYPE_FUNC(a->object->type));
+#endif
             if (!a->object->u.func.inst) {
                 return TRUE;
             }
 
+#if MWCCPSP
+            CError_ASSERT(2220, a->specialfunc && b->specialfunc);
+#else
             CError_ASSERT(2174, a->specialfunc && b->specialfunc);
+#endif
             if (CTempl_FuncIsMoreSpecialized(a->specialfunc, b->specialfunc)) {
                 return TRUE;
             }
@@ -2574,7 +2586,7 @@ static Object* CExpr_GetMatchObject(Match* match, HashNameNode* name) {
     arg->qual = match->qual;
     tfunc->args = arg;
 
-    if (match->type2) {
+    if (match->type2 != NULL) {
         arg = lalloc(sizeof(FuncArg));
         memclrw(arg, sizeof(FuncArg));
         arg->type = match->type2;
@@ -2585,9 +2597,11 @@ static Object* CExpr_GetMatchObject(Match* match, HashNameNode* name) {
     object = lalloc(sizeof(Object));
     memclrw(object, sizeof(Object));
 #if MWCCPSP
-    object->otype = OT_OBJECT; // 3.0.1 lists built-in candidates in errors
-#endif
     object->name = name;
+    object->otype = OT_OBJECT;
+#else
+    object->name = name;
+#endif
     object->datatype = DFUNC;
     object->nspace = cscope_root;
     object->type = TYPE(tfunc);
@@ -2627,10 +2641,14 @@ static Match* CExpr_FindBestMatch(
 
     if (!outList) {
         if (listHead) {
-#if MWCCPSP // 3.0.1 names the call and its arguments
-            CError_OverloadedFunctionError2(
-                CExpr_GetMatchObject(best, name), listHead, NULL, argExprs
-            );
+#if MWCCPSP
+            if (argExprs != NULL) {
+                CError_OverloadedFunctionError2(
+                    CExpr_GetMatchObject(best, name), listHead, NULL, argExprs
+                );
+            } else {
+                CError_OverloadedFunctionError(CExpr_GetMatchObject(best, name), listHead);
+            }
 #else
             CError_OverloadedFunctionError(CExpr_GetMatchObject(best, name), listHead);
 #endif
@@ -2908,6 +2926,24 @@ static Match* CExpr_MatchBuiltin(
             CExpr_ImplicitConversionMatch(right, rightType, rightQual, &mymatch.conv[1])) {
             if (right) {
                 for (scan = matches; scan; scan = scan->next) {
+#if MWCCPSP
+                    if (scan->object != NULL) {
+                        if (IS_TYPE_ENUM(leftType) &&
+                            IS_TYPE_ENUM(rightType) &&
+                            IS_TYPE_FUNC(scan->object->type) &&
+                            TYPE_FUNC(scan->object->type)->args != NULL &&
+                            TYPE_FUNC(scan->object->type)->args->type == leftType &&
+                            TYPE_FUNC(scan->object->type)->args->next != NULL &&
+                            TYPE_FUNC(scan->object->type)->args->next->type == rightType) {
+                            return matches;
+                        }
+                    } else if (is_typesame(scan->type, leftType) &&
+                               scan->qual == leftQual &&
+                               is_typesame(scan->type2, rightType) &&
+                               scan->qual2 == rightQual) {
+                        return matches;
+                    }
+#else
                     if (!scan->object &&
                         is_typesame(scan->type, leftType) &&
                         scan->qual == leftQual &&
@@ -2915,6 +2951,7 @@ static Match* CExpr_MatchBuiltin(
                         scan->qual2 == rightQual) {
                         return matches;
                     }
+#endif
                 }
             }
 
@@ -3053,6 +3090,10 @@ static Match* CExpr_CheckBinaryBuiltin(Match* matches, ENode* left, short token,
         case TK_LOGICAL_NE:
         case TK_LESS_EQUAL:
         case TK_GREATER_EQUAL:
+#if MWCCPSP
+        case TK_LESS_QUESTION:
+        case TK_GREATER_QUESTION:
+#endif
             typenum1 = 0;
             while ((type1 = CExpr_NextPromotedArithmeticType(&typenum1))) {
                 typenum2 = 0;
@@ -3062,6 +3103,40 @@ static Match* CExpr_CheckBinaryBuiltin(Match* matches, ENode* left, short token,
             }
             break;
 
+#if MWCCPSP
+        case TK_MULT_ASSIGN:
+        case TK_DIV_ASSIGN:
+        case TK_ADD_ASSIGN:
+        case TK_SUB_ASSIGN:
+            if (CParser_IsConst(left->rtype, ENODE_QUALS(left))) {
+                return matches;
+            }
+            if (IS_TYPE_INT_OR_FLOAT(left->rtype)) {
+                typenum2 = 0;
+                while ((type2 = CExpr_NextPromotedArithmeticType(&typenum2))) {
+                    matches = CExpr_MatchBuiltin(matches, left, left->rtype, 0, right, type2, 0);
+                }
+            }
+            break;
+
+        case TK_MOD_ASSIGN:
+        case TK_SHL_ASSIGN:
+        case TK_SHR_ASSIGN:
+        case TK_AND_ASSIGN:
+        case TK_XOR_ASSIGN:
+        case TK_OR_ASSIGN:
+            if (CParser_IsConst(left->rtype, ENODE_QUALS(left))) {
+                return matches;
+            }
+            if (IS_TYPE_INT(left->rtype)) {
+                typenum2 = 0;
+                while ((type2 = CExpr_NextPromotedIntegralType(&typenum2))) {
+                    matches = CExpr_MatchBuiltin(matches, left, left->rtype, 0, right, type2, 0);
+                }
+            }
+            return matches;
+
+#endif
         case '%':
         case '&':
         case '^':
@@ -3092,6 +3167,12 @@ static Match* CExpr_CheckBinaryBuiltin(Match* matches, ENode* left, short token,
         case '-':
             allowPtrDiffOnRight = allowPtrCV = TRUE;
             break;
+#if MWCCPSP
+        case TK_ADD_ASSIGN:
+        case TK_SUB_ASSIGN:
+            allowPtrDiffOnRight = TRUE;
+            break;
+#endif
         case ':':
         case TK_LOGICAL_EQ:
         case TK_LOGICAL_NE:
@@ -3218,21 +3299,6 @@ static Boolean CExpr_MatchOperands(
 // b210 (3.0.1): CondOperatorMatch (0x545EE0) and OperatorMatch (0x544CF0)
 // call b210's 3.0.1 builtin matchers, operand matcher and overload
 // resolution; this file still has those in their 2.4.7 forms.
-extern Match* ps2_CExpr_FindBestMatch(
-    Match* matches, int count, HashNameNode* name, ObjectList** list, ENodeList* argexprs
-);
-extern Boolean ps2_CExpr_MatchOperands(
-    ENode* left,
-    Type* leftType,
-    UInt32 leftQual,
-    ENode* right,
-    Type* rightType,
-    UInt32 rightQual,
-    ImplicitConv* twoResults,
-    Boolean leftStandardOnly
-);
-extern Match* ps2_CExpr_BinaryBuiltin(Match* matches, ENode* left, short token, ENode* right);
-extern Match* ps2_CExpr_UnaryBuiltin(Match* matches, short token, ENode* expr);
 extern ENode* ps2_CExpr_FuncCall_533660(
     void* a, void* b, Object* func, void* c, ENodeList* args, Boolean d
 );
@@ -3295,8 +3361,8 @@ static inline Boolean CExpr_HasNParams301(Object* object, int count) {
 Boolean CExpr_CondOperatorMatch(ENode* left, ENode* right, Conversion* conv) {
     Match* match;
 
-    if ((match = ps2_CExpr_BinaryBuiltin(NULL, left, ':', right)) != NULL) {
-        match = ps2_CExpr_FindBestMatch(match, 1, GetHashNameNodeExport("operator?:"), NULL, NULL);
+    if ((match = CExpr_CheckBinaryBuiltin(NULL, left, ':', right)) != NULL) {
+        match = CExpr_FindBestMatch(match, 1, GetHashNameNodeExport("operator?:"), NULL, NULL);
         CError_ASSERT(3026, !match->object);
 
         conv->expression = NULL;
@@ -3393,7 +3459,7 @@ Boolean CExpr_OperatorMatch(short token, ENode* left, ENode* right, Conversion* 
                         }
                     }
 
-                    if (ps2_CExpr_MatchOperands(
+                    if (CExpr_MatchOperands(
                             left,
                             leftType,
                             leftQual,
@@ -3455,7 +3521,7 @@ Boolean CExpr_OperatorMatch(short token, ENode* left, ENode* right, Conversion* 
                 }
             }
 
-            if (ps2_CExpr_MatchOperands(
+            if (CExpr_MatchOperands(
                     left, leftType, leftQual, right, rightType, rightQual, myMatch.conv, FALSE
                 )) {
                 myMatch.object = object;
@@ -3468,9 +3534,9 @@ Boolean CExpr_OperatorMatch(short token, ENode* left, ENode* right, Conversion* 
     }
 
     if (right) {
-        matches = ps2_CExpr_BinaryBuiltin(matches, left, token, right);
+        matches = CExpr_CheckBinaryBuiltin(matches, left, token, right);
     } else {
-        matches = ps2_CExpr_UnaryBuiltin(matches, token, left);
+        matches = CExpr_CheckUnaryBuiltin(matches, token, left);
     }
 
     if (matches) {
@@ -3478,7 +3544,7 @@ Boolean CExpr_OperatorMatch(short token, ENode* left, ENode* right, Conversion* 
         conv->left = NULL;
         conv->right = NULL;
 
-        matches = ps2_CExpr_FindBestMatch(matches, hasArg, name, NULL, argExprs);
+        matches = CExpr_FindBestMatch(matches, hasArg, name, NULL, argExprs);
         object = matches->object;
         if (!object) {
             if (IS_TYPE_CLASS(left->rtype)) {
