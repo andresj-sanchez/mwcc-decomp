@@ -1906,13 +1906,13 @@ IRONode* func_0058C260(IRONode* fnode) {
 
 // 0x58BC10
 #endif
-int IRO_SimplifyConditionals(void) {
+Boolean IRO_SimplifyConditionals(void) {
     IRONode* fnode;
 #if MWCC_CORE == MWCC_CORE_B52
     IRONode* start;
 #endif
     IRONode* end;
-    int changed = FALSE;
+    Boolean changed = FALSE;
 
 #if MWCC_CORE == MWCC_CORE_B52
     for (fnode = IRO_FirstNode; fnode; fnode = fnode->nextnode) {
