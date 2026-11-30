@@ -631,11 +631,11 @@ extern Object* CParser_FindDeallocationObject(
     Type* type, FuncArg* args, Boolean isArray, Boolean isGlobal, Boolean* includeSize
 );
 extern short is_memberpointerequal(Type* a, Type* b);
-extern short is_typeequal(Type* a, Type* b);
-extern short iscpp_typeequal(Type* a, Type* b);
+extern short is_typeequal(const Type* a, const Type* b);
+extern short iscpp_typeequal(const Type* a, const Type* b);
 extern short CParser_CompareArgLists(FuncArg* a, FuncArg* b);
 extern Boolean is_arglistsame(FuncArg* a, FuncArg* b);
-extern short is_typesame(Type* a, Type* b);
+extern short is_typesame(const Type* a, const Type* b);
 extern Type* CParser_GetBoolType(void);
 extern Type* CParser_GetWCharType(void);
 extern short CParser_GetOperator(ENodeType t);
@@ -1550,11 +1550,11 @@ extern Object* CParser_FindDeallocationObject(
     Type* type, FuncArg* args, Boolean isArray, Boolean isGlobal, Boolean* includeSize
 );
 extern short is_memberpointerequal(Type* a, Type* b);
-extern short is_typeequal(Type* a, Type* b);
-extern short iscpp_typeequal(Type* a, Type* b);
+extern short is_typeequal(const Type* a, const Type* b);
+extern short iscpp_typeequal(const Type* a, const Type* b);
 extern short CParser_CompareArgLists(FuncArg* a, FuncArg* b);
 extern Boolean is_arglistsame(FuncArg* a, FuncArg* b);
-extern short is_typesame(Type* a, Type* b);
+extern short is_typesame(const Type* a, const Type* b);
 extern Type* CParser_GetBoolType(void);
 extern Type* CParser_GetWCharType(void);
 extern short CParser_GetOperator(ENodeType t);

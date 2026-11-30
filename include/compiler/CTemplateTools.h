@@ -33,7 +33,7 @@ extern Boolean CTemplTool_InitDeduceInfo(
 );
 extern void CTemplTool_InsertTemplateParameter(NameSpace* nspace, TemplParam* param);
 extern TemplArg* CTemplTool_MakeTemplArgList(DeduceInfo* info);
-extern Type* CTemplTool_GetSelfRefTemplate(Type* type);
+extern Type* CTemplTool_GetSelfRefTemplate(const Type* type);
 extern TemplateFunction* CTemplTool_GetFuncTempl(Object* object);
 extern void CTemplTool_MergeDefaultArgs(TemplParam* dest, TemplParam* src);
 extern void CTemplTool_MergeArgNames(TypeFunc* src, TypeFunc* dest);
@@ -67,7 +67,7 @@ extern ENode* CTemplTool_DeduceExpr(TypeDeduce* deduce, ENode* expr);
 extern ENode* CTemplTool_DeduceDefaultArg(Object* func, ENode* expr);
 extern Type* CTemplTool_DeduceTypeCopy(TypeDeduce* deduce, Type* type, UInt32* resultQual);
 extern Type* CTemplTool_ResolveMemberSelfRefs(TemplClass* templ, Type* type, UInt32* resultQual);
-extern Boolean CTemplTool_IsSameTemplateType(Type* a, Type* b);
+extern Boolean CTemplTool_IsSameTemplateType(const Type* a, const Type* b);
 
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
 #if MWCCPSP

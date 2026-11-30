@@ -1562,7 +1562,7 @@ short is_memberpointerequal(Type* a, Type* b) {
 #undef CError_B52_SHIFT
 #define CError_B52_SHIFT (101)
 #endif
-short is_typeequal(Type* a, Type* b) {
+short is_typeequal(const Type* a, const Type* b) {
 restart:
     if (a->type != b->type) {
         return FALSE;
@@ -1636,7 +1636,7 @@ restart:
 #undef CError_B52_SHIFT
 #define CError_B52_SHIFT (102)
 #endif
-short iscpp_typeequal(Type* a, Type* b) {
+short iscpp_typeequal(const Type* a, const Type* b) {
 restart:
     if (a->type != b->type) {
         return 0;
@@ -1874,7 +1874,7 @@ Boolean is_arglistsame(FuncArg* a, FuncArg* b) {
     }
 }
 
-short is_typesame(Type* a, Type* b) {
+short is_typesame(const Type* a, const Type* b) {
 restart:
     if (a->type != b->type) {
 #if MWCCPSP

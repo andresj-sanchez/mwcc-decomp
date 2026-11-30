@@ -420,7 +420,7 @@ Boolean CTemplTool_IsIdenticalTemplArgList(TemplArg* args, TemplParam* params) {
 #define CError_B52_SHIFT (0)
 #endif
 
-Type* CTemplTool_GetSelfRefTemplate(Type* type) {
+Type* CTemplTool_GetSelfRefTemplate(const Type* type) {
     TemplClass* target;
     TemplClass* templ;
     TemplArg* args;
@@ -2612,7 +2612,7 @@ Type* CTemplTool_ResolveMemberSelfRefs(TemplClass* templ, Type* type, UInt32* re
     return type;
 }
 
-Boolean CTemplTool_IsSameTemplateType(Type* a, Type* b) {
+Boolean CTemplTool_IsSameTemplateType(const Type* a, const Type* b) {
     return CTemplTool_GetSelfRefTemplate(b) == a;
 }
 #if MWCCPSP
