@@ -7365,29 +7365,15 @@ static void prepifndef(void) {
 #define CError_B145_SHIFT -10 // b145 asserts
 #endif
 static void prepelif(void) {
-#if MWCCPSP
-    int state;
-
     if (iflevel <= 0 ||
-        (state = ifstack[iflevel - 1].state) == IfState_ElseActive ||
-        state == IfState_ElseDone) {
+        ifstack[iflevel - 1].state == IfState_ElseActive ||
+        ifstack[iflevel - 1].state == IfState_ElseDone) {
         CPrep_Error(ERR_PRECEDING_IF_MISSING);
         skipendofline();
         return;
     }
 
-    switch (state) {
-#else
-        if (iflevel <= 0 ||
-            ifstack[iflevel - 1].state == IfState_ElseActive ||
-            ifstack[iflevel - 1].state == IfState_ElseDone) {
-            CPrep_Error(ERR_PRECEDING_IF_MISSING);
-            skipendofline();
-            return;
-        }
-
-        switch (ifstack[iflevel - 1].state) {
-#endif
+    switch (ifstack[iflevel - 1].state) {
         case IfState_Searching:
             doevalconstexpr();
             if (!CInt64_IsZero(&tkintconst)) {
