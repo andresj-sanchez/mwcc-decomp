@@ -87,3 +87,4 @@ src/psp/driver/CLPluginAPI.c
 src/compiler/optimizer/IroSerializeAssignments.c
 src/compiler/optimizer/IroBitVect.c
 src/psp/optimizer/IroLoopRotation.c
+src/compiler/frontend/CMangler.c

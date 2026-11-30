@@ -2458,7 +2458,6 @@ void func_00434F30(void) {
 
     Object* func_004366D0(void); // createstaticinitobject
     extern void func_0049E310(void); // initializeexceptiontables
-    extern void func_004A16C0(Statement * stmts, char* name, char* title); // DumpIR
     extern void func_004A25E0(Statement * stmts); // expandIR32
     extern void func_004A46A0(void);
     extern void func_004621F0(void);
@@ -4949,8 +4948,10 @@ void CodeGen_ParsePragma(HashNameNode* name) {
 }
 #endif
 
+#if MWCC_CORE
 // 0x4A16C0: the IR listing (empty in the release compiler)
 void func_004A16C0(Statement* stmts, char* name, char* title) {}
+#endif
 
 // 0x4AFFF0: the pcode listing (empty in the release compiler)
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52

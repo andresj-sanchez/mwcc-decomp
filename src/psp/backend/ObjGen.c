@@ -45,7 +45,6 @@ extern UInt8 data_00625E9B;
 extern GList data_005EAF88; // the finished object file
 extern ObjSymCache* data_005EAF98[0x800]; // ELF symbol per link name, by hashval
 
-extern void func_004A16E0(void);
 extern void func_00439E20(void);
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE != MWCC_CORE_B52
@@ -55,7 +54,6 @@ extern void IRO_Setup(void);
 extern void func_00461EE0(void);
 extern void func_00531A60(void);
 extern void func_00530360(void);
-extern void func_004A16D0(void);
 extern void func_004B0000(void);
 extern void func_005317D0(void);
 extern void func_005303A0(GList* gl);
