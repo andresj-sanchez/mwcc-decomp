@@ -485,7 +485,7 @@ static void DumpList(int num, UInt16* list) {
 }
 #endif
 
-#if !MWCCPS2 // PS2: in IrObitvect.c (IroBitVect.c), apart from func_00557340
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 void IRO_DumpBits(char* name, BitVector* bv) {
     SInt32 i;
     SInt32 rangeStart;
@@ -539,8 +539,48 @@ void IRO_DumpBits(char* name, BitVector* bv) {
 // graph is dumped when asked or under copts.opt_alwaysdumpopts.
 static UInt32 IRO_DumpTicks;
 
-void IRO_ResetDumpTicks(void) {
-    IRO_DumpTicks = COS_GetTicks();
+void IRO_DumpBeforePhase(char* str, Boolean dumpGraph) {
+#if MWCCPS2
+    if (dumpGraph || copts.opt_alwaysdumpopts) {
+        IRO_Dump(
+            "Dumping function %s before %s (tick %u)\n",
+            FunctionName ? FunctionName->name->name : "Init-code",
+            str,
+            COS_GetTicks() - IRO_DumpTicks
+        );
+        IRO_Dump(
+            "--------------------------------------------------------------------------------\n"
+        );
+        IRO_DumpFlowgraph();
+    } else {
+        IRO_Dump(
+            "Optimizing function %s before %s (tick %u)\n",
+            FunctionName ? FunctionName->name->name : "Init-code",
+            str,
+            COS_GetTicks() - IRO_DumpTicks
+        );
+    }
+#else
+    if (!dumpGraph && !copts.opt_alwaysdumpopts) {
+        IRO_Dump(
+            "Optimizing function %s before %s (tick %u)\n",
+            FunctionName ? FunctionName->name->name : "Init-code",
+            str,
+            COS_GetTicks() - IRO_DumpTicks
+        );
+    } else {
+        IRO_Dump(
+            "Dumping function %s before %s (tick %u)\n",
+            FunctionName ? FunctionName->name->name : "Init-code",
+            str,
+            COS_GetTicks() - IRO_DumpTicks
+        );
+        IRO_Dump(
+            "--------------------------------------------------------------------------------\n"
+        );
+        IRO_DumpFlowgraph();
+    }
+#endif
 }
 
 void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
@@ -605,48 +645,8 @@ void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
 #endif
 }
 
-void IRO_DumpBeforePhase(char* str, Boolean dumpGraph) {
-#if MWCCPS2
-    if (dumpGraph || copts.opt_alwaysdumpopts) {
-        IRO_Dump(
-            "Dumping function %s before %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-        IRO_Dump(
-            "--------------------------------------------------------------------------------\n"
-        );
-        IRO_DumpFlowgraph();
-    } else {
-        IRO_Dump(
-            "Optimizing function %s before %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-    }
-#else
-    if (!dumpGraph && !copts.opt_alwaysdumpopts) {
-        IRO_Dump(
-            "Optimizing function %s before %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-    } else {
-        IRO_Dump(
-            "Dumping function %s before %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-        IRO_Dump(
-            "--------------------------------------------------------------------------------\n"
-        );
-        IRO_DumpFlowgraph();
-    }
-#endif
+void IRO_ResetDumpTicks(void) {
+    IRO_DumpTicks = COS_GetTicks();
 }
 #else
         void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
@@ -834,11 +834,6 @@ void IRO_DumpDf(void) {
 }
 
 #if MWCCPSP
-// 0x557340: logging is on
-Boolean func_00557340(void) {
-    return IRO_Log && DumpFile;
-}
-
 // 0x5754A0
 void IRO_DumpExprs(void) {
     IROExpr* expr;
@@ -999,6 +994,16 @@ void IRO_Dump(char* format, ...) {
     vfprintf(DumpFile, format, va);
     va_end(va);
 }
+
+#if MWCCPSP
+void IRO_FlushDump(void) {
+    fflush(DumpFile);
+}
+
+Boolean func_00557340(void) {
+    return IRO_Log && DumpFile;
+}
+#endif
 
 void IRO_DumpAddr(IROAddrRecord* rec) {
     IROElmList* list;

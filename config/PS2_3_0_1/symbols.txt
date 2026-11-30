@@ -2390,6 +2390,7 @@ IroDump.c/DumpFile = 0x0061EEFC;
 IroDump.c/DumpLinearNode = 0x00574EC0;
 IroDump.c/IRO_DumpTicks = 0x0061EEF8;
 IroDump.c/IRO_DumpType = 0x0056D720;
+IRO_FlushDump = 0x00569990;
 IroDump.c/nodenames = 0x0061EF14;
 IroEval.c/FoldOnEntry = 0x005A3350;
 IroEval.c/StdFuncCompare = 0x005914F0;

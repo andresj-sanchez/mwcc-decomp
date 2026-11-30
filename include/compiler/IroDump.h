@@ -28,6 +28,10 @@ extern void IRO_SetupDump(void);
 extern void IRO_CleanupDump(void);
 extern void IRO_Dump(char* format, ...);
 extern void IRO_SpellType(Type* type, char* buf);
+#if MWCCPSP
+extern Boolean func_00557340(void);
+extern void IRO_FlushDump(void);
+#endif
 
 #ifdef __cplusplus
 }

@@ -420,9 +420,8 @@ UInt32 func_0059B130(BitVector* bv) {
 }
 #endif
 
-#if MWCCPS2 // b210 0x5B3340 / b198 0x5B2FD0: writes through IRO_Dump after func_00557340's check
+#if MWCCPSP && MWCC_CORE != MWCC_CORE_B52 // writes through IRO_Dump after func_00557340's check
 #include "compiler/IroDump.h"
-Boolean func_00557340(void);
 void IRO_DumpBits(char* name, BitVector* bv) {
     UInt32 i;
     UInt32 rangeStart;
