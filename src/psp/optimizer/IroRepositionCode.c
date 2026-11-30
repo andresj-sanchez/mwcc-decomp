@@ -47,11 +47,12 @@ HEADER_INLINE Boolean Bv_IsBitSet301(UInt32 bit, BitVector* bv) {
     return result;
 }
 
-#define RC_FREE(p) \
-    if (p) { \
-        IRO_free(p); \
-        (p) = NULL; \
+static inline void FreeVector(BitVector** bv) {
+    if (*bv != NULL) {
+        IRO_free(*bv);
+        *bv = NULL;
     }
+}
 
 // what the heuristics know about a node (0x10 bytes, by node index)
 typedef struct RCNodeInfo {
@@ -305,10 +306,10 @@ static void ComputeNodeOrder(IRONode** order) {
 
     for (size = 0; (UInt16)size < tbl.num; size++) {
         if (tbl.info[size].pdom) {
-            RC_FREE(tbl.info[size].pdom);
+            FreeVector(&tbl.info[size].pdom);
         }
         if (tbl.info[size].loops) {
-            RC_FREE(tbl.info[size].loops);
+            FreeVector(&tbl.info[size].loops);
         }
     }
     IRO_free(tbl.info);
@@ -802,9 +803,9 @@ static IRONode* GuardHeuristic(IRONode* node, RCTable* tbl, IRONode** other) {
     Bv_Clear(IRO_VarKills);
     uses1 = NodeUsesBeforeDef(succ1, used);
 
-    RC_FREE(IRO_VarKills);
+    FreeVector(&IRO_VarKills);
     IRO_VarKills = saveKills;
-    RC_FREE(used);
+    FreeVector(&used);
 
     if (!pdom0 && uses0) {
         if (pdom1 || !uses1) {
@@ -1035,7 +1036,7 @@ static IRONode* LoopBranchHeuristic(IRONode* node, RCTable* tbl, IRONode** other
     Bv_Copy(loops, bv);
     Bv_Minus(loops1, bv);
     exits1 = !Bv_IsEmpty(bv);
-    RC_FREE(bv);
+    FreeVector(&bv);
 
     if (exits0 == exits1) {
         return NULL;
@@ -1108,7 +1109,7 @@ static void MarkLoopBody(IRONaturalLoop* loop, RCTable* tbl, UInt16 loopnum) {
     UInt16 i;
 
     if (loop->nodes) {
-        RC_FREE(loop->nodes);
+        FreeVector(&loop->nodes);
     }
     header = loop->header;
     Bv_AllocVector(&body, IRO_NumNodes + 1);
@@ -1152,7 +1153,7 @@ static void ComputePostDominators(RCTable* tbl) {
 
     for (i = 0; i < tbl->num; i++) {
         if (tbl->info[i].pdom) {
-            RC_FREE(tbl->info[i].pdom);
+            FreeVector(&tbl->info[i].pdom);
         }
     }
 
