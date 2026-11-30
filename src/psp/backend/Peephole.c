@@ -6,6 +6,7 @@
 #include "compiler/CompilerTools.h"
 #include "compiler/objects.h"
 #include "psp/BE.h"
+#include "psp/Liveness.h"
 
 typedef struct PeepholeFunc {
     struct PeepholeFunc* next;
@@ -18,10 +19,6 @@ extern MPCode** data_005F0EF4[7]; // defining instruction, per class and registe
 extern MPCode* data_005F0EF0; // stands for "defined before the block"
 
 extern SInt16 func_004903F0(void); // the nop opcode
-extern void func_004C3460(MPCodeBlock* block);
-extern SInt32 func_004C3310(MPCode* pc);
-extern void func_004C33C0(MPCode* pc);
-extern void func_004C34A0(void);
 void func_005469C0(void); // registers the patterns (MIPS_Peephole.c)
 
 // 0x4AFD20

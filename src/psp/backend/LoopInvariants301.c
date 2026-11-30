@@ -10,11 +10,11 @@
 #include "compiler/CompilerTools.h"
 #include "compiler/objects.h"
 #include "psp/BE.h"
+#include "psp/Liveness.h"
 #include "psp/Loop301.h"
 
 extern SInt32 data_00625A98[7]; // the next virtual register of each class
 extern SInt32 data_006250A8; // set when code moved
-extern void func_004C34A0(void); // liveness
 
 SInt32* data_005F3D8C[7]; // definitions in the loop, per class and register
 SInt32* data_005F3D70[7]; // uses in the loop, per class and register

@@ -11,6 +11,7 @@
 #include "compiler/CError.h"
 #include "compiler/CompilerTools.h"
 #include "psp/BE.h"
+#include "psp/Liveness.h"
 #include "compiler/Registers.h"
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #include <stdio.h>
@@ -77,7 +78,6 @@ extern SInt32 data_00624744[7]; // first virtual register of the class (after th
 extern UInt8 data_0060FEE8[7][BE_MAX_CLASS_REGS]; // physical register use (2: dedicated)
 extern MPCodeBlock* data_00624FD0; // pcbasicblocks
 extern SInt32 func_00462160(char rclass); // registers available in the class
-extern void func_004C34A0(void);
 extern void gather_alias_info(void);
 extern Boolean may_alias(MPCode* a, MPCode* b);
 

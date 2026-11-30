@@ -1,6 +1,7 @@
 #include "compiler/mwcc_core.h"
 #include "compiler/common.h"
 #include "psp/BE.h"
+#include "psp/Liveness.h"
 #include "compiler/InlineAsmMIPS.h"
 #include "compiler/CMangler.h"
 #include "compiler/CParser.h"
@@ -13,7 +14,6 @@
 
 extern SInt16 func_004903F0(void); // the nop opcode
 extern MOperand* func_0048FAE0(MPCode* pc); // a branch's label operand
-extern void func_004C34A0(void);
 void func_004B7E20(MPCodeBlock* block, Boolean special);
 MPCode* func_004B88B0(MPCodeBlock* block);
 extern void BE_DumpPCode(char* name, char* label);

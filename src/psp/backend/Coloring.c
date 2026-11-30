@@ -469,10 +469,6 @@ SInt32 func_004B3B80(void);
 extern void func_004B3910(void);
 extern void func_004B3A70(void);
 extern void func_004B3800(void);
-extern void func_004C34A0(void);
-extern void func_004C3460(MPCodeBlock* block);
-extern SInt32 func_004C3310(MPCode* pc); // nonzero if pc is dead
-extern void func_004C33C0(MPCode* pc);
 
 // Coalesce copies in every register class.
 void func_004B3650(void) {
@@ -517,40 +513,6 @@ void func_004B3740(void) {
     func_004B3910();
     func_004B3A70();
     func_004B3800();
-}
-
-// Remove instructions whose results are never used, until nothing changes.
-void func_004B35D0(void) {
-#if MWCCPS2 && !MWCC_CORE
-    // mwccps2 (b198 0x4BE010, b210): the block and instruction declared first (the
-    // PS2 b198 decompilation's eliminatedeadcode); it changes the register allocation
-    MPCodeBlock* block;
-    MPCode* pc;
-    SInt32 changed;
-#else
-    SInt32 changed;
-    MPCodeBlock* block;
-    MPCode* pc;
-#endif
-
-    do {
-        changed = 0;
-        func_004C34A0();
-        for (block = data_00624FD0; block; block = block->next) {
-            if (!(block->flags2E & 0x180) && block->pcodecount) {
-                func_004C3460(block);
-                for (pc = block->last; pc; pc = pc->prev) {
-                    if (func_004C3310(pc)) {
-                        changed = 1;
-                        deletepcode(pc);
-                    } else {
-                        func_004C33C0(pc);
-                    }
-                }
-            }
-        }
-        freeoheap();
-    } while (changed);
 }
 
 extern SInt32 func_004901D0(MPCode* pc); // keep this single definition?

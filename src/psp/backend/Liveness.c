@@ -2,6 +2,7 @@
 #include "compiler/common.h"
 #include "compiler/BitVectors.h"
 #include "psp/BE.h"
+#include "psp/Liveness.h"
 #include "compiler/CParser.h"
 
 // mwccpsp 3.0.1 register liveness (0x4C3190..; the original unit name is not

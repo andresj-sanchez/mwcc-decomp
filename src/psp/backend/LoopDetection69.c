@@ -14,13 +14,13 @@
 #include "compiler/CParser.h"
 #include "compiler/CompilerTools.h"
 #include "psp/BE.h"
+#include "psp/Liveness.h"
 #include "psp/Loop301.h"
 
 extern SInt32 data_00624D40; // pcblockcount
 extern MPCodeBlock** data_00625418; // depthfirstordering
 extern void computedepthfirstordering(void);
 extern SInt32 func_00462160(char rclass);
-extern void func_004C3460(MPCodeBlock* block);
 extern MPCodeBlock* func_0046F660(MPCodeBlock* from, MPCodeBlock* to);
 extern void func_004AFFC0(); // listing hook (empty)
 

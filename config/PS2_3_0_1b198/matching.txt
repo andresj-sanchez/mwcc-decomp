@@ -82,3 +82,4 @@ src/driver/CLDependencies.c
 src/driver/Memory.c
 src/driver/CLAccessPaths.c
 src/psp/backend/RegListQueries.c
+src/psp/backend/DeadCodeElimination.c

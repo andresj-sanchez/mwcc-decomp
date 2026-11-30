@@ -7,6 +7,7 @@
 #include "compiler/CompilerTools.h"
 #include "compiler/objects.h"
 #include "psp/BE.h"
+#include "psp/DeadCodeElimination.h"
 
 extern void gather_alias_info(void); // 0x481370
 extern void BE_DumpPCode(char* name, char* title); // pcode listing (empty in release)
@@ -27,7 +28,6 @@ extern void func_00545080(Object* func, int unk); // propagatecopyinstructions
 extern void func_0053C140(int unk);
 extern int func_00545DA0(void); // memory store/load optimization
 extern void func_0053BF00(int unk);
-extern void func_004B35D0(Object* func);
 extern void func_004B3650(void);
 #if MWCCPS2
 extern void pipeline1(Object* func); // b210: R5900 pipeline pass (pipeline1.c, 0x556230)

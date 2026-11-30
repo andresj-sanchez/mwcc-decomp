@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "psp/BE.h"
+#include "psp/DeadCodeElimination.h"
 #include "compiler/Alias.h"
 #include "compiler/CError.h"
 #include "compiler/CParser.h"
@@ -67,7 +68,6 @@ extern void BE_RemoveCommonSubexpressions(int postcoloring);
 #define BE_CSE(arg) BE_RemoveCommonSubexpressions(arg)
 #endif
 extern void BE_LoopInvariants(Object* func);
-extern void func_004B35D0(Object* func);
 extern void func_004B3650(void);
 extern void func_004B5250(void* model); // scheduler setup
 extern void func_004B5210(void); // schedule

@@ -916,7 +916,7 @@ src/compiler/optimizer/ValueNumbering.c:
 	.text start:0x004BBA30 end:0x004BE010
 # Wii CodeView DeadCodeElimination: exact x86 dead-PCode sweep 0x4BE010
 # through 0x4BE081, followed by 15 bytes of alignment before InterferenceGraph.
-src/compiler/backend/DeadCodeElimination.c:
+src/psp/backend/DeadCodeElimination.c:
 	.text start:0x004BE010 end:0x004BE090
 # InterferenceGraph x7, our own assertions name InterferenceGraph.c
 # A separately E8-called register-coalescing orchestration function at 0x4BE090
