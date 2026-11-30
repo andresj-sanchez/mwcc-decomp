@@ -135,34 +135,32 @@ void ShellHandles_Free(CWPluginContext context) {
     ShellHandleEntry* next;
     int i;
 
-    if (!sc) {
-        return;
-    }
-    for (i = 0; i < SHELL_HANDLE_BUCKETS; i++) {
-        entry = sc->handles[i];
-        if (entry) {
-            for (; entry; entry = next) {
-                next = entry->next;
-                if (!entry->keep && !entry->keep2) {
-                    if (entry->isHandle) {
-                        if (entry->hasMacHandle) {
-                            OS_DestroyMacHandle(
-                                OS_MacHandleFromOSHandle(static_cast<OSHandle*>(entry->ptr)),
-                                static_cast<OSHandle*>(entry->ptr)
-                            );
+    if (sc) {
+        for (i = 0; i < SHELL_HANDLE_BUCKETS; i++) {
+            entry = sc->handles[i];
+            if (entry) {
+                for (; entry; entry = next) {
+                    next = entry->next;
+                    if (!entry->keep && !entry->keep2) {
+                        if (entry->isHandle) {
+                            if (entry->hasMacHandle) {
+                                Handle h =
+                                    OS_MacHandleFromOSHandle(static_cast<OSHandle*>(entry->ptr));
+                                OS_DestroyMacHandle(h, static_cast<OSHandle*>(entry->ptr));
+                            }
+                            OS_FreeHandle(static_cast<OSHandle*>(entry->ptr));
+                            xfree(entry->ptr);
+                        } else {
+                            xfree(entry->ptr);
                         }
-                        OS_FreeHandle(static_cast<OSHandle*>(entry->ptr));
-                        xfree(entry->ptr);
-                    } else {
-                        xfree(entry->ptr);
+                        xfree(entry);
                     }
-                    xfree(entry);
                 }
             }
+            sc->handles[i] = NULL;
         }
-        sc->handles[i] = NULL;
+        xfree(sc->handles);
     }
-    xfree(sc->handles);
 }
 #endif
 #if MWCCPSP

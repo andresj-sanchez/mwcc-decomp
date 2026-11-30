@@ -610,13 +610,9 @@ static char* IO_VFormatText(
 #if MWCCPSP
     {
         char* nl;
-        SInt16 col;
-        if ((nl = f.newline)) {
-            col = f.col;
-            if ((size_t)(int)col == strlen(nl)) {
-                f.pos -= col;
-                f.col = 0;
-            }
+        if ((nl = f.newline) && (size_t)f.col == strlen(nl)) {
+            f.pos -= f.col;
+            f.col = 0;
         }
     }
 #else
