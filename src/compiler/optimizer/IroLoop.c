@@ -1410,8 +1410,6 @@ void func_0058B3D0(IRONaturalLoop* loop) {
     IRONode* fnode;
     IRONode* pred;
     IRONode* scan;
-    UInt16* list;
-    UInt16 count;
     UInt16 i;
 
     for (fnode = IRO_FirstNode; fnode; fnode = fnode->nextnode) {
@@ -1422,10 +1420,8 @@ void func_0058B3D0(IRONaturalLoop* loop) {
         }
         fnode->mustreach = TRUE;
         fnode->unk3F = TRUE;
-        count = loop->header->numpred;
-        list = loop->header->pred;
-        for (i = 0; i < count; i++) {
-            pred = IRO_NodeTable[list[i]];
+        for (i = 0; i < loop->header->numpred; i++) {
+            pred = IRO_NodeTable[loop->header->pred[i]];
             if (Bv_IsBitSet(pred->index, loop->nodes) && !Bv_IsBitSet(fnode->index, pred->dom)) {
                 fnode->mustreach = FALSE;
                 fnode->unk3F = FALSE;
@@ -1436,10 +1432,9 @@ void func_0058B3D0(IRONaturalLoop* loop) {
             if (!Bv_IsBitSet(scan->index, loop->nodes)) {
                 continue;
             }
-            count = scan->numsucc;
-            list = scan->succ;
-            for (i = 0; i < count; i++) {
-                if (!Bv_IsBitSet(list[i], loop->nodes) && !Bv_IsBitSet(fnode->index, scan->dom)) {
+            for (i = 0; i < scan->numsucc; i++) {
+                if (!Bv_IsBitSet(scan->succ[i], loop->nodes) &&
+                    !Bv_IsBitSet(fnode->index, scan->dom)) {
                     fnode->mustreach = FALSE;
                     fnode->unk3F = FALSE;
                     break;
@@ -4303,15 +4298,12 @@ void func_0058A430(
 // 0x589F20: the loop's one exit successor (made when it has other
 // predecessors) and its first linear after the labels
 void func_00589F20(IRONaturalLoop* loop, IRONode** exitNode, IROLinear** at) {
-    IRONode* succ;
     UInt16 i;
-    UInt16 n;
 
-    if (loop->numExits == 1 && (succ = loop->exitSuccessor)) {
-        *exitNode = succ;
-        n = succ->numpred;
-        for (i = 0; i < n; i++) {
-            if (!Bv_IsBitSet(IRO_NodeTable[succ->pred[i]]->index, loop->nodes)) {
+    if (loop->numExits == 1 && loop->exitSuccessor) {
+        *exitNode = loop->exitSuccessor;
+        for (i = 0; i < loop->exitSuccessor->numpred; i++) {
+            if (!Bv_IsBitSet(IRO_NodeTable[loop->exitSuccessor->pred[i]]->index, loop->nodes)) {
                 *exitNode = func_0058A5D0(loop);
                 break;
             }
