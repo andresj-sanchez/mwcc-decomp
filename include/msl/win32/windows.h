@@ -8,8 +8,6 @@
 #ifndef CTRL_BREAK_EVENT
 #define CTRL_BREAK_EVENT 1
 #endif
-#ifndef SetConsoleCtrlHandler
 WINBASEAPI BOOL WINAPI
 SetConsoleCtrlHandler(BOOL(WINAPI* HandlerRoutine)(DWORD CtrlType), BOOL Add);
-#endif
 #endif
