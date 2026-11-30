@@ -79,5 +79,4 @@ src/psp/driver/cc-psp.c
 src/driver/CLErrors.c
 src/driver/CLFiles.c
 src/driver/CLDependencies.c
-src/driver/Help.c
 src/driver/Memory.c
