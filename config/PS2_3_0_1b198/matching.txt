@@ -59,3 +59,4 @@ src/msl/mem.c
 src/msl/setjmp_x86.c
 src/runtime/LongLongx86.c
 src/runtime/stackall.c
+src/msl/extras.c

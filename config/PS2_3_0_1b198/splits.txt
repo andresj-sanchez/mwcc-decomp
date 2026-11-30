@@ -459,10 +459,13 @@ src/driver/StringUtils.c:
 src/driver/Arguments.c:
 	.text start:0x00413A5E end:0x00414840
 	.data start:0x005DE1F4 end:0x005DE378
-# Provisional case-insensitive MSL comparator island; true original filename
-# uncertain (weak Wii CToLowercase pair does not fit the two-argument behavior).
+# Provisional case-insensitive MSL comparator island (extras.c: stricmp, strcmpi).
+# Includes ansi_files.h and emits its 0x300-byte static console_buff .bss block; since
+# Targets.c, ctype.c, and strtoul.c between extras.c and misc_io.c carry no .bss, this
+# block sits at 0x5FDEB8..0x5FE1B8 directly ahead of misc_io.c (0x5FE1B8).
 src/msl/extras.c:
 	.text start:0x00414840 end:0x00414900
+	.bss start:0x005FDEB8 end:0x005FE1B8
 # Targets x4, the Wii compiler's module of the same name (0x38, 0x9C, 0x6A, 0x32); the old range
 # also held MSL's _isalpha (0x414A70) and _tolower (0x414AA0)
 src/driver/Targets.c:
