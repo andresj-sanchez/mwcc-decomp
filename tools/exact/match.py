@@ -133,7 +133,9 @@ def check_relocs(o, unit, s, start, relocs, seg, addr, symbols, pe, res):
             )
             end = next((x for x in starts if x > item), ts.size)
             nul = ts.data.find(b"\0", item)
-            cstring = 0 <= nul < end and all(32 <= c < 127 or c in (9, 10, 13) for c in ts.data[item:nul])
+            # a reference may point inside the same string ("\r\n"[1]): with no NUL before it, the string runs on
+            # past it to its own NUL, and is still compared byte for byte up to there
+            cstring = nul >= 0 and all(32 <= c < 127 or c in (9, 10, 13) for c in ts.data[item:nul])
             if cstring:
                 end = nul + 1  # a C string
             elif writable:
