@@ -211,9 +211,15 @@ src/msl/ps2/strtold.c:
 # Scanf x5, CodeWarrior 9.2 scanf.c (merged from ps2/scanf_core.c and ps2/scanf.c):
 # parse_format, __sformatter, __StringRead, vsscanf, sscanf; switch tables at 0x5BB968..0x5BBADC.
 # Wii CodeView time.c and CW9.2 MSL time.c: extract_name through strftime.
-# The __sformatter routine begins at 0x426780 and belongs to scanf.c.
+# Owns __month_to_days (0x5DFC0A), calendar/float constants, tm template, and strftime format
+# strings in .data at 0x5DFC0A..0x5DFD1C, strftime's 0x158-byte switch table in .rdata at
+# 0x5BB810..0x5BB968 (between TargetOptimizerHelpers-mips.c and scanf.c), and static
+# extracted_name[32] in .bss at 0x600200..0x600220.
 src/msl/time_g.c:
 	.text start:0x00424F70 end:0x004262A0
+	.data start:0x005DFC0A end:0x005DFD1C
+	.rdata start:0x005BB810 end:0x005BB968
+	.bss start:0x00600200 end:0x00600220
 
 src/msl/scanf.c:
 	.text start:0x004262A0 end:0x0042725C
@@ -1236,8 +1242,13 @@ src/psp/optimizer/IroDependenceAnalysis.c:
 	.text start:0x005B6A60 end:0x005B87BC
 
 # CW 9.2 MSL printf formatter: parse_format through sprintf, original call-backed entries.
+# Owns its 0x2D8-byte switch tables in .rdata at 0x5BB430..0x5BB708 (filling the gap between
+# globdest.c 0x5BB42F and file_io_win32_g.c 0x5BB708) and its NaN/Inf/format strings and float
+# constant in .data at 0x5C95E0..0x5C9628 (between StaticParserGlue.c and ParserGlue-ps2-cc.c).
 src/msl/printf_g.c:
 	.text start:0x00404960 end:0x00406A90
+	.data start:0x005C95E0 end:0x005C9628
+	.rdata start:0x005BB430 end:0x005BB708
 # MIPS/PlayStation 2 parser preference callbacks and registration.
 src/driver/ParserGlue-ps2-cc.c:
 	.text start:0x00406A90 end:0x00406E50

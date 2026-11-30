@@ -51,3 +51,6 @@ src/msl/string.c
 src/msl/startup_win32.c
 src/psp/backend/FuncLevelAsm.c
 src/msl/sysenv_win32.c
+src/msl/alloc_g.c
+src/msl/printf_g.c
+src/msl/strtoul.c
