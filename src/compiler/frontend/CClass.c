@@ -228,8 +228,8 @@ static Boolean CClass_IsCurrentFriend(TypeClass* tclass) {
 // paths, with the current class and function in a context
 
 typedef struct AccessContext {
-    TypeClass* cls;
-    Object* func;
+    const TypeClass* cls;
+    const Object* func;
 } AccessContext;
 
 // every base class, depth first
@@ -238,7 +238,7 @@ typedef struct BaseIterator {
     int sp;
 } BaseIterator;
 
-Boolean func_00501850(TypeClass* base, TypeClass* derived);
+Boolean func_00501850(const TypeClass* base, const TypeClass* derived);
 static UInt8 func_00501750(TypeClass* cls, TypeClass* target, UInt8 access);
 static TypeClass* func_005013E0(BaseIterator* it);
 static Boolean func_00501480(AccessContext* ctx, TypeClass* tclass);
@@ -414,7 +414,7 @@ static TypeClass* func_005013E0(BaseIterator* it) {
         }
         it->sp--;
     }
-    if ((it->stack[it->sp] = cur->next)) {
+    if ((it->stack[it->sp] = cur->next) != NULL) {
         if (cur->base->bases) {
             it->sp++;
             CError_ASSERT(3231, it->sp < 64);
@@ -431,7 +431,7 @@ static TypeClass* func_005013E0(BaseIterator* it) {
 // 0x501480: is the current code (an enclosing class, a friend function or
 // class, or an instance of one) allowed into tclass's private members?
 static Boolean func_00501480(AccessContext* ctx, TypeClass* tclass) {
-    TypeClass* scan;
+    const TypeClass* scan;
     NameSpace* parent;
     CClassFriends* entry;
     CClassFriendFunc* ff;
@@ -442,92 +442,98 @@ static Boolean func_00501480(AccessContext* ctx, TypeClass* tclass) {
     TemplPartialSpec* pspec;
     TemplClassInst* inst;
 
-    for (scan = ctx->cls; scan; scan = parent->theclass) {
+    for (scan = ctx->cls; scan; scan = scan->nspace->parent->theclass) {
         if (scan == tclass) {
             return TRUE;
         }
-        if (!(parent = scan->nspace->parent)) {
+        if (scan->nspace->parent == NULL) {
             break;
         }
     }
-    for (entry = cclass_friends; entry; entry = entry->next) {
+    entry = cclass_friends;
+    while (TRUE) {
+        if (!entry) {
+            break;
+        }
         if (entry->tclass == tclass) {
-            break;
-        }
-    }
-    if (entry) {
-        if (ctx->func) {
-            for (ff = entry->funcs; ff; ff = ff->next) {
-                if (ff->obj == ctx->func) {
-                    return TRUE;
-                }
-                CError_ASSERT(3077, IS_TYPE_FUNC(ff->obj->type));
-                if (TYPE_FUNC(ff->obj->type)->flags & FUNC_IS_TEMPL) {
-                    for (finst = CTemplTool_GetFuncTempl(ff->obj)->instances; finst;
-                         finst = finst->next) {
-                        if (finst->object == ctx->func) {
-                            return TRUE;
+            if (ctx->func != NULL) {
+                for (ff = entry->funcs; ff; ff = ff->next) {
+                    if (ff->obj == ctx->func) {
+                        return TRUE;
+                    }
+                    CError_ASSERT(3077, IS_TYPE_FUNC(ff->obj->type));
+                    if (TYPE_FUNC(ff->obj->type)->flags & FUNC_IS_TEMPL) {
+                        for (finst = CTemplTool_GetFuncTempl(ff->obj)->instances; finst;
+                             finst = finst->next) {
+                            if (finst->object == ctx->func) {
+                                return TRUE;
+                            }
                         }
                     }
-                }
-                if ((ctx->func->qual & Q_IS_TEMPLATED) &&
-                    OBJECT_TEMPL(ctx->func)->parent == ff->obj) {
-                    return TRUE;
-                }
-                CError_ASSERT(3092, IS_TYPE_FUNC(ctx->func->type));
-                if (TYPE_FUNC(ctx->func->type)->flags & FUNC_IS_TEMPL) {
-                    for (finst = CTemplTool_GetFuncTempl(ctx->func)->instances; finst;
-                         finst = finst->next) {
-                        if (finst->object == ff->obj) {
-                            return TRUE;
+                    if ((ctx->func->qual & Q_IS_TEMPLATED) &&
+                        OBJECT_TEMPL(ctx->func)->parent == ff->obj) {
+                        return TRUE;
+                    }
+                    CError_ASSERT(3092, IS_TYPE_FUNC(ctx->func->type));
+                    if (TYPE_FUNC(ctx->func->type)->flags & FUNC_IS_TEMPL) {
+                        for (finst = CTemplTool_GetFuncTempl(ctx->func)->instances; finst;
+                             finst = finst->next) {
+                            if (finst->object == ff->obj) {
+                                return TRUE;
+                            }
                         }
                     }
-                }
-                if ((ff->obj->qual & Q_IS_TEMPLATED) &&
-                    OBJECT_TEMPL(ff->obj)->parent == ctx->func) {
-                    return TRUE;
+                    if ((ff->obj->qual & Q_IS_TEMPLATED) &&
+                        OBJECT_TEMPL(ff->obj)->parent == ctx->func) {
+                        return TRUE;
+                    }
                 }
             }
-        }
-        if (ctx->cls) {
-            for (fc = entry->classes; fc; fc = fc->next) {
-                if (fc->tclass == ctx->cls) {
-                    return TRUE;
-                }
-                if (fc->tclass->flags & CLASS_IS_TEMPL) {
-                    templ = CTemplTool_GetTemplClass(fc->tclass);
-                    for (inst = templ->instances; inst; inst = inst->next) {
-                        if (TYPE_CLASS(inst) == ctx->cls) {
-                            return TRUE;
+            if (ctx->cls != NULL) {
+                for (fc = entry->classes; fc; fc = fc->next) {
+                    if (fc->tclass == ctx->cls) {
+                        return TRUE;
+                    }
+                    if (fc->tclass->flags & CLASS_IS_TEMPL) {
+                        templ = CTemplTool_GetTemplClass(fc->tclass);
+                        for (inst = templ->instances; inst; inst = inst->next) {
+                            if (TYPE_CLASS(inst) == ctx->cls) {
+                                return TRUE;
+                            }
+                        }
+                        for (pspec = templ->pspecs; pspec; pspec = pspec->next) {
+                            if (TYPE_CLASS(pspec->templ) == ctx->cls) {
+                                return TRUE;
+                            }
+                            for (inst = pspec->templ->instances; inst; inst = inst->next) {
+                                if (TYPE_CLASS(inst) == ctx->cls) {
+                                    return TRUE;
+                                }
+                            }
                         }
                     }
-                    for (pspec = templ->pspecs; pspec; pspec = pspec->next) {
-                        if (TYPE_CLASS(pspec->templ) == ctx->cls) {
-                            return TRUE;
-                        }
-                        for (inst = pspec->templ->instances; inst; inst = inst->next) {
-                            if (TYPE_CLASS(inst) == ctx->cls) {
+                    if (ctx->cls->flags & CLASS_IS_TEMPL) {
+                        templ = CTemplTool_GetTemplClass(ctx->cls);
+                        for (inst = templ->instances; inst; inst = inst->next) {
+                            if (TYPE_CLASS(inst) == fc->tclass) {
                                 return TRUE;
                             }
                         }
                     }
                 }
-                if (ctx->cls->flags & CLASS_IS_TEMPL) {
-                    templ = CTemplTool_GetTemplClass(ctx->cls);
-                    for (inst = templ->instances; inst; inst = inst->next) {
-                        if (TYPE_CLASS(inst) == fc->tclass) {
-                            return TRUE;
-                        }
-                    }
-                }
             }
+            break;
         }
+        entry = entry->next;
     }
     if (tclass->flags & CLASS_IS_TEMPL_INST) {
         cinst = CTemplTool_GetTemplClassInst(tclass);
-        // an instance has its template's friends (3.0.1 reaches the template
-        // through a link at +0x30 of the instance, via func_004AF6A0)
+#if MWCCPS2_TEMPL_HEADERS
+        if (!cinst->is_specialized &&
+            func_00501480(ctx, TYPE_CLASS(CTemplTool_TemplClassFromHeader(cinst->parent)))) {
+#else
         if (!cinst->is_specialized && func_00501480(ctx, TYPE_CLASS(cinst->templ))) {
+#endif
             return TRUE;
         }
     }
@@ -589,7 +595,7 @@ static UInt8 func_00501750(TypeClass* cls, TypeClass* target, UInt8 access) {
 }
 
 // 0x501850: is base a (direct or indirect) base class of derived?
-Boolean func_00501850(TypeClass* base, TypeClass* derived) {
+Boolean func_00501850(const TypeClass* base, const TypeClass* derived) {
     ClassList* scan;
 
     for (scan = derived->bases; scan; scan = scan->next) {
@@ -3043,10 +3049,21 @@ ENode* CClass_CreateThisSelfExpr(void) {
         return NULL;
     }
 
-    expr = create_objectrefnode(object);
-    expr->rtype = CDecl_NewPointerType(TYPE(cscope_currentclass));
-    expr = makemonadicnode(expr, EINDIRECT);
-    expr->data.monadic->rtype = CDecl_NewPointerType(expr->rtype);
+#if MWCCPSP
+    if (CTemplTool_IsTemplateArgumentDependentType(TYPE(cscope_currentclass))) {
+        CError_ASSERT(2951, object->datatype == DLOCAL);
+        expr = CExpr_NewTemplDepENode(TDE_LOCAL);
+        expr->data.templdep.u.obj = object;
+        object->flags |= OBJECT_USED;
+    } else {
+#endif
+        expr = create_objectrefnode(object);
+        expr->rtype = CDecl_NewPointerType(TYPE(cscope_currentclass));
+        expr = makemonadicnode(expr, EINDIRECT);
+        expr->data.monadic->rtype = CDecl_NewPointerType(expr->rtype);
+#if MWCCPSP
+    }
+#endif
 
     return expr;
 }
