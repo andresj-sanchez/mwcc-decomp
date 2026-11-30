@@ -79,7 +79,7 @@ MPCodeBlock* func_00546600(MPCodeBlock* a, MPCodeBlock* b) {
 // definition is earlier in the store's block with no memory access between
 // that may alias the store.
 #if MWCCPS2
-// b210 keeps func_005466A0 and the reaches() wrappers out of line
+// b210 keeps func_005466A0, func_00546800 and func_005468E0 out of line
 #define SL_NOINLINE __declspec(noinline)
 #else
 #define SL_NOINLINE
@@ -135,12 +135,7 @@ SL_NOINLINE int func_005466A0(MPCode* store, short reg) {
 
 // 0x546800 (may_alias) and 0x5468E0 (uniquely_aliases): def reaches use and
 // no store between them aliases def.
-#if MWCCPS2
-// b210 expands it into both wrappers (direct calls to kills)
-inline int reaches(MPCode* def, int defid, MPCode* use, Boolean (*kills)(PCode*, PCode*)) {
-#else
-static int reaches(MPCode* def, int defid, MPCode* use, Boolean (*kills)(PCode*, PCode*)) {
-#endif
+SL_NOINLINE int func_00546800(MPCode* def, int defid, MPCode* use) {
     MPCodeBlock* block;
     MPCode* pc;
 
@@ -150,29 +145,54 @@ static int reaches(MPCode* def, int defid, MPCode* use, Boolean (*kills)(PCode*,
     }
     if (def->block == block && follows(def, use)) {
         for (pc = def->next; pc && pc != use; pc = pc->next) {
-            if ((pc->flags & 4) && kills((PCode*)pc, (PCode*)def)) {
+            if ((pc->flags & 4) && may_alias((PCode*)pc, (PCode*)def)) {
                 return 0;
             }
         }
-        return 1;
-    }
-    if (!GETBIT(data_00625988[block->number].defin, defid)) {
-        return 0;
-    }
-    for (pc = block->first; pc && pc != use; pc = pc->next) {
-        if ((pc->flags & 4) && kills((PCode*)pc, (PCode*)def)) {
+    } else {
+        if (!GETBIT(data_00625988[block->number].defin, defid)) {
             return 0;
+        }
+        for (pc = block->first; pc; pc = pc->next) {
+            if (pc == use) {
+                break;
+            }
+            if ((pc->flags & 4) && may_alias((PCode*)pc, (PCode*)def)) {
+                return 0;
+            }
         }
     }
     return 1;
 }
 
-SL_NOINLINE int func_00546800(MPCode* def, int defid, MPCode* use) {
-    return reaches(def, defid, use, may_alias);
-}
-
 SL_NOINLINE int func_005468E0(MPCode* def, int defid, MPCode* use) {
-    return reaches(def, defid, use, uniquely_aliases);
+    MPCodeBlock* block;
+    MPCode* pc;
+
+    block = use->block;
+    if (!block) {
+        return 0;
+    }
+    if (def->block == block && follows(def, use)) {
+        for (pc = def->next; pc && pc != use; pc = pc->next) {
+            if ((pc->flags & 4) && uniquely_aliases((PCode*)pc, (PCode*)def)) {
+                return 0;
+            }
+        }
+    } else {
+        if (!GETBIT(data_00625988[block->number].defin, defid)) {
+            return 0;
+        }
+        for (pc = block->first; pc; pc = pc->next) {
+            if (pc == use) {
+                break;
+            }
+            if ((pc->flags & 4) && uniquely_aliases((PCode*)pc, (PCode*)def)) {
+                return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 int func_00545DA0(void) {
