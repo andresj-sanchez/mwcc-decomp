@@ -36,4 +36,9 @@ src/msl/bsearch.c
 src/msl/ctype.c
 src/msl/mbstring.c
 src/msl/buffer_io_g.c
+src/msl/ThreadLocalData.c
+src/msl/abort_exit.c
+src/msl/pool_alloc_win32_g.c
+src/msl/signal.c
+src/msl/signal_win32.c
 src/psp/backend/FuncLevelAsm.c
