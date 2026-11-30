@@ -307,7 +307,7 @@ void IRO_DumpBits(char* name, BitVector* bv) {
         IRO_Dump("NULL");
     } else {
         for (i = 0; i < bv->size * 32; i++) {
-            if (Bv_IsBitSetFn((SInt32)i, bv)) {
+            if (Bv_IsBitSet((SInt32)i, bv)) {
                 if (!inRange) {
                     if (!isFirst) {
                         IRO_Dump(",");

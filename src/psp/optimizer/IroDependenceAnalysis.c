@@ -38,7 +38,7 @@ void IRO_BuildInOutLists(IRONaturalLoop* loop, UInt32 mode, int* count) {
     IRO_LoopAssignmentListHead = NULL;
     IRO_DependenceNumAssignments = 0;
     for (; node; node = node->nextnode) {
-        if (Bv_IsBitSetFn(node->index, loop->nodes)) {
+        if (Bv_IsBitSet(node->index, loop->nodes)) {
             IRO_DependenceCurrentNode = node;
             for (nd = node->first; nd; nd = nd->next) {
                 if (!(nd->flags & IROLF_Reffed) &&

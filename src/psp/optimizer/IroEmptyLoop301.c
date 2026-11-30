@@ -236,7 +236,7 @@ Boolean func_0058D870(IRONaturalLoop* loop) {
     IROLinear* nd;
 
     for (node = IRO_FirstNode; node; node = node->nextnode) {
-        if (Bv_IsBitSetFn(node->index, loop->nodes)) {
+        if (Bv_IsBitSet(node->index, loop->nodes)) {
             nd = node->first;
             if (nd) {
                 for (;;) {
