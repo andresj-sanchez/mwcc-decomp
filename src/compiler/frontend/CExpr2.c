@@ -4891,9 +4891,18 @@ static Boolean accept_conversion_type(Type* type, short mode) {
 #define CError_B52_SHIFT (0)
 #endif
 
+//! @matching_workaround the result held in an int gives the sign extension after the call; tried: the direct call, == TRUE, != FALSE, >= 1, a double negation, a conditional, a switch, a short or Boolean local, an int local set in its own statement, user_assign_check returning int, SInt32, UInt16, char or Boolean
 static ENode* CExpr_OperatorConversion(ENode* expr, Type* type, UInt32 qual) {
+#if MWCCPSP
+    int result;
+
+#endif
     if (IS_TYPE_CLASS(expr->rtype) && type) {
+#if MWCCPSP
+        if ((result = user_assign_check(expr, type, qual, TRUE, FALSE, TRUE))) {
+#else
         if (user_assign_check(expr, type, qual, TRUE, FALSE, TRUE)) {
+#endif
             return assign_node;
         }
         CError_Error(ERR_ILLEGAL_OPERAND);
