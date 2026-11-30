@@ -1194,6 +1194,8 @@ src/compiler/optimizer/IroUtil.c:
 # IroDump x7; IRO_DumpBeforePhase compiles exactly to 0x9E bytes, to 0x5698AE
 src/compiler/optimizer/IroDump.c:
 	.text start:0x00569600 end:0x005698B0
+	.data start:0x005EA599 end:0x005EA6A5
+	.bss start:0x0061EEF8 end:0x0061EF00
 # IroVars x20, our own assertions name IroVars.c
 src/compiler/optimizer/IroVars.c:
 	.text start:0x005698B0 end:0x0056C701
