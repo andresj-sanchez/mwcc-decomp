@@ -492,7 +492,7 @@ Type* CTemplTool_GetSelfRefTemplate(const Type* type) {
 #undef CError_B52_SHIFT
 #define CError_B52_SHIFT (-243)
 #endif
-TemplateFunction* CTemplTool_GetFuncTempl(Object* object) {
+TemplateFunction* CTemplTool_GetFuncTempl(const Object* object) {
     while (object->datatype == DALIAS) {
         object = object->u.alias.object;
     }
@@ -2618,7 +2618,7 @@ Boolean CTemplTool_IsSameTemplateType(const Type* a, const Type* b) {
 #if MWCCPSP
 
 // 3.0.1: a class as its template, checked (0x4AF5D0)
-TemplClass* CTemplTool_GetTemplClass(TypeClass* tclass) {
+TemplClass* CTemplTool_GetTemplClass(const TypeClass* tclass) {
     if (!tclass) {
         return NULL;
     }

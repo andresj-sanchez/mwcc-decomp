@@ -34,7 +34,7 @@ extern Boolean CTemplTool_InitDeduceInfo(
 extern void CTemplTool_InsertTemplateParameter(NameSpace* nspace, TemplParam* param);
 extern TemplArg* CTemplTool_MakeTemplArgList(DeduceInfo* info);
 extern Type* CTemplTool_GetSelfRefTemplate(const Type* type);
-extern TemplateFunction* CTemplTool_GetFuncTempl(Object* object);
+extern TemplateFunction* CTemplTool_GetFuncTempl(const Object* object);
 extern void CTemplTool_MergeDefaultArgs(TemplParam* dest, TemplParam* src);
 extern void CTemplTool_MergeArgNames(TypeFunc* src, TypeFunc* dest);
 extern Boolean CTemplTool_EqualParams(TemplParam* a, TemplParam* b, Boolean copyNames);
@@ -71,7 +71,7 @@ extern Boolean CTemplTool_IsSameTemplateType(const Type* a, const Type* b);
 
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
 #if MWCCPSP
-extern TemplClass* CTemplTool_GetTemplClass(TypeClass* tclass);
+extern TemplClass* CTemplTool_GetTemplClass(const TypeClass* tclass);
 extern TemplClassInst* CTemplTool_GetTemplClassInst(TypeClass* tclass);
 #endif
 #if MWCCPS2

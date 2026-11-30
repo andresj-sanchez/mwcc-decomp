@@ -290,7 +290,7 @@ Boolean IsCompleteType(Type* type) {
 #endif
 #if MWCCPSP
 extern void func_00500E90(void* list); // walks the list (0x500ED0 per entry)
-extern TemplClass* CTemplTool_GetTemplClass(TypeClass* tclass);
+extern TemplClass* CTemplTool_GetTemplClass(const TypeClass* tclass);
 #endif
 
 Boolean CanAllocObject(Type* type) {
