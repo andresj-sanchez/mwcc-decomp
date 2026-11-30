@@ -1274,6 +1274,30 @@ void func_00575520(IROLinear* linear) {
     }
 }
 
+#if MWCC_CORE != MWCC_CORE_B52
+void IRO_DumpExprs(void) {
+    IROExpr* expr;
+
+    if (!func_00557340()) {
+        return;
+    }
+    IRO_Dump("Expressions\n\n");
+    for (expr = IRO_FirstExpr; expr; expr = expr->next) {
+        IRO_Dump(
+            "%4d: %d FN:%d CE:%d NS:%d ",
+            expr->index,
+            expr->linear->index,
+            expr->node->index,
+            expr->couldError,
+            expr->notSubable
+        );
+        IRO_DumpBits("Depends: ", expr->depends);
+        IRO_Dump("\n");
+    }
+    IRO_Dump("\n");
+}
+#endif
+
 // 0x58E790: available expression classes (3.0.1's IRO_ComputeAvail)
 CSE_NOINLINE void func_0058E790(void) {
     IRONode* node;

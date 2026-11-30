@@ -673,6 +673,7 @@ void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
 }
 #endif
 
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 void IRO_LogForFunction(char* name) {
     if (FunctionName) {
         if (!strcmp(FunctionName->name->name, name)) {
@@ -683,7 +684,6 @@ void IRO_LogForFunction(char* name) {
     }
 }
 
-#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 void IRO_DumpFlowgraph(void) {
     IRONode* node;
     IROLinear* linear;
@@ -777,8 +777,6 @@ void IRO_DumpNode(IRONode* node) {
     }
 }
 
-#endif
-
 void IRO_DumpAssignments(void) {
     IROAssign* assign;
 
@@ -858,32 +856,7 @@ void IRO_DumpExprs(void) {
             expr->notSubable
         );
 #else
-                IRO_Dump(
-                    "%4d: %d FN:%d CE:%d NS:%d ",
-                    expr->index,
-                    expr->linear->index,
-                    expr->node->index,
-                    expr->couldError,
-                    expr->notSubable
-                );
-#endif
-        IRO_DumpBits("Depends: ", expr->depends);
-        IRO_Dump("\n");
-    }
-    IRO_Dump("\n");
-}
-#else
-void IRO_DumpExprs(void) {
-    IROExpr* expr;
-
-    if (!IRO_Log) {
-        return;
-    }
-
-    fprintf(DumpFile, "Expressions\n\n");
-    for (expr = IRO_FirstExpr; expr; expr = expr->next) {
-        fprintf(
-            DumpFile,
+        IRO_Dump(
             "%4d: %d FN:%d CE:%d NS:%d ",
             expr->index,
             expr->linear->index,
@@ -891,11 +864,37 @@ void IRO_DumpExprs(void) {
             expr->couldError,
             expr->notSubable
         );
+#endif
         IRO_DumpBits("Depends: ", expr->depends);
-        fprintf(DumpFile, "\n");
+        IRO_Dump("\n");
     }
-    fprintf(DumpFile, "\n");
+    IRO_Dump("\n");
 }
+#else
+        void IRO_DumpExprs(void) {
+            IROExpr* expr;
+
+            if (!IRO_Log) {
+                return;
+            }
+
+            fprintf(DumpFile, "Expressions\n\n");
+            for (expr = IRO_FirstExpr; expr; expr = expr->next) {
+                fprintf(
+                    DumpFile,
+                    "%4d: %d FN:%d CE:%d NS:%d ",
+                    expr->index,
+                    expr->linear->index,
+                    expr->node->index,
+                    expr->couldError,
+                    expr->notSubable
+                );
+                IRO_DumpBits("Depends: ", expr->depends);
+                fprintf(DumpFile, "\n");
+            }
+            fprintf(DumpFile, "\n");
+        }
+#endif
 #endif
 
 #if MWCCPSP
@@ -1010,6 +1009,7 @@ Boolean func_00557340(void) {
 }
 #endif
 
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 void IRO_DumpAddr(IROAddrRecord* rec) {
     IROElmList* list;
 
@@ -1036,7 +1036,6 @@ void IRO_DumpAddr(IROAddrRecord* rec) {
     }
 }
 
-#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 static void IRO_DumpType(Type* type) {
     char buf[256];
     IRO_SpellType(type, buf);
