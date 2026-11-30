@@ -559,11 +559,10 @@ void func_0053C290(void) {
     }
 }
 
-// 0x53C140: computeusedefchains
-void func_0053C140(int includeMemory) {
+static inline void computechains(int includeMemory) {
     UseDefInfo301* info;
     int i;
-    int rclass;
+    RegClass301 rclass;
 
     if (includeMemory) {
         gather_alias_info();
@@ -586,9 +585,37 @@ void func_0053C140(int includeMemory) {
     computedepthfirstordering();
     func_0053C370();
     func_0053C290();
-    for (rclass = 0; rclass < 7; rclass++) {
+    for (rclass = 0; rclass < RC301_MAX; rclass++) {
         last_usedef_register[rclass] = data_00625A98[rclass];
     }
+}
+
+// 0x53C140: computeusedefchains
+void func_0053C140(int includeMemory) {
+    computechains(includeMemory);
+}
+
+static inline int isdead(MPCode* pc) {
+    MOperand* op;
+    int n;
+
+    if (pc->flags & 0x18D) {
+        return 0;
+    }
+    if (pc->block->flags2E & 3) {
+        return 0;
+    }
+    for (op = pc->args, n = pc->argcount; n--; op++) {
+        if (op->kind == 0 && (op->flags & 2)) {
+            if (op->reg < data_00624744[op->rclass]) {
+                return 0;
+            }
+            if (data_006247F4[op->rclass][op->reg]) {
+                return 0;
+            }
+        }
+    }
+    return 1;
 }
 
 // 0x53BF00: removes instructions whose registers are never used (with
@@ -596,55 +623,14 @@ void func_0053C140(int includeMemory) {
 void func_0053BF00(int rebuild) {
     MPCodeBlock* block;
     MPCode* pc;
-    MOperand* op;
-    int dead;
-    int n;
-    int rclass;
-    int i;
-    UseDefInfo301* info;
 
     if (rebuild) {
-        func_0053D0B0(0);
-        func_0053CB70(0);
-        init_compressed_bitvectors(
-            number_of_Defs > number_of_Uses ? number_of_Defs : number_of_Uses
-        );
-        for (i = 0, info = usedefinfo; i < data_00624D40; i++, info++) {
-            info->defgen = bitvectorcreate_range(info->defstart, info->defcount);
-            info->defkill = bitvector_empty_compressed();
-            info->defin = oalloc(4 * ((number_of_Defs + 31) >> 5));
-            info->defout = oalloc(4 * ((number_of_Defs + 31) >> 5));
-            info->usegen = bitvectorcreate_range(info->usestart, info->usecount);
-            info->usekill = bitvector_empty_compressed();
-            info->usein = oalloc(4 * ((number_of_Uses + 31) >> 5));
-            info->useout = oalloc(4 * ((number_of_Uses + 31) >> 5));
-        }
-        func_0053C590();
-        computedepthfirstordering();
-        func_0053C370();
-        func_0053C290();
-        for (rclass = 0; rclass < 7; rclass++) {
-            last_usedef_register[rclass] = data_00625A98[rclass];
-        }
+        computechains(0);
     }
 
     for (block = data_00624FD0; block; block = block->next) {
         for (pc = block->last; pc; pc = pc->prev) {
-            dead = 1;
-            if ((pc->flags & 0x18D) || (pc->block->flags2E & 3)) {
-                dead = 0;
-            } else {
-                for (n = pc->argcount, op = pc->args; n; n--, op++) {
-                    if (op->kind == 0 && (op->flags & 2)) {
-                        if (op->reg < data_00624744[op->rclass] ||
-                            data_006247F4[op->rclass][op->reg]) {
-                            dead = 0;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (dead) {
+            if (isdead(pc)) {
                 deletepcode(pc);
             }
         }
