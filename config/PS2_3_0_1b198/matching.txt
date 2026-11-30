@@ -50,3 +50,4 @@ src/msl/file_pos_g.c
 src/msl/string.c
 src/msl/startup_win32.c
 src/psp/backend/FuncLevelAsm.c
+src/msl/sysenv_win32.c
