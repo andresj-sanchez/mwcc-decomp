@@ -83,3 +83,4 @@ src/driver/Memory.c
 src/driver/CLAccessPaths.c
 src/psp/backend/RegListQueries.c
 src/psp/backend/DeadCodeElimination.c
+src/psp/driver/CLPluginAPI.c

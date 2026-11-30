@@ -5607,6 +5607,31 @@
   ]
  },
  {
+  "path": "src/psp/driver/CLPluginAPI.c",
+  "host": "cw92",
+  "args": [
+   "-O4,p",
+   "-inline",
+   "auto",
+   "-sym",
+   "off",
+   "-Cpp_exceptions",
+   "off",
+   "-enum",
+   "min",
+   "-strings",
+   "noreadonly",
+   "-DMWCCPS2=1",
+   "-DMWCCPS2_BUILD=198",
+   "-DVERSION=4",
+   "-DMWCCPSP=1",
+   "-Isrc/psp/driver",
+   "-Iinclude",
+   "-i-",
+   "-Iinclude/libc"
+  ]
+ },
+ {
   "path": "src/psp/backend/AliasPropagation.c",
   "host": "cw92",
   "args": [
