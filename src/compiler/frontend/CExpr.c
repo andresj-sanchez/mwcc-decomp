@@ -2807,7 +2807,6 @@ static SInt32 func_00516F40(Type* type) {
 }
 extern SInt32 func_00516FB0(Type* type); // __builtin_type / __builtin_ntype
 extern void func_00464B40(Type* type);
-extern ENode* func_00513730(void); // unary_expression (3.0.1)
 
 // 0x516D60: the value of a type operator: 0 sizeof, 1 __alignof__, 3
 // __builtin_align, 4 __builtin_type, 5 __builtin_vargtype, 6
@@ -2941,7 +2940,7 @@ static ENode* CExpr_ParseTypeOp(UInt8 kind) {
             type = TPTR_TARGET(type);
         }
     } else {
-        expr = func_00513730();
+        expr = unary_expression();
         if (CTemplTool_IsTemplDepExpr(expr)) {
             return CExpr_TypeOpValue(kind, NULL, expr);
         }
@@ -3881,7 +3880,6 @@ parsed:
 #if MWCCPSP
 extern ENode* func_00543CA0(void); // static_cast (CRTTI.c)
 static ENode* CExpr_Subscript301(ENode* expr, ENode* index);
-extern ENode* func_00524050(ENode* func, ENodeList* args); // f(args)
 typedef struct CExprMemberQual CExprMemberQual;
 static ENode* CExpr_MemberAccess301(ENode* expr, CExprMemberQual* mq, Boolean arrow);
 static ENode* CExpr_PostIncrement301(ENode* expr);
@@ -4061,7 +4059,7 @@ static ENode* postfix_expression(Boolean isAddressOf) {
                 if (tk != ')') {
                     CError_Error(ERR_RPAREN_EXPECTED);
                 }
-                expr = func_00524050(expr, args);
+                expr = CExpr_MakeFunctionCall(expr, args);
                 tk = lex();
                 break;
             case '.':
@@ -4116,7 +4114,6 @@ typedef struct TypeList301 {
 
 extern CExprMemberQual* func_00515410(Boolean flag); // the member name after . or ->
 extern ENode* func_005157E0(ENode* expr, CExprMemberQual* mq); // member access with a parsed name
-extern Boolean func_00464EE0(Type* type);
 
 // 0x514E00: x.m and x->m (operator-> chains, a class rvalue goes through
 // a temporary)
@@ -4175,7 +4172,7 @@ static ENode* CExpr_MemberAccess301(ENode* expr, CExprMemberQual* mq, Boolean ar
 
     if (ENODE_IS(expr, EFUNCCALL) &&
         (IS_TYPE_STRUCT(expr->rtype) || IS_TYPE_CLASS(expr->rtype)) &&
-        !func_00464EE0(expr->rtype)) {
+        !Type_RequiresMemoryReturn(expr->rtype)) {
         temp = CExpr_NewETEMPNode(expr->rtype, TRUE);
         copy = CExpr_CopyENode(temp);
         temp = makemonadicnode(temp, EINDIRECT);

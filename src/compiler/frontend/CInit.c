@@ -6298,8 +6298,6 @@ static void CInit_InitString(CInit_DataBuffer* db, ENode* expr, TypePointer* tar
     }
 }
 
-extern Object* func_005043C0(TypeClass* tclass); // CClass_DefaultConstructor
-
 // 0x509340: default-construct the class array ii->obj (no initializer)
 static void CInit_InitClassArray(CInitInfo* ii, TypeClass* tclass) {
     Object* ctor;
@@ -6315,7 +6313,8 @@ static void CInit_InitClassArray(CInitInfo* ii, TypeClass* tclass) {
     dtor = CClass_Destructor(tclass);
     count = ii->obj->type->size / tclass->size;
     if (CClass_Constructor(tclass)) {
-        if (!(ctor = func_005043C0(tclass)) && !(ctor = CClass_DummyDefaultConstructor(tclass))) {
+        if (!(ctor = CClass_DefaultConstructor(tclass)) &&
+            !(ctor = CClass_DummyDefaultConstructor(tclass))) {
             CError_Error(ERR_CLASS_NO_DEFAULT_CONSTRUCTOR);
             return;
         }

@@ -397,7 +397,9 @@ static void ClearAvailibilityOnNode(IRONode* node, UInt32 bit) {
 
 #if MWCCPSP
 extern Boolean func_00555B30(ENode* expr); // IroLogicalSelection.c: an integer constant
+#if MWCC_CORE == MWCC_CORE_B52
 extern Boolean func_00555C60(IROLinear* nd); // IroUtil.c: an int or float constant
+#endif
 extern Boolean func_005575F0(Object* obj); // IroNonRegLoopAccesses.c: IRO_IsRegable
 extern VarRecord* IRO_FindAssigned301(IROLinear* linear, Boolean* isBitfield);
 extern Boolean func_00550F30(IROLinear* linear);
@@ -425,9 +427,15 @@ static Boolean func_00569690(IROLinear* linear) {
 #endif
         !is_volatile_object(obj)) {
         if (linear->u.diadic.left->flags & IROLF_BitfieldIndirect) {
+#if MWCC_CORE == MWCC_CORE_B52
             return func_00555C60(linear->u.diadic.right) ? TRUE : FALSE;
         }
         if (func_00555C60(linear->u.diadic.right)) {
+#else
+            return IRO_IsConstant(linear->u.diadic.right) ? TRUE : FALSE;
+        }
+        if (IRO_IsConstant(linear->u.diadic.right)) {
+#endif
             return TRUE;
         }
 #if MWCC_CORE == MWCC_CORE_B52
@@ -581,7 +589,7 @@ Boolean IRO_CopyAndConstantPropagation(void) {
 #else
                         if (ass2->varIndex == var->index &&
                             Bv_IsBitSet(PROP_BIT(ass2->index), avail) &&
-                            (func_00555C60(ass2->linear2) ||
+                            (IRO_IsConstant(ass2->linear2) ||
                              node->loopdepth <= ass2->node->loopdepth) &&
 #endif
                             !func_00569790(linear, ass2->linear2) &&

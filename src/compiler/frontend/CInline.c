@@ -1528,7 +1528,7 @@ static EMemberInfo* CInline_CopyEMemberInfo(EMemberInfo* mi) {
 
 #if MWCCPS2
 // b210 helpers outside CInline.c (CInit.c 0x513400, CExpr.c 0x5247D0)
-extern void ps2_InlineStringObject_513400(ENode* expr);
+extern void func_00504E90(ENode* expr);
 extern void* ps2_tdecopy_5247D0(void* list);
 extern NameSpaceObjectList* CScope_CopyNameSpaceObjectList(
     NameSpaceObjectList* list, Boolean global
@@ -1676,7 +1676,7 @@ static ENode* CInline_CopyNodes(ENode* node) {
                 if (copy->data.string.inlineid &&
                     enode_copymode == CopyModePack &&
                     cscope_currentfunc) {
-                    ps2_InlineStringObject_513400(copy);
+                    func_00504E90(copy);
                 }
                 break;
 

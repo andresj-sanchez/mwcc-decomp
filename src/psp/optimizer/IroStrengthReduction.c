@@ -39,7 +39,6 @@ Boolean func_0059DB80(
 extern Boolean func_005575F0(Object* obj); // IRO_IsRegable
 extern Boolean func_0055A3F0(IROLinear* conv); // IroTypeConv.c
 extern IROLinear* func_00552790(Object* obj); // IroUtil.c
-extern Boolean func_00555C60(IROLinear* nd); // IroUtil.c
 extern void func_005531A0(
     IROLinear* linear, IROWalkTreeArgFunc func, Boolean pre, void* arg
 ); // IroUtil.c
@@ -387,7 +386,7 @@ IROExpr* func_0059D500(
 
     if (!IsDivOrShr(expr->linear) &&
         !CInt64_IsOne(&ind->step) &&
-        (ind->stepExpr || !func_00555C60(factor))) {
+        (ind->stepExpr || !IRO_IsConstant(factor))) {
         stepTemp = TRUE;
         IRO_InitList(&list1);
         mul = IRO_NewLinear(IROLinearOp2Arg);
@@ -517,7 +516,7 @@ static inline Boolean CheapAddend(IROLinear* nd, Boolean viaConversion) {
         if ((obj = IRO_IsVariable(nd)) && func_005575F0(obj)) {
             return TRUE;
         }
-        if (func_00555C60(nd)) {
+        if (IRO_IsConstant(nd)) {
             return TRUE;
         }
     }
@@ -525,7 +524,7 @@ static inline Boolean CheapAddend(IROLinear* nd, Boolean viaConversion) {
         nd->nodetype == EADD &&
         (obj = IRO_IsVariable(nd->u.diadic.left)) &&
         func_005575F0(obj) &&
-        func_00555C60(nd->u.diadic.right);
+        IRO_IsConstant(nd->u.diadic.right);
 }
 
 // x * c or x << c with c below the type's bit count, x a variable (through
@@ -534,7 +533,7 @@ static inline IROLinear* ScaledVariable(IROLinear* nd, IROLinear** shl) {
     IROLinear* x;
     CInt64 lim;
 
-    if (!func_00555C60(nd->u.diadic.right)) {
+    if (!IRO_IsConstant(nd->u.diadic.right)) {
         return NULL;
     }
     if (nd->nodetype == ESHL) {
@@ -557,7 +556,7 @@ static inline IROLinear* ScaledVariable(IROLinear* nd, IROLinear** shl) {
 // multiply at once; x is a variable or a safe conversion of one
 #define SCALED_145(s) \
     do { \
-        if (!func_00555C60((s)->u.diadic.right)) { \
+        if (!IRO_IsConstant((s)->u.diadic.right)) { \
             return FALSE; \
         } \
         if ((s)->nodetype == ESHL) { \
@@ -683,11 +682,11 @@ Boolean func_0059DB80(
                IsIntOrPtrType(nd->rtype)) {
         left = nd->u.diadic.left;
         right = nd->u.diadic.right;
-        if (func_00555C60(right) && IRO_IsVariable(left)) {
+        if (IRO_IsConstant(right) && IRO_IsVariable(left)) {
             *indOperand = left;
             indirect = left;
             *factor = right;
-        } else if (func_00555C60(nd->u.diadic.right) &&
+        } else if (IRO_IsConstant(nd->u.diadic.right) &&
                    left->type == IROLinearOp1Arg &&
                    left->nodetype == ETYPCON &&
                    IRO_IsVariable(left->u.monadic) &&
@@ -809,7 +808,7 @@ Boolean func_0059DB80(
         left = nd->u.diadic.left;
         right = nd->u.diadic.right;
         x = StripSafeConversions(left);
-        if (func_00555C60(right) && IRO_IsVariable(x)) {
+        if (IRO_IsConstant(right) && IRO_IsVariable(x)) {
             if (nd->nodetype == ESHL) {
                 shl = nd;
             }
@@ -845,7 +844,7 @@ Boolean func_0059DB80(
         if (!(nd->rtype->type == TYPEINT && TYPE_INTEGRAL(nd->rtype)->integral < IT_17)) {
             return FALSE;
         }
-        if (!IRO_IsVariable(nd->u.diadic.left) || !func_00555C60(nd->u.diadic.right)) {
+        if (!IRO_IsVariable(nd->u.diadic.left) || !IRO_IsConstant(nd->u.diadic.right)) {
             return FALSE;
         }
         divisor = nd->u.diadic.right->u.node->data.intval;
@@ -866,7 +865,7 @@ Boolean func_0059DB80(
     }
 
     if (nd->type == IROLinearOp2Arg && nd->nodetype == ESHL) {
-        if (!func_00555C60(*factor)) {
+        if (!IRO_IsConstant(*factor)) {
             return FALSE;
         }
         if (!is_unsigned((*factor)->rtype) && CInt64_IsNegative(&(*factor)->u.node->data.intval)) {

@@ -300,10 +300,6 @@ static AddrPatch* CPrec_NewAddrPatch(void* addr, void* value) {
     return patch;
 }
 
-#if MWCCPS2
-extern TypeIntegral ps2_int128_5E5EF4; // 0x5E5EF4 in b210
-#endif
-
 static void CPrec_SetupBuiltInArray(void) {
     int filled;
     int total;
@@ -388,7 +384,7 @@ static void CPrec_SetupBuiltInArray(void) {
         REG_BUILTIN(&stvectorpixel);
         REG_BUILTIN(&stvec2x32float);
 #if MWCCPS2
-        REG_BUILTIN(&ps2_int128_5E5EF4); // the PS2 compilers' 16-byte integer type
+        REG_BUILTIN(&stint128); // the PS2 compilers' 16-byte integer type
 #endif
 
         if (counting) {

@@ -47,6 +47,7 @@ void func_00439EA0(void) {
 #include "compiler/IrOptimizer.h"
 #include "compiler/CError.h"
 #include "compiler/CFunc.h"
+#include "compiler/CMachine.h"
 #include "compiler/CompilerTools.h"
 #include "compiler/InlineAsmMIPS.h"
 #include "compiler/objects.h"
@@ -63,7 +64,6 @@ extern Boolean ps2_IsQuadwordClass(Type* type); // FEInterface_ours.c's (a Boole
 extern Boolean IRO_IsArithmeticOp[]; // IrOptimizer.c
 extern Boolean func_004323D0(CInt64 value); // CodeGen.c: fits an immediate
 extern Boolean func_005575F0(Object* obj); // IRO_IsRegable
-extern Boolean func_00555C60(IROLinear* nd); // IroUtil.c: an int or float constant
 Boolean func_004C3EC0(IROLinear* linear);
 extern Boolean IRO_DefaultIsAddressMultiply(IROLinear* linear);
 extern SInt32 func_0048FBE0(UInt16 op); // bytes an opcode loads or stores
@@ -674,10 +674,10 @@ Boolean func_004C3EC0(IROLinear* nd) {
         case IROLinearOp2Arg:
 #if MWCC_CORE == MWCC_CORE_B52
             if ((nd->nodetype == EADD || nd->nodetype == ESUB) &&
-                func_00555C60(nd->u.diadic.right)) {
+                IRO_IsConstant(nd->u.diadic.right)) {
 #else
             if ((nd->nodetype == EADD || nd->nodetype == ESUB) &&
-                func_00555C60(nd->u.diadic.right)) {
+                IRO_IsConstant(nd->u.diadic.right)) {
 #endif
                 obj = IRO_IsVariable(nd->u.diadic.left);
                 if (obj && obj->datatype == DLOCAL) {
@@ -702,7 +702,6 @@ Boolean func_004C3EC0(IROLinear* nd) {
 }
 
 #if MWCCPS2
-extern TypeIntegral ps2_int128_5E5EF4; // the 16-byte integer type
 extern Boolean func_004B8980(Object* obj);
 
 // b210 0x439CD0: quadword values are subable only with cse_vector_type; a
@@ -722,7 +721,7 @@ static Boolean FE_Hook0(IROLinear* linear) {
         return FALSE;
     }
     if (!copts.cse_vector_type &&
-        ((type = linear->rtype) == TYPE(&ps2_int128_5E5EF4) || ps2_IsQuadwordClass(type))) {
+        ((type = linear->rtype) == TYPE(&stint128) || ps2_IsQuadwordClass(type))) {
         return FALSE;
     }
     if (linear->nodetype != EINDIRECT) {
@@ -776,7 +775,7 @@ static Boolean FE_Hook0(IROLinear* linear) {
 #else
     if (!copts.cse_vector_type) {
 #endif
-        if (linear->rtype == TYPE(&ps2_int128_5E5EF4) || ps2_IsQuadwordClass(linear->rtype)) {
+        if (linear->rtype == TYPE(&stint128) || ps2_IsQuadwordClass(linear->rtype)) {
             return FALSE;
         }
     }

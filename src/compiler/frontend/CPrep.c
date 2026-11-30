@@ -919,7 +919,6 @@ static void CPrep_Reconfig(void) {
 }
 
 #if MWCCPSP
-extern Boolean data_00625EC1;
 
 // 3.0.1 (0x445770): no reconfiguration or ELF setup here; '$' is an
 // identifier character when #pragma dollar_identifiers is on
@@ -931,7 +930,7 @@ int setupprep(void) {
     include_once = FALSE;
     cprep_warned_pch_once = FALSE;
     cprep_eoltokens = FALSE;
-    data_00625EC1 = FALSE;
+    cprep_nostring = FALSE;
     cprep_incondexpr = FALSE;
     cprep_pchloaded = FALSE;
     filesp = -1;

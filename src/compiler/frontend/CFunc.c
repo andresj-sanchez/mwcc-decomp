@@ -4097,9 +4097,6 @@ static void CFunc_AutoResultCheck(ENode* expr) {
     }
 }
 
-extern Boolean func_00528AD0(
-    ENode* expr, Type* type, ENode** resultexpr
-); // CExpr_IsTempConstruction (3.0.1)
 extern ENode* func_00518C10(
     ENode* objexpr, ENode* arg, TypeClass* tclass, UInt32 qual, Boolean flag1, Boolean flag2
 );
@@ -4122,7 +4119,7 @@ static ENode* returnstatementadjust(ENode* expr, Type* type, UInt32 qual) {
     CError_ASSERT(2555, list);
 
     object = list->object;
-    if (func_00528AD0(expr, type, &objexpr) && ENODE_IS(objexpr, ETEMP)) {
+    if (CExpr_IsTempConstruction(expr, type, &objexpr) && ENODE_IS(objexpr, ETEMP)) {
         *objexpr = *create_objectnode(object);
         return expr;
     }
@@ -5603,8 +5600,6 @@ static void SetupFunctionArguments(Object* func, DeclInfo* di, Statement* firstS
 #endif
 #if MWCCPSP
 // 3.0.1 per-function state reset in CFunc_FuncGenSetup (roles not settled)
-extern SInt32 data_006258B8;
-extern void* data_00624D78;
 extern SInt32 data_006247B8; // numbers strings in inline functions
 extern Boolean data_005EDCB8;
 #endif
@@ -5618,8 +5613,8 @@ NameSpace* CFunc_FuncGenSetup(Statement* stmt, Object* func) {
     cscope_current = nspace;
 
 #if MWCCPSP
-    data_006258B8 = 0;
-    data_00624D78 = NULL;
+    functionbodyoffset = 0;
+    functionbodypath = NULL;
 #endif
     arguments = NULL;
     locals = NULL;
@@ -6327,7 +6322,6 @@ static void CFunc_DeclareFuncNames(FuncNames* names, Object* func) {
 
 extern void func_00467D10(void); // constructor initializers (3.0.1)
 extern void func_0046AE40(Object* func, Statement* first); // #pragma opt_classresults
-extern void func_004F8630(Object* func); // an asm function's body
 
 #if MWCCPS2
 #undef CError_PS2_SHIFT
@@ -6592,7 +6586,7 @@ void CFunc_ParseFuncDef(
             CFunc_ParseLocalDeclaration(TRUE);
             tk = lex();
         }
-        func_004F8630(func);
+        Assembler(func);
     }
 
     if (tk != '}') {

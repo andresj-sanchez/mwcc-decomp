@@ -75,6 +75,7 @@ Object* IRO_IsVariable(IROLinear* linear) {
     return NULL;
 }
 
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 Boolean IRO_IsConstant(IROLinear* linear) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE == MWCC_CORE_B52
@@ -92,6 +93,7 @@ Boolean IRO_IsConstant(IROLinear* linear) {
     }
     return FALSE;
 }
+#endif
 
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE != MWCC_CORE_B52
@@ -1169,19 +1171,23 @@ IROLinear* func_00552790(Object* obj) {
     return ind;
 }
 
-// 0x555C60: an integer or float constant operand
-Boolean func_00555C60(IROLinear* nd) {
 #if MWCC_CORE == MWCC_CORE_B52
+Boolean func_00555C60(IROLinear* nd) {
     if (nd->type == IROLinearOperand &&
         (nd->u.node->type == EINTCONST || nd->u.node->type == EFLOATCONST)) {
-#else
-        if (nd->type == IROLinearOperand &&
-            (nd->u.node->type == EINTCONST || nd->u.node->type == EFLOATCONST)) {
-#endif
         return TRUE;
     }
     return FALSE;
 }
+#else
+    Boolean IRO_IsConstant(IROLinear* linear) {
+        if (linear->type == IROLinearOperand &&
+            (linear->u.node->type == EINTCONST || linear->u.node->type == EFLOATCONST)) {
+            return TRUE;
+        }
+        return FALSE;
+    }
+#endif
 
 // 0x554490: a new label linear (starting a node)
 IROLinear* func_00554490(void) {
@@ -3556,7 +3562,7 @@ static IROLinear* FrontendTransformSelfAssignmentToAssignment(IROLinear* expr) {
 #define CError_B145_SHIFT 0
 
 extern Type* func_0055A620(Type* type); // integral promotion (b210 0x56CCB0, IroLogicalSelection.c)
-extern Type* ps2_ptrinctype_56CCE0(
+extern Type* func_0055A650(
     Type* type
 ); // b210 0x56CCE0: the type of a pointer increment (unsigned int)
 
@@ -3621,7 +3627,7 @@ static Boolean TransformMonadicSelfAssignmentToDiadicSelfAssignment(IROLinear* n
                 if (CInt64_IsZero(&val)) {
                     return FALSE;
                 }
-                incExpr = IRO_NewIntConst(val, ps2_ptrinctype_56CCE0(nd->rtype));
+                incExpr = IRO_NewIntConst(val, func_0055A650(nd->rtype));
             } else if (typetype == TYPEFLOAT) {
                 Float fval;
                 fval = CMach_CalcFloatConvertFromInt(type, cint64_one);
@@ -3657,7 +3663,7 @@ static Boolean TransformMonadicSelfAssignmentToDiadicSelfAssignment(IROLinear* n
     return FALSE;
 }
 
-extern IROLinear* func_0055A470(
+extern IROLinear* IRO_MakeTypeConversion(
     IROLinear* expr, Type* type, IROList* list
 ); // b210 0x56CB00: a cast of expr to type
 
@@ -3714,7 +3720,8 @@ Boolean IRO_TransformSelfAssignmentToAssignment(IROLinear* nd) {
             dupLeft = IRO_DuplicateExpr(left, &list1);
 
             if (!SameType(left->rtype, dupRight->rtype)) {
-                dupLeft = func_0055A470(dupLeft, IRO_UnqualifiedType(dupRight->rtype), &list1);
+                dupLeft =
+                    IRO_MakeTypeConversion(dupLeft, IRO_UnqualifiedType(dupRight->rtype), &list1);
                 dupLeft->flags |= IROLF_Reffed;
             }
 
@@ -3728,7 +3735,7 @@ Boolean IRO_TransformSelfAssignmentToAssignment(IROLinear* nd) {
             IRO_AddToList(nonAss, &list1);
 
             if (!SameType(left->rtype, dupRight->rtype)) {
-                nonAss = func_0055A470(nonAss, IRO_UnqualifiedType(left->rtype), &list1);
+                nonAss = IRO_MakeTypeConversion(nonAss, IRO_UnqualifiedType(left->rtype), &list1);
                 nonAss->flags |= IROLF_Reffed;
             }
 

@@ -47,7 +47,6 @@ extern Boolean func_00584670(IRONaturalLoop* loop, Boolean withConds); // trip c
 extern void func_00588880(IROLinear* nd, Boolean isFirst, void* arg);
 // IroUtil.c / IroType.c / others (3.0.1)
 extern void func_005530D0(IROLinear* linear, IROWalkTreeArgFunc func, void* arg);
-extern Boolean func_00555C60(IROLinear* nd); // an int or float constant
 extern Boolean func_00555B60(IROLinear* linear, int* powvalue); // 2^n constant
 extern Type* func_0055A650(Type* type); // the integer type for a pointer type
 extern Type* func_0055A660(void); // the pointer-difference type
@@ -2393,7 +2392,7 @@ Boolean func_00560840(IRONaturalLoop* loop, CInt64* factor, UnrollWhilePattern* 
     }
     upd = ind->nd;
     if (upd->type == IROLinearOp2Arg) {
-        if (!(upd->nodetype == EADDASS && func_00555C60(upd->u.diadic.right))) {
+        if (!(upd->nodetype == EADDASS && IRO_IsConstant(upd->u.diadic.right))) {
             if (ind->nd->nodetype != EASS) {
                 IRO_Dump(
                     "IsWhileLoopUnrollable: No because induction assignment doesn't match pattern\n"
@@ -2403,7 +2402,7 @@ Boolean func_00560840(IRONaturalLoop* loop, CInt64* factor, UnrollWhilePattern* 
             right = ind->nd->u.diadic.right;
             if (!(right->type == IROLinearOp2Arg &&
                   right->nodetype == EADD &&
-                  func_00555C60(right->u.diadic.right))) {
+                  IRO_IsConstant(right->u.diadic.right))) {
                 IRO_Dump(
                     "IsWhileLoopUnrollable: No because induction EASS doesn't match pattern\n"
                 );
@@ -2503,7 +2502,7 @@ Boolean func_00560C50(
             pat->index = add->u.diadic.right;
             if (pat->index->type == IROLinearOp2Arg &&
                 pat->index->nodetype == ESHL &&
-                func_00555C60(pat->index->u.diadic.right)) {
+                IRO_IsConstant(pat->index->u.diadic.right)) {
                 pat->indexShift = pat->index->u.diadic.right->u.node->data.intval;
                 idx = pat->index->u.diadic.left;
             } else {
@@ -2525,7 +2524,7 @@ Boolean func_00560C50(
                 }
                 if (!(pat->bit->type == IROLinearOp2Arg &&
                       pat->bit->nodetype == ESHL &&
-                      func_00555C60(pat->bit->u.diadic.left))) {
+                      IRO_IsConstant(pat->bit->u.diadic.left))) {
                     return FALSE;
                 }
             } else if (value->type == IROLinearOp2Arg &&
@@ -2533,7 +2532,7 @@ Boolean func_00560C50(
                        nd->type == IROLinearOp2Arg &&
                        (nd->nodetype == EXORASS || nd->nodetype == EORASS)) {
                 pat->bit = value;
-                if (!func_00555C60(pat->bit->u.diadic.left)) {
+                if (!IRO_IsConstant(pat->bit->u.diadic.left)) {
                     return FALSE;
                 }
             } else if (value->type == IROLinearOp1Arg &&
@@ -2543,7 +2542,7 @@ Boolean func_00560C50(
                 pat->bit = value->u.monadic;
                 if (!(pat->bit->type == IROLinearOp2Arg &&
                       pat->bit->nodetype == ESHL &&
-                      func_00555C60(pat->bit->u.diadic.left))) {
+                      IRO_IsConstant(pat->bit->u.diadic.left))) {
                     return FALSE;
                 }
             } else {
@@ -2567,7 +2566,7 @@ Boolean func_00560C50(
             }
             shift = idx->u.diadic.right;
             maskNd = amount->u.diadic.right;
-            if (!func_00555C60(shift) || !func_00555C60(maskNd)) {
+            if (!IRO_IsConstant(shift) || !IRO_IsConstant(maskNd)) {
                 return FALSE;
             }
             wordBits = CInt64_Shl(cint64_one, shift->u.node->data.intval);

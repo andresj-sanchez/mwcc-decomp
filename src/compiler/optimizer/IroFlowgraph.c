@@ -18,6 +18,7 @@
 #include "compiler/CompilerTools.h"
 #include "compiler/enode.h"
 #include "compiler/Exceptions.h"
+#include "compiler/InlineAsm.h"
 #include "compiler/InlineAsmPPC.h"
 #include "compiler/Switch.h"
 #include <string.h>
@@ -181,8 +182,6 @@ static void AddSwitchSucc301(IRONode* node, UInt16 count) {
     AddLabelSucc301(node, info->defaultlabel);
 }
 
-extern CLabel* func_0052B3F0(Statement* asmStmt);
-
 void IRO_ComputeSuccPred(void) {
     CLabel* label;
     IRONode* node;
@@ -329,12 +328,12 @@ fallthrough:
 #if MWCC_CORE == MWCC_CORE_B52
             if (linear->type == IROLinearAsm &&
                 linear->u.asm_stmt &&
-                (label = func_0052B3F0(linear->u.asm_stmt)) &&
+                (label = InlineAsm_GetReferencedLabel(linear->u.asm_stmt)) &&
                 label->stmt) {
 #else
             if (linear->type == IROLinearAsm &&
                 linear->u.asm_stmt &&
-                (label = func_0052B3F0(linear->u.asm_stmt)) &&
+                (label = InlineAsm_GetReferencedLabel(linear->u.asm_stmt)) &&
                 label->stmt) {
 #endif
                 ((IRONode*)label->stmt)->referenced = TRUE;
