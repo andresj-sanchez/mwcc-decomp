@@ -5675,10 +5675,14 @@ restart:
                 case TK_INTCONST:
                     lv = CInt64_GetULong(&tkintconst);
                     if (lv >= 0 && lv <= 1024) {
-                        if (!lv) {
-                            lv = -1;
-                        }
-                        copts.inlinelevel = lv;
+#if MWCCPSP
+                        copts.inlinelevel = lv ? lv : -1;
+#else
+                    if (!lv) {
+                        lv = -1;
+                    }
+                    copts.inlinelevel = lv;
+#endif
                     } else {
                         CPrep_Warning(ERR_ILLEGAL_PRAGMA);
                     }
