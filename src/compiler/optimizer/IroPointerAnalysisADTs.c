@@ -179,7 +179,10 @@ typedef enum PAMemoryBlockKind {
     PAMEMORYBLOCKKIND_LOCALVAR,
     PAMEMORYBLOCKKIND_HEAPBLOCK,
     PAMEMORYBLOCKKIND_INT,
-    PAMEMORYBLOCKKIND_OTHER
+    PAMEMORYBLOCKKIND_OTHER,
+#if MWCCPS2 && !MWCC_CORE
+    PAMEMORYBLOCKKIND_LABEL
+#endif
 } PAMemoryBlockKind;
 
 struct PAMemoryBlock {
@@ -190,6 +193,9 @@ struct PAMemoryBlock {
         PAHeapBlock* heapblock;
         CInt64 intval;
         void* other;
+#if MWCCPS2 && !MWCC_CORE
+        ENode* label;
+#endif
     } u;
 };
 
@@ -1036,7 +1042,7 @@ HEADER_INLINE void PAMemoryBlock_Init(PAMemoryBlock* mb, PAMemoryBlockKind kind,
             break;
         case PAMEMORYBLOCKKIND_OTHER:
 #if MWCCPS2 && !MWCC_CORE
-        case PAMEMORYBLOCKKIND_OTHER + 1: // mwccps2 (b198, b210): one more kind, kept like OTHER
+        case PAMEMORYBLOCKKIND_LABEL:
 #endif
             mb->u.other = thing;
             break;
@@ -1078,8 +1084,16 @@ HEADER_INLINE Boolean MemoryBlocks_Equal(PAMemoryBlock* mb1, PAMemoryBlock* mb2)
             return CInt64_Equal(mb1->u.intval, mb2->u.intval);
         case PAMEMORYBLOCKKIND_OTHER:
             return mb1->u.other == mb2->u.other;
+#if MWCCPS2 && !MWCC_CORE
+        case PAMEMORYBLOCKKIND_LABEL:
+            return mb1->u.label == mb2->u.label ||
+                mb1->u.label->data.label == mb2->u.label->data.label;
+        default:
+            CError_FATAL(1693);
+#else
         default:
             CError_FATAL(1684);
+#endif
             return FALSE;
     }
 }
@@ -1104,7 +1118,7 @@ HEADER_INLINE void* PAMemoryBlock_thing(PAMemoryBlock* mb) {
             return &mb->u.intval;
         case PAMEMORYBLOCKKIND_OTHER:
 #if MWCCPS2 && !MWCC_CORE
-        case PAMEMORYBLOCKKIND_OTHER + 1:
+        case PAMEMORYBLOCKKIND_LABEL:
 #endif
             return mb->u.other;
         default:

@@ -2483,6 +2483,7 @@ IroPointerAnalysis.c/FunctionArguments = 0x004E4140;
 IroPointerAnalysis.c/RecordActuals = 0x004E5DE0;
 IroPointerAnalysis.c/ApplySummary = 0x004E1D40;
 IroPointerAnalysis.c/GetPTF = 0x004E19B0;
+IroPointerAnalysis.c/ParseLocationSet = 0x004DA190;
 IroPointerAnalysis.c/EvalProc = 0x004DDCF0;
 IroPointerAnalysis.c/KillAllAliasingExtParamLocs = 0x004E4E00;
 IroPointerAnalysis.c/MatchPTFAction1 = 0x004E97B0;

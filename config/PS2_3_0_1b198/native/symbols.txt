@@ -2487,6 +2487,7 @@ IroPointerAnalysis.c/FunctionArguments = 0x004E3DD0;
 IroPointerAnalysis.c/RecordActuals = 0x004E5A70;
 IroPointerAnalysis.c/ApplySummary = 0x004E19D0;
 IroPointerAnalysis.c/GetPTF = 0x004E1640;
+IroPointerAnalysis.c/ParseLocationSet = 0x004D9E20;
 IroPointerAnalysis.c/EvalProc = 0x004DD980;
 IroPointerAnalysis.c/MatchPTFAction1 = 0x004E9440;
 IroPointerAnalysis.c/MatchPTFHelper = 0x004E94A0;

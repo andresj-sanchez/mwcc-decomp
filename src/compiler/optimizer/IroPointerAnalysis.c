@@ -899,6 +899,11 @@ static Boolean EvalExpr(
         } else if (Int->u.node->type == ESTRINGCONST) {
             kind = PAMEMORYBLOCKKIND_OTHER;
             thing = Int->u.node;
+#if MWCCPS2 && !MWCC_CORE
+        } else if (Int->u.node->type == ELABEL) {
+            kind = PAMEMORYBLOCKKIND_LABEL;
+            thing = Int->u.node;
+#endif
         } else if (Int->u.node->type == EOBJREF) {
             obj = Int->u.node->data.objref;
             IRO_ASSERT(1596, obj != NULL);
@@ -6158,6 +6163,9 @@ static void ParseLocationSetSet(
     IRO_ASSERT(7889, proc != NULL);
     IRO_ASSERT(7890, proc == NULL || ObjectIsAFunction(proc));
 
+#if MWCCPS2 && !MWCC_CORE
+    rtype = IRO_UnqualifiedType(rtype);
+#endif
     failed = FALSE;
 
     tk = lex();
