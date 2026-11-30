@@ -20,7 +20,7 @@ SInt32* data_005F3D8C[7]; // definitions in the loop, per class and register
 SInt32* data_005F3D70[7]; // uses in the loop, per class and register
 
 #if MWCCPS2 // b210 counts the operands down with a post-decrement test
-#define FOR_ARGS(n, op, pc) for (n = (pc)->argcount, op = (pc)->args; n--; op++)
+#define FOR_ARGS(n, op, pc) for (op = (pc)->args, n = (pc)->argcount; n--; op++)
 #else
 #define FOR_ARGS(n, op, pc) for (n = (pc)->argcount, op = (pc)->args; n; n--, op++)
 #endif
@@ -34,17 +34,16 @@ __declspec(noinline) // b210 calls it (0x4BE1F0)
 #endif
 #endif
     static void countregs(Loop301* loop) {
-    char rclass;
-    int i;
+    RegClass301 rclass;
     BlockList301* bl;
     MPCode* pc;
     MOperand* op;
     int n;
 
-    for (rclass = 0; rclass < 7; rclass++) {
-        for (i = 0; i < data_00625A98[rclass]; i++) {
-            data_005F3D8C[rclass][i] = 0;
-            data_005F3D70[rclass][i] = 0;
+    for (rclass = 0; rclass < RC301_MAX; rclass++) {
+        for (n = 0; n < data_00625A98[rclass]; n++) {
+            data_005F3D8C[rclass][n] = 0;
+            data_005F3D70[rclass][n] = 0;
         }
     }
     for (bl = loop->blocks.list; bl; bl = bl->next) {
@@ -149,6 +148,7 @@ __declspec(noinline) // b210 calls it (0x4BDFC0)
 }
 
 // 0x4B3130
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 static void moveinvariants(Loop301* loop) {
     BlockList301* bl;
     BlockList301* bl2;
@@ -165,35 +165,27 @@ static void moveinvariants(Loop301* loop) {
         return;
     }
     hascall = 0;
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE != MWCC_CORE_B52
     // b69 (0x4ABF60): also leaves alone a loop of more than 200 instructions
     // (those without pcode flag 0x10 counted)
     n = 0;
 #endif
-#endif
     for (bl = loop->blocks.list; bl; bl = bl->next) {
         for (pc = bl->block->first; pc; pc = pc->next) {
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE != MWCC_CORE_B52
             if (!(pc->flags & 0x10)) {
                 n++;
             }
-#endif
 #endif
             if (pc->flags & 8) {
                 hascall = 1;
             }
         }
     }
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #if MWCC_CORE == MWCC_CORE_B52
     if (hascall) {
 #else
     if (hascall || n > 200) {
-#endif
-#else
-    if (hascall) {
 #endif
         return;
     }
@@ -205,15 +197,9 @@ static void moveinvariants(Loop301* loop) {
                 next = pc->next;
                 invariant = 1;
                 FOR_ARGS(n, op, pc) {
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                     if (op->kind == 0 &&
                         (op->flags & 1) &&
                         data_005F3D8C[op->rclass][op->reg] > 0) {
-#else
-                    if (op->kind == 0 &&
-                        (op->flags & 1) &&
-                        data_005F3D8C[op->rclass][op->reg] > 0) {
-#endif
                         invariant = 0;
                         break;
                     }
@@ -236,6 +222,84 @@ static void moveinvariants(Loop301* loop) {
         }
     } while (changed);
 }
+#else
+static inline int hascall(Loop301* loop) {
+    int n;
+    int result;
+    BlockList301* bl;
+    MPCode* pc;
+
+    n = 0;
+    result = 0;
+    for (bl = loop->blocks.list; bl; bl = bl->next) {
+        for (pc = bl->block->first; pc; pc = pc->next) {
+            if (!(pc->flags & 0x10)) {
+                n++;
+            }
+            if (pc->flags & 8) {
+                result = 1;
+            }
+        }
+    }
+    return result;
+}
+
+static inline int isstored(MPCode* pc, Loop301* loop) {
+    BlockList301* bl;
+    MPCode* q;
+
+    for (bl = loop->blocks.list; bl; bl = bl->next) {
+        for (q = bl->block->first; q; q = q->next) {
+            if ((q->flags & 0x40004) && may_alias((PCode*)pc, (PCode*)q)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static inline int isinvariant(MPCode* pc, Loop301* loop) {
+    MOperand* op;
+    int n;
+
+    FOR_ARGS(n, op, pc) {
+        if (op->kind == 0 && (op->flags & 1) && data_005F3D8C[op->rclass][op->reg] > 0) {
+            return 0;
+        }
+    }
+    if ((pc->flags & 0x20002) && isstored(pc, loop)) {
+        return 0;
+    }
+    return 1;
+}
+
+static void moveinvariants(Loop301* loop) {
+    BlockList301* bl;
+    MPCode* pc;
+    MPCode* next;
+    int changed;
+
+    if (!loop->preheader) {
+        return;
+    }
+    if (hascall(loop)) {
+        return;
+    }
+    countregs(loop);
+    do {
+        changed = 0;
+        for (bl = loop->blocks.list; bl; bl = bl->next) {
+            for (pc = bl->block->first; pc; pc = next) {
+                next = pc->next;
+                if (isinvariant(pc, loop) && canmove(pc, loop)) {
+                    movetopreheader(pc, loop);
+                    changed = 1;
+                }
+            }
+        }
+    } while (changed);
+}
+#endif
 
 // 0x4B3090
 void BE_LoopInvariants(Object* func) {
