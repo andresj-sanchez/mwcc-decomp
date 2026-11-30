@@ -263,34 +263,27 @@ void func_00500ED0(
     CError_ASSERT(3432, cls && target);
     ctx.cls = cscope_currentclass;
     ctx.func = cscope_currentfunc;
-    if (func_00500FF0(&ctx, objclass, cls, target, access)) {
-        return;
-    }
-    if (copts.access_errors) {
-        if (obj) {
-            CError_Error(ERR_ILLEGAL_ACCESS_FROM_TO_PROTECTED_PRIVATE_MEMBER, cls, 0, obj);
+    if (!func_00500FF0(&ctx, objclass, cls, target, access)) {
+        if (copts.access_errors) {
+            if (obj) {
+                CError_Error(ERR_ILLEGAL_ACCESS_FROM_TO_PROTECTED_PRIVATE_MEMBER, cls, 0, obj);
+            } else if (name) {
+                CError_Error(
+                    ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER, cls, 0, target, 0, name->name
+                );
+            } else {
+                CError_Error(ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER, cls, 0, target, 0, "");
+            }
         } else {
-            CError_Error(
-                ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER,
-                cls,
-                0,
-                target,
-                0,
-                name ? name->name : ""
-            );
-        }
-    } else {
-        if (obj) {
-            CError_Warning(ERR_ILLEGAL_ACCESS_FROM_TO_PROTECTED_PRIVATE_MEMBER, cls, 0, obj);
-        } else {
-            CError_Warning(
-                ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER,
-                cls,
-                0,
-                target,
-                0,
-                name ? name->name : ""
-            );
+            if (obj) {
+                CError_Warning(ERR_ILLEGAL_ACCESS_FROM_TO_PROTECTED_PRIVATE_MEMBER, cls, 0, obj);
+            } else if (name) {
+                CError_Warning(
+                    ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER, cls, 0, target, 0, name->name
+                );
+            } else {
+                CError_Warning(ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER, cls, 0, target, 0, "");
+            }
         }
     }
 }
@@ -299,18 +292,13 @@ void func_00500ED0(
 static Boolean func_00500FF0(
     AccessContext* ctx, TypeClass* objclass, TypeClass* cls, TypeClass* target, UInt8 access
 ) {
-    CClassFriends* f;
-    BaseIterator it;
     TypeClass* base;
+    BaseIterator it;
+    CClassFriends* f;
 
     switch (func_00501750(cls, target, access)) {
         case ACCESSPUBLIC:
             return TRUE;
-        case ACCESSPRIVATE:
-            if (func_00501480(ctx, cls)) {
-                return TRUE;
-            }
-            break;
         case ACCESSPROTECTED:
             if (func_00501480(ctx, cls)) {
                 return TRUE;
@@ -347,6 +335,11 @@ static Boolean func_00500FF0(
                 }
             }
             break;
+        case ACCESSPRIVATE:
+            if (func_00501480(ctx, cls)) {
+                return TRUE;
+            }
+            break;
         case ACCESSNONE:
             break;
         default:
@@ -354,7 +347,7 @@ static Boolean func_00500FF0(
     }
     it.stack[0] = cls->bases;
     it.sp = 0;
-    while ((base = func_005013E0(&it))) {
+    while ((base = func_005013E0(&it)) != NULL) {
         if (func_00501240(ctx, cls, base) && func_00500FF0(ctx, objclass, base, target, access)) {
             return TRUE;
         }
@@ -364,41 +357,41 @@ static Boolean func_00500FF0(
 
 // 0x501240: can the current code see base, a base class of tclass?
 static Boolean func_00501240(AccessContext* ctx, TypeClass* tclass, TypeClass* base) {
+    UInt8 access;
     AccessContext ctx2;
     CClassFriends* f;
     BaseIterator it;
     TypeClass* scan;
 
-    switch (func_00501750(tclass, base, ACCESSPUBLIC)) {
-        case ACCESSPUBLIC:
+    access = func_00501750(tclass, base, ACCESSPUBLIC);
+    if (access == ACCESSPUBLIC) {
+        return TRUE;
+    }
+    if (access == ACCESSPRIVATE || access == ACCESSPROTECTED) {
+        if (func_00501480(ctx, tclass)) {
             return TRUE;
-        case ACCESSPRIVATE:
-        case ACCESSPROTECTED:
-            if (func_00501480(ctx, tclass)) {
-                return TRUE;
-            }
-            if (ctx->func) {
-                ctx2.cls = NULL;
-                ctx2.func = ctx->func;
-                for (f = cclass_friends; f; f = f->next) {
-                    if (func_00501850(tclass, f->tclass) && func_00501480(&ctx2, f->tclass)) {
-                        switch (func_00501750(f->tclass, base, ACCESSPUBLIC)) {
-                            case ACCESSPRIVATE:
-                            case ACCESSPROTECTED:
-                                return TRUE;
-                            case ACCESSNONE:
-                                break;
-                            default:
-                                CError_FATAL(3294);
-                        }
+        }
+        if (ctx->func) {
+            ctx2.func = ctx->func;
+            ctx2.cls = NULL;
+            for (f = cclass_friends; f; f = f->next) {
+                if (func_00501850(tclass, f->tclass) && func_00501480(&ctx2, f->tclass)) {
+                    switch (func_00501750(f->tclass, base, ACCESSPUBLIC)) {
+                        case ACCESSPRIVATE:
+                        case ACCESSPROTECTED:
+                            return TRUE;
+                        case ACCESSNONE:
+                            break;
+                        default:
+                            CError_FATAL(3294);
                     }
                 }
             }
-            break;
+        }
     }
     it.stack[0] = tclass->bases;
     it.sp = 0;
-    while ((scan = func_005013E0(&it))) {
+    while ((scan = func_005013E0(&it)) != NULL) {
         if (func_00501850(base, scan) &&
             func_00501240(ctx, scan, base) &&
             func_00501240(ctx, tclass, scan)) {
@@ -551,25 +544,24 @@ static UInt8 func_00501750(TypeClass* cls, TypeClass* target, UInt8 access) {
     if (cls == target) {
         return access;
     }
-    result = ACCESSNONE;
-    for (base = cls->bases; base; base = base->next) {
+    for (base = cls->bases, result = ACCESSNONE; base; base = base->next) {
         a = func_00501750(base->base, target, access);
         if (a == ACCESSNONE || a == ACCESSPRIVATE) {
             continue;
         }
         switch (base->access) {
-            case ACCESSPUBLIC:
-                break;
-            case ACCESSPRIVATE:
-                a = ACCESSPRIVATE;
+            case ACCESSNONE:
+                a = ACCESSNONE;
                 break;
             case ACCESSPROTECTED:
                 if (a == ACCESSPUBLIC) {
                     a = ACCESSPROTECTED;
                 }
                 break;
-            case ACCESSNONE:
-                a = ACCESSNONE;
+            case ACCESSPRIVATE:
+                a = ACCESSPRIVATE;
+                break;
+            case ACCESSPUBLIC:
                 break;
             default:
                 CError_FATAL(3018);
@@ -577,14 +569,14 @@ static UInt8 func_00501750(TypeClass* cls, TypeClass* target, UInt8 access) {
         switch (a) {
             case ACCESSPUBLIC:
                 return ACCESSPUBLIC;
-            case ACCESSPRIVATE:
-                if (result == ACCESSNONE) {
-                    result = ACCESSPRIVATE;
-                }
-                break;
             case ACCESSPROTECTED:
                 if (result == ACCESSNONE || result == ACCESSPRIVATE) {
                     result = ACCESSPROTECTED;
+                }
+                break;
+            case ACCESSPRIVATE:
+                if (result == ACCESSNONE) {
+                    result = ACCESSPRIVATE;
                 }
                 break;
             case ACCESSNONE:
