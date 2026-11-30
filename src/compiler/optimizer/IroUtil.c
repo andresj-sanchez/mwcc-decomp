@@ -314,6 +314,7 @@ Boolean IRO_TypesEqual(Type* a, Type* b) {
 }
 #endif
 
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 Type* IRO_UnsignedType(Type* type) {
     TypeIntegral* t = TYPE_INTEGRAL(type);
     if (IS_TYPE_ENUM(t) || IS_TYPE_POINTER_ONLY(t)) {
@@ -418,6 +419,7 @@ Type* IRO_SignedType(Type* type) {
     CError_FATAL(399);
     return NULL;
 }
+#endif
 
 Boolean IRO_is_CPtypeequal(Type* a, Type* b) {
     if (IS_TYPE_POINTER_ONLY(a) && IS_TYPE_POINTER_ONLY(b)) {

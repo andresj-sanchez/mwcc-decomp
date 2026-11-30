@@ -605,7 +605,10 @@ static inline void AppendList(IROList* list, IROList other) {
     }
 }
 #endif
-extern Type* func_0055CA90(Type* type); // IroType.c: the unsigned type of the same size
+#if MWCC_CORE == MWCC_CORE_B52
+extern Type* func_0055CA90(Type* type);
+#define IRO_UnsignedType func_0055CA90
+#endif
 extern Type* func_0055C960(void); // IroType.c: the type of a comparison
 extern IROLinear* IRO_MakeTypeConversion(IROLinear* linear, Type* type, IROList* list);
 extern Boolean IsSubableOp[IRO_MAXEXPR]; // IroSubable.c
@@ -634,7 +637,7 @@ static inline void AppendList301(IROList* dst, IROList* src) {
 // /= and %= by 2^n become <<=, >>= and &=; 2^n is found by func_00555B60
 // (64-bit; 2^0 = 1 is left alone); integer tests also require an integral
 // below IT_17; the signed / of a widened unsigned value no longer skips
-// bool and retypes through IRO_MakeTypeConversion and func_0055CA90; any
+// bool and retypes through IRO_MakeTypeConversion and IRO_UnsignedType; any
 // other signed x / 2^n becomes (x < 0 ? x + (2^n - 1) : x) >> n when
 // opt_branchlessexpensivethandiv and opt_rebuildconditionals are on.
 #if MWCCPS2 && !MWCC_CORE // b210/b198 (x)
@@ -953,10 +956,10 @@ static void DoTransformations(IROLinear* nd) {
                     conv->u.monadic = nd;
                     nd->flags |= IROLF_Reffed;
                 }
-                nd->rtype = func_0055CA90(nd->rtype);
-                nd->u.diadic.right->u.node->rtype = func_0055CA90(nd->u.diadic.right->rtype);
+                nd->rtype = IRO_UnsignedType(nd->rtype);
+                nd->u.diadic.right->u.node->rtype = IRO_UnsignedType(nd->u.diadic.right->rtype);
                 nd->u.diadic.right->rtype = nd->u.diadic.right->u.node->rtype;
-                nd->u.diadic.left->rtype = func_0055CA90(nd->u.diadic.left->rtype);
+                nd->u.diadic.left->rtype = IRO_UnsignedType(nd->u.diadic.left->rtype);
             } else if (copts.opt_branchlessexpensivethandiv && copts.opt_rebuildconditionals) {
                 // x / 2^n -> (x < 0 ? x + (2^n - 1) : x) >> n
                 nd->nodetype = (nd->nodetype == EDIV) ? ESHR : ESHRASS;

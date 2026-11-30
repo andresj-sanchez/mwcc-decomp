@@ -505,31 +505,33 @@ Boolean func_00555B30(ENode* expr) {
 #line 409 "IroType.c" // b210 names these in its asserts
 #endif
 // 0x55CA90: the unsigned type of the same size, from the type's own size up
-Type* func_0055CA90(Type* type) {
-    if (!(type->type == TYPEENUM ||
-          type->type == TYPEPOINTER ||
+Type* IRO_UnsignedType(Type* type) {
+    TypeIntegral* t = TYPE_INTEGRAL(type);
+
+    if (!(t->type == TYPEENUM ||
+          t->type == TYPEPOINTER ||
           (type->type == TYPEINT && TYPE_INTEGRAL(type)->integral < IT_17))) {
 fail:
         CError_FATAL(245);
         return NULL;
     }
-    if (type == TYPE(&stbool) ||
-        type == TYPE(&stwchar) ||
-        type == TYPE(&stchar) ||
-        type == TYPE(&stsignedchar) ||
-        type == TYPE(&stunsignedchar)) {
+    if (t == &stbool ||
+        t == &stwchar ||
+        t == &stchar ||
+        t == &stsignedchar ||
+        t == &stunsignedchar) {
         goto from_char;
     }
-    if (type == TYPE(&stsignedshort) || type == TYPE(&stunsignedshort)) {
+    if (t == &stsignedshort || t == &stunsignedshort) {
         goto from_short;
     }
-    if (type == TYPE(&stsignedint) || type == TYPE(&stunsignedint)) {
+    if (t == &stsignedint || t == &stunsignedint) {
         goto from_int;
     }
-    if (type == TYPE(&stsignedlong) || type == TYPE(&stunsignedlong)) {
+    if (t == &stsignedlong || t == &stunsignedlong) {
         goto from_long;
     }
-    if (type == TYPE(&stsignedlonglong) || type == TYPE(&stunsignedlonglong)) {
+    if (t == &stsignedlonglong || t == &stunsignedlonglong) {
         goto from_longlong;
     }
 from_char:
@@ -556,31 +558,33 @@ from_longlong:
 }
 
 // 0x55C980: the signed type of the same size, from the type's own size up
-Type* func_0055C980(Type* type) {
-    if (!(type->type == TYPEENUM ||
-          type->type == TYPEPOINTER ||
+Type* IRO_SignedType(Type* type) {
+    TypeIntegral* t = TYPE_INTEGRAL(type);
+
+    if (!(t->type == TYPEENUM ||
+          t->type == TYPEPOINTER ||
           (type->type == TYPEINT && TYPE_INTEGRAL(type)->integral < IT_17))) {
 fail:
         CError_FATAL(305);
         return NULL;
     }
-    if (type == TYPE(&stbool) ||
-        type == TYPE(&stwchar) ||
-        type == TYPE(&stchar) ||
-        type == TYPE(&stsignedchar) ||
-        type == TYPE(&stunsignedchar)) {
+    if (t == &stbool ||
+        t == &stwchar ||
+        t == &stchar ||
+        t == &stsignedchar ||
+        t == &stunsignedchar) {
         goto from_char;
     }
-    if (type == TYPE(&stsignedshort) || type == TYPE(&stunsignedshort)) {
+    if (t == &stsignedshort || t == &stunsignedshort) {
         goto from_short;
     }
-    if (type == TYPE(&stsignedint) || type == TYPE(&stunsignedint)) {
+    if (t == &stsignedint || t == &stunsignedint) {
         goto from_int;
     }
-    if (type == TYPE(&stsignedlong) || type == TYPE(&stunsignedlong)) {
+    if (t == &stsignedlong || t == &stunsignedlong) {
         goto from_long;
     }
-    if (type == TYPE(&stsignedlonglong) || type == TYPE(&stunsignedlonglong)) {
+    if (t == &stsignedlonglong || t == &stunsignedlonglong) {
         goto from_longlong;
     }
 from_char:
@@ -1051,7 +1055,7 @@ ENode* func_0056D720(BitTestSet* set, Boolean uselonglong) {
     CInt64 span;
     CInt64 limit;
 
-    utype = func_0055CA90(set->expr->rtype);
+    utype = IRO_UnsignedType(set->expr->rtype);
     width = uselonglong ? stunsignedlonglong.size * 8 : stunsignedint.size * 8;
     result = NULL;
     v = set->values;
@@ -1113,7 +1117,7 @@ ENode* func_0056D720(BitTestSet* set, Boolean wide) {
     CInt64 limit;
     Boolean big;
 
-    utype = func_0055CA90(set->expr->rtype);
+    utype = IRO_UnsignedType(set->expr->rtype);
     width = (wide ? stunsignedlonglong.size : stunsignedint.size) * 8;
     result = NULL;
     v = set->values;

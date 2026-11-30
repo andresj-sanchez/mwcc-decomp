@@ -2327,7 +2327,10 @@ Boolean func_005868D0(IROLinear* a, ENodeType op, IROLinear* b, IROList* list) {
 
 extern Boolean data_00608C98; // set when a value the loop analysis builds may overflow
 extern Type* func_0055A650(Type* type);
+#if MWCC_CORE == MWCC_CORE_B52
 extern Type* func_0055CA90(Type* type);
+#define IRO_UnsignedType func_0055CA90
+#endif
 extern CInt64 func_0055A710(Type* type);
 extern CInt64 func_0055A670(Type* type);
 extern void func_0058C530(IROLinear* nd);
@@ -2458,7 +2461,7 @@ IROLinear* func_00585DC0(IROLinear* a, ENodeType op, IROLinear* b, IROList* list
     } else {
         type = IRO_UnqualifiedType(a->rtype->size >= b->rtype->size ? a->rtype : b->rtype);
         if ((is_unsigned(a->rtype) || is_unsigned(b->rtype)) && !is_unsigned(type)) {
-            type = func_0055CA90(type);
+            type = IRO_UnsignedType(type);
         }
     }
     uns = is_unsigned(type);
@@ -4988,7 +4991,10 @@ Boolean IRO_PullOutInvariantAssignments(void) {
 Boolean data_00625FD5; // the lifetimes (VarRecord +8) are computed (IroEmptyLoop301.c)
 // --- 3.0.1 address expression regrouping ---------------------------------------
 
+#if MWCC_CORE == MWCC_CORE_B52
 extern Type* func_0055C980(Type* type);
+#define IRO_SignedType func_0055C980
+#endif
 extern Type* func_0055A620(Type* type);
 
 // an integer added to a pointer, as a ptrdiff-sized integer
@@ -5007,8 +5013,8 @@ void func_005916C0(Type** pa, Type** pb) {
     Type* a = *pa;
     Type* b = *pb;
     Type* pd = func_0055A660();
-    Type* upd = func_0055CA90(pd);
-    Type* spd = func_0055C980(pd);
+    Type* upd = IRO_UnsignedType(pd);
+    Type* spd = IRO_SignedType(pd);
 
     if (b->type == TYPEPOINTER) {
         a = PtrAddendType(a, pd, upd, spd);
@@ -5016,9 +5022,9 @@ void func_005916C0(Type** pa, Type** pb) {
         b = PtrAddendType(b, pd, upd, spd);
     } else {
         if (is_unsigned(a)) {
-            b = func_0055CA90(b);
+            b = IRO_UnsignedType(b);
         } else if (is_unsigned(b)) {
-            a = func_0055CA90(a);
+            a = IRO_UnsignedType(a);
         }
         a = func_0055A620(a);
         b = func_0055A620(b);

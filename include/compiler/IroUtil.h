@@ -59,11 +59,7 @@ extern Boolean IRO_IsFloatConstant(IROLinear* linear);
 extern Boolean IRO_IsAssignment(IROLinear* linear);
 extern Boolean IRO_TypesEqual(Type* a, Type* b);
 extern Type* IRO_UnsignedType(Type* type);
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-#if MWCC_CORE != MWCC_CORE_B52
 extern Type* IRO_SignedType(Type* type);
-#endif
-#endif
 extern Boolean IRO_is_CPtypeequal(Type* a, Type* b);
 extern Boolean IRO_ExprsSame(IROLinear* a, IROLinear* b);
 extern CLabel* IRO_NewLabel(void);
