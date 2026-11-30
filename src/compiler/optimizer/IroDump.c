@@ -460,8 +460,6 @@ void IRO_DumpLinearList(IROLinear* linear) {
     fprintf(DumpFile, "\n");
 }
 
-#endif
-
 static void DumpList(int num, UInt16* list) {
     int i;
 
@@ -469,12 +467,12 @@ static void DumpList(int num, UInt16* list) {
 #if MWCC_CORE == MWCC_CORE_B52
     if (IRO_Log) {
 #else
-        if (!IRO_Log) {
-            return;
-        }
+    if (!IRO_Log) {
+        return;
+    }
 #endif
 #else
-    if (IRO_Log) {
+        if (IRO_Log) {
 #endif
         for (i = 0; i < num; i++) {
             fprintf(DumpFile, "%d ", list[i]);
@@ -488,7 +486,7 @@ static void DumpList(int num, UInt16* list) {
 }
 #endif
 
-#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
+#if !MWCCPS2 // PS2: in IrObitvect.c (IroBitVect.c), apart from func_00557340
 void IRO_DumpBits(char* name, BitVector* bv) {
     SInt32 i;
     SInt32 rangeStart;
@@ -536,6 +534,7 @@ void IRO_DumpBits(char* name, BitVector* bv) {
     fprintf(DumpFile, "\n");
 }
 #endif
+#endif
 
 #if MWCCPSP
 // 3.0.1 logs each phase with the ticks since the function started; the flow
@@ -564,25 +563,25 @@ void IRO_DumpBeforePhase(char* str, Boolean dumpGraph) {
         );
     }
 #else
-    if (!dumpGraph && !copts.opt_alwaysdumpopts) {
-        IRO_Dump(
-            "Optimizing function %s before %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-    } else {
-        IRO_Dump(
-            "Dumping function %s before %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-        IRO_Dump(
-            "--------------------------------------------------------------------------------\n"
-        );
-        IRO_DumpFlowgraph();
-    }
+            if (!dumpGraph && !copts.opt_alwaysdumpopts) {
+                IRO_Dump(
+                    "Optimizing function %s before %s (tick %u)\n",
+                    FunctionName ? FunctionName->name->name : "Init-code",
+                    str,
+                    COS_GetTicks() - IRO_DumpTicks
+                );
+            } else {
+                IRO_Dump(
+                    "Dumping function %s before %s (tick %u)\n",
+                    FunctionName ? FunctionName->name->name : "Init-code",
+                    str,
+                    COS_GetTicks() - IRO_DumpTicks
+                );
+                IRO_Dump(
+                    "--------------------------------------------------------------------------------\n"
+                );
+                IRO_DumpFlowgraph();
+            }
 #endif
 }
 
@@ -626,25 +625,25 @@ void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
         );
     }
 #else
-    if (!dumpGraph && !copts.opt_alwaysdumpopts) {
-        IRO_Dump(
-            "Optimizing function %s after %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-    } else {
-        IRO_Dump(
-            "Dumping function %s after %s (tick %u)\n",
-            FunctionName ? FunctionName->name->name : "Init-code",
-            str,
-            COS_GetTicks() - IRO_DumpTicks
-        );
-        IRO_Dump(
-            "--------------------------------------------------------------------------------\n"
-        );
-        IRO_DumpFlowgraph();
-    }
+            if (!dumpGraph && !copts.opt_alwaysdumpopts) {
+                IRO_Dump(
+                    "Optimizing function %s after %s (tick %u)\n",
+                    FunctionName ? FunctionName->name->name : "Init-code",
+                    str,
+                    COS_GetTicks() - IRO_DumpTicks
+                );
+            } else {
+                IRO_Dump(
+                    "Dumping function %s after %s (tick %u)\n",
+                    FunctionName ? FunctionName->name->name : "Init-code",
+                    str,
+                    COS_GetTicks() - IRO_DumpTicks
+                );
+                IRO_Dump(
+                    "--------------------------------------------------------------------------------\n"
+                );
+                IRO_DumpFlowgraph();
+            }
 #endif
 }
 
@@ -652,26 +651,26 @@ void IRO_ResetDumpTicks(void) {
     IRO_DumpTicks = COS_GetTicks();
 }
 #else
-    void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
+void IRO_DumpAfterPhase(char* str, Boolean dumpGraph) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-        // native only: MWCCPS2_IRODUMP dumps every phase (compare a hybrid whose
-        // IRO_Setup sets IRO_Log and whose IRO_DumpAfterPhase ignores dumpGraph)
-        if (IRO_Log && getenv("MWCCPS2_IRODUMP")) {
-            dumpGraph = TRUE;
-        }
-#endif
-        if (dumpGraph) {
-            IRO_Dump(
-                "Dumping function %s after %s \n",
-                FunctionName ? FunctionName->name->name : "Init-code",
-                str
-            );
-            IRO_Dump(
-                "--------------------------------------------------------------------------------\n"
-            );
-            IRO_DumpFlowgraph();
-        }
+    // native only: MWCCPS2_IRODUMP dumps every phase (compare a hybrid whose
+    // IRO_Setup sets IRO_Log and whose IRO_DumpAfterPhase ignores dumpGraph)
+    if (IRO_Log && getenv("MWCCPS2_IRODUMP")) {
+        dumpGraph = TRUE;
     }
+#endif
+    if (dumpGraph) {
+        IRO_Dump(
+            "Dumping function %s after %s \n",
+            FunctionName ? FunctionName->name->name : "Init-code",
+            str
+        );
+        IRO_Dump(
+            "--------------------------------------------------------------------------------\n"
+        );
+        IRO_DumpFlowgraph();
+    }
+}
 #endif
 
 void IRO_LogForFunction(char* name) {
@@ -684,6 +683,7 @@ void IRO_LogForFunction(char* name) {
     }
 }
 
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 void IRO_DumpFlowgraph(void) {
     IRONode* node;
     IROLinear* linear;
@@ -777,6 +777,8 @@ void IRO_DumpNode(IRONode* node) {
     }
 }
 
+#endif
+
 void IRO_DumpAssignments(void) {
     IROAssign* assign;
 
@@ -856,14 +858,14 @@ void IRO_DumpExprs(void) {
             expr->notSubable
         );
 #else
-        IRO_Dump(
-            "%4d: %d FN:%d CE:%d NS:%d ",
-            expr->index,
-            expr->linear->index,
-            expr->node->index,
-            expr->couldError,
-            expr->notSubable
-        );
+                IRO_Dump(
+                    "%4d: %d FN:%d CE:%d NS:%d ",
+                    expr->index,
+                    expr->linear->index,
+                    expr->node->index,
+                    expr->couldError,
+                    expr->notSubable
+                );
 #endif
         IRO_DumpBits("Depends: ", expr->depends);
         IRO_Dump("\n");
@@ -871,29 +873,29 @@ void IRO_DumpExprs(void) {
     IRO_Dump("\n");
 }
 #else
-    void IRO_DumpExprs(void) {
-        IROExpr* expr;
+void IRO_DumpExprs(void) {
+    IROExpr* expr;
 
-        if (!IRO_Log) {
-            return;
-        }
+    if (!IRO_Log) {
+        return;
+    }
 
-        fprintf(DumpFile, "Expressions\n\n");
-        for (expr = IRO_FirstExpr; expr; expr = expr->next) {
-            fprintf(
-                DumpFile,
-                "%4d: %d FN:%d CE:%d NS:%d ",
-                expr->index,
-                expr->linear->index,
-                expr->node->index,
-                expr->couldError,
-                expr->notSubable
-            );
-            IRO_DumpBits("Depends: ", expr->depends);
-            fprintf(DumpFile, "\n");
-        }
+    fprintf(DumpFile, "Expressions\n\n");
+    for (expr = IRO_FirstExpr; expr; expr = expr->next) {
+        fprintf(
+            DumpFile,
+            "%4d: %d FN:%d CE:%d NS:%d ",
+            expr->index,
+            expr->linear->index,
+            expr->node->index,
+            expr->couldError,
+            expr->notSubable
+        );
+        IRO_DumpBits("Depends: ", expr->depends);
         fprintf(DumpFile, "\n");
     }
+    fprintf(DumpFile, "\n");
+}
 #endif
 
 #if MWCCPSP
@@ -939,13 +941,13 @@ void IRO_SetupDump(void) {
             }
             strncat(name, ".log", 255 - len);
 #else
-            for (i = strlen(name) - 1; i >= 0 && name[i] != '/' && name[i] != '\\'; i--) {
-                if (name[i] == '.') {
-                    name[i] = 0;
-                    break;
-                }
-            }
-            strncat(name, ".log", 255 - strlen(name));
+                    for (i = strlen(name) - 1; i >= 0 && name[i] != '/' && name[i] != '\\'; i--) {
+                        if (name[i] == '.') {
+                            name[i] = 0;
+                            break;
+                        }
+                    }
+                    strncat(name, ".log", 255 - strlen(name));
 #endif
         }
         if ((DumpFile = fopen(name, "wt")) == NULL) {
@@ -954,29 +956,29 @@ void IRO_SetupDump(void) {
     }
 }
 #else
-    void IRO_SetupDump(void) {
-        char name[256];
-        int i;
+void IRO_SetupDump(void) {
+    char name[256];
+    int i;
 
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-        if (getenv("MWCCPS2_IRODUMP")) {
-            IRO_Log = TRUE;
-        }
+    if (getenv("MWCCPS2_IRODUMP")) {
+        IRO_Log = TRUE;
+    }
 #endif
-        if (IRO_Log) {
-            COS_FileGetPathName(name, &cparams.sourcefile, NULL);
-            for (i = strlen(name); i >= 0; i--) {
-                if (name[i] == '.') {
-                    name[i] = 0;
-                    break;
-                }
+    if (IRO_Log) {
+        COS_FileGetPathName(name, &cparams.sourcefile, NULL);
+        for (i = strlen(name); i >= 0; i--) {
+            if (name[i] == '.') {
+                name[i] = 0;
+                break;
             }
-            strcat(name, ".log");
-            if ((DumpFile = fopen(name, "wt")) == NULL) {
-                IRO_Log = FALSE;
-            }
+        }
+        strcat(name, ".log");
+        if ((DumpFile = fopen(name, "wt")) == NULL) {
+            IRO_Log = FALSE;
         }
     }
+}
 #endif
 
 void IRO_CleanupDump(void) {
@@ -1041,7 +1043,7 @@ static void IRO_DumpType(Type* type) {
 #if MWCCPS2 // b210/b198 (IroType.c) write through IRO_Dump
     IRO_Dump(" (%s)", buf);
 #else
-    fprintf(DumpFile, " (%s)", buf);
+            fprintf(DumpFile, " (%s)", buf);
 #endif
 }
 

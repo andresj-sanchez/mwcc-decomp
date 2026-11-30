@@ -36,6 +36,7 @@ extern void IRO_FlushDump(void);
 extern void IRO_DumpType(Type* type);
 extern void DumpLinearNode(IROLinear* linear);
 extern void IRO_DumpIntTree(IROLinear* linear);
+extern void IRO_DumpNode(IRONode* node);
 #endif
 
 #ifdef __cplusplus

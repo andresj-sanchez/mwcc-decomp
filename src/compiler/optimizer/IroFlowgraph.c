@@ -4,6 +4,7 @@
 #include "compiler/IroMalloc.h"
 #endif
 #include "compiler/IroFlowgraph.h"
+#include "compiler/IroDump.h"
 #if MWCCPSP
 #include "compiler/IROUseDef301.h"
 #endif
@@ -1106,3 +1107,75 @@ IRONode* IRO_MergeFlowGraphNodes(IRONode* a, IRONode* b) {
 
     return NULL;
 }
+
+#if MWCCPSP && MWCC_CORE != MWCC_CORE_B52
+void IRO_DumpFlowgraph(void) {
+    IRONode* node;
+
+    if (!func_00557340()) {
+        return;
+    }
+
+    IRO_Dump("\nFlowgraph\n");
+    for (node = IRO_FirstNode; node; node = node->nextnode) {
+        IRO_DumpNode(node);
+    }
+    IRO_Dump("\n");
+    IRO_FlushDump();
+}
+
+static void DumpList(UInt16 num, UInt16* list) {
+    UInt16 i;
+
+    if (func_00557340()) {
+        for (i = 0; i < num; i++) {
+            IRO_Dump("%d ", list[i]);
+        }
+        IRO_Dump("\n");
+    }
+}
+
+void IRO_DumpNode(IRONode* node) {
+    IROLinear* linear;
+
+    if (!func_00557340()) {
+        return;
+    }
+
+    if (node) {
+        IRO_Dump(
+            "Flowgraph node %d  First = %d, Last = %d\n",
+            node->index,
+            node->first->index,
+            node->last->index
+        );
+
+        IRO_Dump("Succ = ");
+        DumpList(node->numsucc, node->succ);
+        IRO_Dump("Pred = ");
+        DumpList(node->numpred, node->pred);
+
+        IRO_Dump(
+            "MustReach = %d MustReach1 = %d SmartMustReach = %d\n",
+            node->mustreach,
+            node->mustreach1,
+            node->unk3F
+        );
+        IRO_Dump("LoopDepth = %d\n", node->loopdepth);
+
+        IRO_DumpBits("Dom: ", node->dom);
+        if ((linear = node->first)) {
+            while (1) {
+                DumpLinearNode(linear);
+                if (linear == node->last) {
+                    break;
+                }
+                linear = linear->next;
+            }
+        }
+
+        IRO_Dump("\n\n");
+    }
+    IRO_FlushDump();
+}
+#endif
