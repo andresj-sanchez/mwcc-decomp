@@ -12,7 +12,6 @@ typedef struct BlockList301 {
     MPCodeBlock* block;
 } BlockList301;
 
-// a set of blocks: a list, and a bit vector by block number
 typedef struct BlockSet301 {
     SInt32 count;
     BlockList301* list;

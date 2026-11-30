@@ -29,7 +29,6 @@ RegPressure301 data_00624E04[7];
 #define CLRBIT(vec, n) ((vec)[(n) >> 5] &= ~(1u << ((n) & 31)))
 #define VECBYTES(n) (4 * (((n) + 31) >> 5))
 
-// a new loop record (inline in each maker)
 #define NEWLOOP(loop, k) \
     (loop) = lalloc(sizeof(Loop301)); \
     memclrw((loop), sizeof(Loop301)); \
