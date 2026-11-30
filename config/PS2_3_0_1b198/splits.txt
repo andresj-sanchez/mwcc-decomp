@@ -382,15 +382,20 @@ src/driver/MsDos.c:
 # begins at 0x40D330, not the 0x40D380 internal jump target.
 src/driver/Resources.c:
 	.text start:0x0040B400 end:0x0040D8DF
-# CLErrors x10
+# CLErrors x9 (CLGetErrorString through CLFatalError); 0x40DC30..0x40DF00 is GetToolVersionInfo in CLPlugins.c.
+# Owns its 0x38-byte string table in .data at 0x5D870C..0x5D8744 ("\n", "%", INTERNAL/FATAL ERROR) and its
+# 0x200-byte message buffers in .bss at 0x5FCF20..0x5FD120 (0x5FCF20 and 0x5FD020).
 src/driver/CLErrors.c:
-	.text start:0x0040D8E0 end:0x0040DF00
-# CLPlugins: 40 independently E8-called starts and 48 internal conditional-branch pieces.
+	.text start:0x0040D8E0 end:0x0040DC30
+	.data start:0x005D870C end:0x005D8744
+	.bss start:0x005FCF20 end:0x005FD120
+# CLPlugins: 40 independently E8-called starts and 48 internal conditional-branch pieces,
+# starting with GetToolVersionInfo at 0x40DC30.
 # The original exported names at 0x40E560, 0x40F610, 0x40F730, 0x40F7C0,
 # 0x40F860, 0x40F9A0 and 0x40FAF0 were branch-only delink labels; the
 # corrected starts are the preceding E8-called function prologues.
 src/driver/CLPlugins.c:
-	.text start:0x0040DF00 end:0x0040FCBC
+	.text start:0x0040DC30 end:0x0040FCBC
 # ParserFace x14
 src/driver/ParserFace.c:
 	.text start:0x0040FCBC end:0x004102B0
@@ -684,9 +689,16 @@ src/compiler/driver/TargetOptimizerHelpers-eabi-ppc.c:
 # the old range started inside OS_LoadFileHandle and cut OS_FreeFileHandle's tail off
 src/driver/FileHandles.c:
 	.text start:0x00424C80 end:0x00424F70
-# CLFiles x12, our own assertions name CLFiles.c
+# LicenseImports x3: import thunks lp_checkout (0x427354), lp_checkin (0x42735A), lp_errstring (0x427360)
+# directly after signal.c (0x427354) and ahead of CLFiles.c (0x427370).
+src/driver/LicenseImports.c:
+	.text start:0x00427354 end:0x00427366
+# CLFiles x14 (File_New at 0x427370 through VFiles_Find), our own assertions name CLFiles.c.
+# Owns its 0x3C-byte assertion string table in .data at 0x5DFD58..0x5DFD94 ("CLFiles.c" through "filenum >= 0"),
+# directly ahead of CLOverlays.c (0x5DFD94).
 src/driver/CLFiles.c:
-	.text start:0x00427360 end:0x0042775B
+	.text start:0x00427370 end:0x0042775B
+	.data start:0x005DFD58 end:0x005DFD94
 # CLOverlays x17, our own assertions name CLOverlays.c.
 # Owns its 0x90-byte string table in .data at 0x5DFD94..0x5DFE24 ("main_application" through
 # "overlay file list").

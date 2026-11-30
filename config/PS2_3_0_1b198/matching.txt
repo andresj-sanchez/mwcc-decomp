@@ -75,3 +75,6 @@ src/driver/CWSecretPluginCallbacks.cpp
 src/psp/driver/cc-psp-mw.c
 src/compiler/driver/TargetOptimizerHelpers-eabi-ppc.c
 src/psp/driver/libimp-psp.c
+src/psp/driver/cc-psp.c
+src/driver/CLErrors.c
+src/driver/CLFiles.c

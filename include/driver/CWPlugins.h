@@ -404,7 +404,6 @@ typedef struct CLPluginInfo {
     char* version;
     Boolean storeCommandLine;
 } CLPluginInfo;
-#pragma pack(pop)
 
 struct CWFamilyList;
 struct CWUnmangleInfo;
@@ -496,6 +495,7 @@ typedef struct CWIDEInfo {
     unsigned short buildVersion;
     unsigned short dropinAPIVersion;
 } CWIDEInfo;
+#pragma pack(pop)
 
 #ifdef __cplusplus
 }
