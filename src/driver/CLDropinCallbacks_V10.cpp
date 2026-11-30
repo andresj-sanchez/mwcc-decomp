@@ -201,7 +201,7 @@ extern "C" void func_00428100(OSSpec* spec, const char* name) {
 static Boolean FindAndLoad_VirtualFile(
     CWPluginContext context,
     const char* filename,
-    ShellFileInfo* fileinfo,
+    CWFileInfo* fileinfo,
     OSSpec* spec,
     Boolean* loaded
 ) {
@@ -235,7 +235,7 @@ static Boolean FindAndLoad_VirtualFile(
 static Boolean FindAndLoad_AccessPathFile(
     CWPluginContext context,
     const char* filename,
-    ShellFileInfo* fileinfo,
+    CWFileInfo* fileinfo,
     OSSpec* spec,
     Boolean* loaded
 ) {
@@ -303,7 +303,7 @@ static Boolean FindAndLoad_AccessPathFile(
 static Boolean FindAndLoad_MissingFile(
     CWPluginContext context,
     const char* filename,
-    ShellFileInfo* fileinfo,
+    CWFileInfo* fileinfo,
     OSSpec* spec,
     Boolean* loaded
 ) {
@@ -353,9 +353,8 @@ static Boolean FindAndLoad_MissingFile(
 
 // 0x428470: the shell's file info; the found file is passed on as an OSSpec
 CW_CALLBACK UCBFindAndLoadFile(
-    CWPluginContext context, const char* infilename, CWFileInfo* cwfileinfo
+    CWPluginContext context, const char* infilename, CWFileInfo* fileinfo
 ) {
-    ShellFileInfo* fileinfo = reinterpret_cast<ShellFileInfo*>(cwfileinfo);
     OSSpec spec;
     Boolean loaded;
     char filename[260];

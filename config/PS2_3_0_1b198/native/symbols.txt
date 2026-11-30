@@ -5318,3 +5318,4 @@ RtlUnwind@16 = 0x004032FA;
 _imp__IsBadReadPtr = 0x005FB1E0;
 _imp__RtlUnwind = 0x005FB1E4;
 _imp__FindNextFileA = 0x005FB210;
+FIRSTARGCHAR = 0x00635F98;
