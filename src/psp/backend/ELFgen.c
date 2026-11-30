@@ -340,7 +340,7 @@ void ELF_SetRelSection(ELFSection* section, ELFSection* relsection) {
 ELFSection* ELF_NewSection(char* name, SInt32 type, SInt32 flags) {
     ELFSection* section;
     ELFSection** old;
-    SInt32 i;
+    int i;
 
     if (elf_ehdr.e_shnum == elf_sectioncapacity) {
         old = elf_sections;
