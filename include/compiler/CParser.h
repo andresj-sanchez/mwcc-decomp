@@ -634,7 +634,10 @@ extern short is_memberpointerequal(Type* a, Type* b);
 extern short is_typeequal(const Type* a, const Type* b);
 extern short iscpp_typeequal(const Type* a, const Type* b);
 extern short CParser_CompareArgLists(FuncArg* a, FuncArg* b);
-extern Boolean is_arglistsame(FuncArg* a, FuncArg* b);
+#if MWCCPSP
+extern Boolean oldstylecompatible(const FuncArg* arg);
+#endif
+extern Boolean is_arglistsame(const FuncArg* a, const FuncArg* b);
 extern short is_typesame(const Type* a, const Type* b);
 extern Type* CParser_GetBoolType(void);
 extern Type* CParser_GetWCharType(void);
@@ -1553,7 +1556,10 @@ extern short is_memberpointerequal(Type* a, Type* b);
 extern short is_typeequal(const Type* a, const Type* b);
 extern short iscpp_typeequal(const Type* a, const Type* b);
 extern short CParser_CompareArgLists(FuncArg* a, FuncArg* b);
-extern Boolean is_arglistsame(FuncArg* a, FuncArg* b);
+#if MWCCPSP
+extern Boolean oldstylecompatible(const FuncArg* arg);
+#endif
+extern Boolean is_arglistsame(const FuncArg* a, const FuncArg* b);
 extern short is_typesame(const Type* a, const Type* b);
 extern Type* CParser_GetBoolType(void);
 extern Type* CParser_GetWCharType(void);

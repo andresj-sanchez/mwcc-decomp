@@ -1946,7 +1946,6 @@ static void CDecl_FuncRedeclCheck(Object* obj, DeclInfo* declinfo, Boolean isNew
 }
 
 #if MWCCPSP
-extern Boolean oldstylecompatible(FuncArg* arg);
 extern void func_004E0C30(
     TypeFunc* a, UInt32* aqual, TypeFunc* b, UInt32* bqual
 ); // exception specs (3.0.1)

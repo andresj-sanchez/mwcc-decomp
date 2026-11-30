@@ -1365,7 +1365,7 @@ Object* CParser_FindDeallocationObject(
 #endif
 
 #if MWCCPS2
-Boolean oldstylecompatible(FuncArg* arg) {
+Boolean oldstylecompatible(const FuncArg* arg) {
     if (arg != &oldstyle && !copts.ignore_oldstyle) {
         while (arg) {
             if (arg == &elipsis) {
@@ -1393,7 +1393,7 @@ Boolean oldstylecompatible(FuncArg* arg) {
 }
 #else
 #if MWCCPSP
-Boolean oldstylecompatible(FuncArg* arg) { // 3.0.1: also used by CDecl.c
+Boolean oldstylecompatible(const FuncArg* arg) { // 3.0.1: also used by CDecl.c
     if (arg != &oldstyle && !copts.ignore_oldstyle) {
         while (arg) {
             if (arg == &elipsis) {
@@ -1419,7 +1419,7 @@ Boolean oldstylecompatible(FuncArg* arg) { // 3.0.1: also used by CDecl.c
     return TRUE;
 }
 #else
-static Boolean oldstylecompatible(FuncArg* arg) {
+static Boolean oldstylecompatible(const FuncArg* arg) {
     if (copts.ignore_oldstyle) {
         return TRUE;
     }
@@ -1830,9 +1830,9 @@ short CParser_CompareArgLists(FuncArg* a, FuncArg* b) {
     return 1;
 }
 
-Boolean is_arglistsame(FuncArg* a, FuncArg* b) {
+Boolean is_arglistsame(const FuncArg* a, const FuncArg* b) {
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-    FuncArg* b69_dead;
+    const FuncArg* b69_dead;
 #endif
     if (a == &oldstyle) {
         if (b == &oldstyle) {
