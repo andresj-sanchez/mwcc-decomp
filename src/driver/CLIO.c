@@ -1226,7 +1226,11 @@ static void FixupMessageRef(MessageRef* ref) {
             }
         }
     } else {
+#if MWCCPSP
+        ref->sourceline = xstrdup("");
+#else
         ref->sourceline = NULL;
+#endif
     }
 }
 

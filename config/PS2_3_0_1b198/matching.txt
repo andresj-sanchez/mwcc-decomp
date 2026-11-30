@@ -80,3 +80,4 @@ src/driver/CLErrors.c
 src/driver/CLFiles.c
 src/driver/CLDependencies.c
 src/driver/Memory.c
+src/driver/CLAccessPaths.c

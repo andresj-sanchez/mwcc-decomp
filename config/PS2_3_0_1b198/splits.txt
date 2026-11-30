@@ -713,9 +713,12 @@ src/driver/CLDropinCallbacks_V10.cpp:
 # CLCompilerLinkerDropin_V10 x25, our own assertions name CLCompilerLinkerDropin_V10.cpp
 src/driver/CLCompilerLinkerDropin_V10.cpp:
 	.text start:0x0042B390 end:0x0042CD8B
-# CLAccessPaths x20, our own assertions name CLAccessPaths.c
+# CLAccessPaths x19, our own assertions name CLAccessPaths.c.
+# Owns its 0x58-byte assertion string table in .data at 0x5E0CDC..0x5E0D34 ("CLAccessPaths.c" through
+# "count == 0", directly ahead of CLSegs.c at 0x5E0D34).
 src/driver/CLAccessPaths.c:
 	.text start:0x0042CD90 end:0x0042D56E
+	.data start:0x005E0CDC end:0x005E0D34
 # CLSegs x8, our own assertions name CLSegs.c
 src/driver/CLSegs.c:
 	.text start:0x0042D570 end:0x0042D83B

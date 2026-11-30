@@ -703,6 +703,21 @@ CW_CALLBACK CWDonePluginRequest(CWPluginContext, CWResult resultCode) {
 }
 
 #if MWCCPSP
+CW_CALLBACK CWGetCallbackOSError(CWPluginContext context, SInt32* error) {
+    if (!ValidateContext(context) && !ValidateInitTermContext(context)) {
+        return cwErrInvalidParameter;
+    }
+    if (error == NULL) {
+        return cwErrInvalidParameter;
+    }
+    if (func_00424690(context) == 1) {
+        *(SInt16*)error = (SInt16)context->callbackOSError;
+    } else {
+        *error = context->callbackOSError;
+    }
+    return cwNoErr;
+}
+
 // 0x415890
 CW_CALLBACK CWSetPluginOSError(CWPluginContext context, SInt32 err) {
     if (!ValidateContext(context) && !ValidateInitTermContext(context)) {
