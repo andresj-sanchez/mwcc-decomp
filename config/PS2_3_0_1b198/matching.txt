@@ -67,3 +67,7 @@ src/runtime/exchand.cpp
 src/runtime/globdest.c
 src/runtime/runinit.c
 src/runtime/ExceptionX86.cpp
+src/driver/CLBrowser.c
+src/driver/CLOverlays.c
+src/driver/CLPrefs.c
+src/driver/CLProj.c
