@@ -229,7 +229,7 @@ static void CScope_AmbigNameError(NameSpace* nspace1, NameSpace* nspace2, HashNa
     }
 }
 
-NameSpaceObjectList* CScope_FindName(NameSpace* nspace, HashNameNode* name) {
+NameSpaceObjectList* CScope_FindName(const NameSpace* nspace, HashNameNode* name) {
     NameSpaceName* scan;
 
 #if MWCCPS2

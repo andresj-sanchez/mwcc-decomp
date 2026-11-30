@@ -86,7 +86,7 @@ extern void CScope_SetMethodScope(
 extern void CScope_RestoreScope(CScopeSave* saved);
 extern Boolean CScope_IsEmptySymTable(void);
 extern Boolean CScope_IsInLocalNameSpace(NameSpace* nspace);
-extern NameSpaceObjectList* CScope_FindName(NameSpace* nspace, HashNameNode* name);
+extern NameSpaceObjectList* CScope_FindName(const NameSpace* nspace, HashNameNode* name);
 extern NameSpaceName* CScope_FindNameSpaceName(NameSpace* nspace, HashNameNode* name);
 extern NameSpaceObjectList* CScope_InsertName(NameSpace* nspace, HashNameNode* name);
 extern NameSpaceObjectList* CScope_ArgumentDependentNameLookup(
