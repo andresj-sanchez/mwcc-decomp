@@ -579,8 +579,25 @@ int CMach_GetStructAlign(TypeStruct* tstruct) {
     return best;
 }
 
+#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
+static inline Boolean hasvptr(TypeClass* tclass) {
+    ClassList* base;
+
+    if (tclass->vtable != NULL) {
+        return TRUE;
+    }
+    for (base = tclass->bases; base; base = base->next) {
+        if (base->is_virtual) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+#endif
+
 // 0x465380: the alignment of a class: its most aligned base or member, and at
 // least a pointer's if it has a vtable pointer
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 SInt16 CMach_GetClassAlign(TypeClass* tclass) {
     int best;
     int align;
@@ -620,6 +637,36 @@ SInt16 CMach_GetClassAlign(TypeClass* tclass) {
     }
     return best;
 }
+#else
+SInt16 CMach_GetClassAlign(TypeClass* tclass) {
+    ClassList* base;
+    int align;
+    ObjMemberVar* ivar;
+    int best;
+
+    best = 1;
+    for (base = tclass->bases; base; base = base->next) {
+        align = base->base->align;
+        if (align > best) {
+            best = align;
+        }
+    }
+    for (ivar = tclass->ivars; ivar; ivar = ivar->next) {
+        if (ivar->type->type == TYPEMEMBERPOINTER || ivar->type->type == TYPEPOINTER) {
+            align = CMach_GetTypeAlign(ivar->type);
+        } else if (!(align = func_00466720(ivar->qual))) {
+            align = CMach_GetTypeAlign(ivar->type);
+        }
+        if (align > best) {
+            best = align;
+        }
+    }
+    if (hasvptr(tclass)) {
+        best = best > 4 ? best : 4;
+    }
+    return best;
+}
+#endif
 
 // 2.4.7's, plus the 3.0.1 64-bit conversions and 16-byte check; division
 // by zero is an error here.
