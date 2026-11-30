@@ -872,7 +872,7 @@ void func_0056DD80(BitTestSet* set) {
 #define CError_B145_SHIFT 0
 
 // 0x56DCE0: how many width-bit windows the values need
-SInt32 func_0056DCE0(BitTestSet* set, SInt32 width) {
+SInt32 func_0056DCE0(BitTestSet* set, UInt32 width) {
     BitTestValue* v;
     CInt64 start;
     CInt64 diff;
