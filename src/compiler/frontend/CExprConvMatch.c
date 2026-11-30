@@ -3334,6 +3334,196 @@ static Boolean CExpr_MatchOperands(
     return TRUE;
 }
 
+#if MWCCPSP
+static Match* CExpr_AddCallMatch(
+    Object* func, Type* type, UInt32 qual, ENodeList* args, Match* matches, int count
+) {
+    Match* match;
+    ImplicitConv* convs;
+    Object* specialfunc;
+    FuncArg* arg;
+
+    specialfunc = NULL;
+    match = lalloc(sizeof(Match) + ((count - 2) * sizeof(ImplicitConv)));
+    convs = match->conv;
+    convs->type = ICT_NONE;
+
+    if (type == NULL) {
+        if (!IS_TYPE_METHOD(func->type)) {
+            return matches;
+        }
+        if (TYPE_FUNC(func->type)->flags & FUNC_IS_TEMPL) {
+            specialfunc = func;
+            func = CTempl_DeduceFromFunctionCall(func, NULL, args->next);
+            if (func == NULL) {
+                return matches;
+            }
+        }
+        arg = TYPE_FUNC(func->type)->args;
+        if (arg == NULL || args == NULL) {
+            return matches;
+        }
+        if (!CExpr_MatchThisArg(args->node, func, &convs[1])) {
+            return matches;
+        }
+        convs += 2;
+        args = args->next;
+        arg = arg->next;
+    } else {
+        if (!CExpr_ImplicitConversionMatch(args->node, type, qual, &convs[1])) {
+            return matches;
+        }
+        if (IS_TYPE_POINTER_ONLY(type) && IS_TYPE_FUNC(TPTR_TARGET(type))) {
+            arg = TYPE_FUNC(TPTR_TARGET(type))->args;
+        } else {
+            CError_ASSERT(3083, IS_TYPE_FUNC(type));
+            arg = TYPE_FUNC(type)->args;
+        }
+        args = args->next;
+        convs += 2;
+    }
+
+    while (1) {
+        if (!arg || arg->type == &stvoid) {
+            if (args) {
+                return matches;
+            }
+            break;
+        }
+
+        if (arg == &elipsis || arg == &oldstyle) {
+            while (args) {
+                convs->type = ICT_ELLIPSIS;
+                convs++;
+                args = args->next;
+            }
+            break;
+        }
+
+        if (!args) {
+            if (arg->dexpr) {
+                break;
+            }
+            return matches;
+        }
+
+        if (ENODE_IS(args->node, EOBJACCESS) && args->node->data.objaccess.nonstatic) {
+            args->node = getpointertomemberfunc301(args->node, arg->type, arg->qual, TRUE, FALSE);
+        }
+        if (!CExpr_ImplicitConversionMatch(args->node, arg->type, arg->qual, convs)) {
+            return matches;
+        }
+
+        convs++;
+        args = args->next;
+        arg = arg->next;
+    }
+
+    match->object = func;
+    match->specialfunc = specialfunc;
+    match->next = matches;
+    return match;
+}
+
+ENode* func_00535E10(ENode* funcexpr, ENodeList* args) {
+    NameResult pr;
+    ConversionIterator convIter;
+    HashNameNode* name;
+    ENodeList* allargs;
+    ENodeList* scan;
+    NameSpaceObjectList* list;
+    Match* matches;
+    Object* object;
+    Type* type;
+    UInt32 qual;
+    ENode* expr;
+    int count;
+    TypeFunc* tfunc;
+
+    CError_ASSERT(3156, IS_TYPE_CLASS(funcexpr->rtype));
+    CDecl_CompleteType(funcexpr->rtype);
+
+    count = 1;
+    for (scan = args; scan; scan = scan->next) {
+        CDecl_CompleteType(scan->node->rtype);
+        count++;
+    }
+
+    allargs = lalloc(sizeof(ENodeList));
+    allargs->node = funcexpr;
+    allargs->next = args;
+
+    matches = NULL;
+    name = CMangler_OperatorName('(');
+    if (CScope_FindClassMemberObject(TYPE_CLASS(funcexpr->rtype), &pr, name)) {
+        for (list = pr.objects; list; list = list->next) {
+            if (list->object->otype == OT_OBJECT) {
+                matches =
+                    CExpr_AddCallMatch(OBJECT(list->object), NULL, 0, allargs, matches, count);
+            }
+        }
+    }
+
+    CExpr_ConversionIteratorInit(&convIter, TYPE_CLASS(funcexpr->rtype));
+    while ((object = CExpr_ConversionIteratorNext(&convIter))) {
+        tfunc = TYPE_FUNC(object->type);
+        if (!(tfunc->flags & FUNC_IS_TEMPL)) {
+            type = tfunc->functype;
+            qual = tfunc->qual;
+            if (IS_TYPE_REFERENCE(type)) {
+                type = TPTR_TARGET(type);
+            }
+            if (IS_TYPE_FUNC(type) ||
+                (IS_TYPE_POINTER_ONLY(type) && IS_TYPE_FUNC(TPTR_TARGET(type)))) {
+                if ((!(funcexpr->flags & ENODE_FLAG_CONST) || (tfunc->flags & FUNC_CONST)) &&
+                    (!(funcexpr->flags & ENODE_FLAG_VOLATILE) || (tfunc->flags & FUNC_VOLATILE))) {
+                    matches = CExpr_AddCallMatch(object, type, qual, allargs, matches, count);
+                }
+            }
+        }
+    }
+
+    if (matches != NULL) {
+        matches = CExpr_FindBestMatch(matches, count, name, NULL, args);
+        object = matches->object;
+        tfunc = TYPE_FUNC(object->type);
+        if (tfunc->flags & FUNC_CONVERSION) {
+            type = tfunc->functype;
+            qual = tfunc->qual;
+            if (IS_TYPE_REFERENCE(type)) {
+                if (IS_TYPE_FUNC(TPTR_TARGET(type))) {
+                    funcexpr = CExpr_Convert(funcexpr, type, qual, FALSE, TRUE);
+                } else {
+                    type = TPTR_TARGET(type);
+                    CError_ASSERT(
+                        3225, IS_TYPE_POINTER_ONLY(type) && IS_TYPE_FUNC(TPTR_TARGET(type))
+                    );
+                    funcexpr = CExpr_Convert(funcexpr, type, qual, FALSE, TRUE);
+                }
+            } else {
+                CError_ASSERT(3231, IS_TYPE_POINTER_ONLY(type) && IS_TYPE_FUNC(TPTR_TARGET(type)));
+                funcexpr = CExpr_Convert(funcexpr, type, qual, FALSE, TRUE);
+            }
+            return CExpr_MakeFunctionCall(funcexpr, args);
+        }
+
+        expr = CExpr_NewENode(EOBJACCESS);
+        expr->rtype = &stvoid;
+        expr->data.objaccess.tclass = (TypeClass*)pr.basePath;
+        expr->data.objaccess.path = pr.unk1C;
+        expr->data.objaccess.expr = funcexpr;
+        expr->data.objaccess.nonstatic = TRUE;
+        expr->data.objaccess.list = galloc(sizeof(NameSpaceObjectList));
+        expr->data.objaccess.list->next = NULL;
+        expr->data.objaccess.list->object = OBJ_BASE(matches->object);
+        return CExpr_MakeFunctionCall(expr, args);
+    }
+
+    CError_Error(ERR_CALL_NON_FUNCTION);
+    return nullnode();
+}
+#endif
+
 #if MWCC_CORE == MWCC_CORE_B52
 #undef CError_B52_SHIFT
 #define CError_B52_SHIFT (94)
@@ -3993,43 +4183,4 @@ static ENode* CExpr_ClassCopyInit(TypeClass* tclass, ENode* expr1, ENode* expr2)
 }
 #if MWCCPSP
 
-#endif
-#if MWCCPSP_NATIVE && (!MWCC_CORE || MWCC_CORE > MWCC_CORE_B52)
-// The native build runs 2.4.7's versions where 3.0.1's are not written yet
-// (the hybrid build calls the original's code at these addresses).
-// 0x535E10, a call through a class object. 3.0.1 picks among the
-// operator() members and surrogate calls through conversions to function
-// pointers, then calls the winner through an EOBJACCESS node. Until that
-// overload resolution is written, the native build hands every operator()
-// to the 3.0.1 call path, which resolves the overload itself; surrogate
-// calls are not supported.
-ENode* func_00535E10(ENode* funcexpr, ENodeList* args) {
-    NameResult pr;
-    ENode* expr;
-
-    CDecl_CompleteType(funcexpr->rtype);
-    if (CScope_FindClassMemberObject(
-            TYPE_CLASS(funcexpr->rtype), &pr, CMangler_OperatorName('(')
-        ) &&
-        (pr.objects ||
-         (pr.object && pr.object->otype == OT_OBJECT && IS_TYPE_FUNC(OBJECT(pr.object)->type)))) {
-        expr = CExpr_NewENode(EOBJACCESS);
-        expr->rtype = &stvoid;
-        expr->data.objaccess.tclass = (TypeClass*)pr.basePath;
-        expr->data.objaccess.path = pr.unk1C;
-        expr->data.objaccess.expr = funcexpr;
-        expr->data.objaccess.nonstatic = TRUE;
-        if (pr.objects) {
-            expr->data.objaccess.list = pr.objects;
-        } else {
-            expr->data.objaccess.list = galloc(sizeof(NameSpaceObjectList));
-            expr->data.objaccess.list->next = NULL;
-            expr->data.objaccess.list->object = pr.object;
-        }
-        return CExpr_MakeFunctionCall(expr, args);
-    }
-
-    CError_Error(ERR_CALL_NON_FUNCTION);
-    return nullnode();
-}
 #endif
