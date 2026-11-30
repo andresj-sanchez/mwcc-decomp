@@ -116,6 +116,8 @@ extern Boolean func_0058A030(
 extern IRONode* func_0058A5D0(IRONaturalLoop* loop);
 extern void func_00583D30(UInt32 flags);
 extern void func_00587270(IRONaturalLoop* loop);
+extern IRONode* func_0058AB50(IRONaturalLoop* loop, IRONode* header, IRONode* pred);
+extern Boolean func_0059C350(IRONaturalLoop* loop);
 extern Boolean func_00588690(IRONaturalLoop* loop, IROLinear* nd);
 extern Boolean func_00588740(IRONaturalLoop* loop, IROLinear* nd);
 extern void func_005886C0(IRONaturalLoop* loop);

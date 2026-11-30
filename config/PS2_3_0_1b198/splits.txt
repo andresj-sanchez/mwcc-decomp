@@ -1290,7 +1290,7 @@ src/msl/qsort_g.c:
 src/compiler/optimizer/IroCounterLoop.c:
 	.text start:0x005B3AB0 end:0x005B4370
 # IroLoopRotation: Wii-paired IRO_RotateLoop function, one direct-call start
-src/compiler/optimizer/IroLoopRotation.c:
+src/psp/optimizer/IroLoopRotation.c:
 	.text start:0x005B4370 end:0x005B4520
 # IroNonRegLoopAccesses: Wii CodeView paired optimizer gap, seven PE-called entry points
 src/psp/optimizer/IroNonRegLoopAccesses.c:

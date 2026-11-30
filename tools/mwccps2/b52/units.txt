@@ -18,6 +18,7 @@ src/compiler/optimizer/IroLifetime301.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroLinearForm.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroLogicalSelection.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroLoop.c	b52		src/compiler/optimizer
+src/psp/optimizer/IroLoopRotation.c	b52		src/psp/optimizer
 src/compiler/optimizer/IroLoopInvariants.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroMalloc.c	b52		src/compiler/optimizer
 src/compiler/optimizer/IroNonRegLoopAccesses.c	b52		src/compiler/optimizer
