@@ -5837,14 +5837,20 @@ void cparser(void) {
     }
 
     if ((tk = lex())) {
-        do {
+        while (TRUE) {
             CPrep_NewFileOffsetInfo(&cparser_fileoffset, NULL);
             symdecloffset = cparser_fileoffset.tokenline;
             symdecltoken = *CPrep_CurStreamElement();
 
             memclrw(&di, sizeof(DeclInfo));
             CParser_ParseDeclaration(&di);
-        } while (tk && (tk = lex()));
+            if (!tk) {
+                break;
+            }
+            if (!(tk = lex())) {
+                break;
+            }
+        }
     } else {
         if (!copts.cplusplus && copts.ANSIstrict) {
             CError_Error(ERR_UNEXPECTED_END_FILE);
