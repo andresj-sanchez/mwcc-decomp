@@ -63,8 +63,8 @@ static inline ObjectUseDef301* findobjectusedef(Object* object) {
 }
 
 static inline void addobjectusedef(Object* object) {
-    ObjectUseDef301* list;
     ObjectUseDef301** ptr;
+    ObjectUseDef301* list;
 
     ptr = &objectusedefs;
     while ((list = *ptr)) {
