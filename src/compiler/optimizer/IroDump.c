@@ -1031,13 +1031,14 @@ void IRO_DumpAddr(IROAddrRecord* rec) {
     }
 }
 
+#if !MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 static void IRO_DumpType(Type* type) {
     char buf[256];
     IRO_SpellType(type, buf);
 #if MWCCPS2 // b210/b198 (IroType.c) write through IRO_Dump
     IRO_Dump(" (%s)", buf);
 #else
-            fprintf(DumpFile, " (%s)", buf);
+    fprintf(DumpFile, " (%s)", buf);
 #endif
 }
 
@@ -1208,3 +1209,4 @@ void IRO_SpellType(Type* type, char* buf) {
             break;
     }
 }
+#endif

@@ -32,6 +32,9 @@ extern void IRO_SpellType(Type* type, char* buf);
 extern Boolean func_00557340(void);
 extern void IRO_FlushDump(void);
 #endif
+#if MWCCPSP && MWCC_CORE != MWCC_CORE_B52
+extern void IRO_DumpType(Type* type);
+#endif
 
 #ifdef __cplusplus
 }
