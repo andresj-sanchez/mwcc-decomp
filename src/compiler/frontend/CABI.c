@@ -622,7 +622,7 @@ void CABI_MakeDefaultArgConstructor(TypeClass* tclass, Object* func) {
 
     memclrw(&returnStmt, sizeof(Statement));
     returnStmt.type = ST_RETURN;
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
     returnStmt.expr = CExpr_NewENode(EFUNCCALL);
 #else
     returnStmt.expr = lalloc(sizeof(ENode));
@@ -2451,7 +2451,7 @@ ENode* CABI_DestroyObject(
     expr->cost = 200;
     expr->rtype = &stvoid;
 #else
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
     expr = CExpr_NewENode(EFUNCCALL);
 #else
     expr = lalloc(sizeof(ENode));
