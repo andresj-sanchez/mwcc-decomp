@@ -244,9 +244,11 @@ static Boolean FindAndLoad_AccessPathFile(
     SInt16 id;
     int ret;
     char fullpath[260];
+    shellContextType* sc;
 
+    sc = static_cast<shellContextType*>(context->shellContext);
     if (Incls_FindFileInPaths(
-            static_cast<shellContextType*>(context->shellContext)->pluginAPI,
+            sc->pluginAPI,
             &gTarg->incls,
             const_cast<char*>(filename),
             fileinfo->fullsearch || optsCompiler.noSysPath,
@@ -1187,7 +1189,11 @@ CW_CALLBACK UCBStorePluginData(
         CLPrint("Callback: %s\n", "UCBStorePluginData");
     }
 
+#if MWCCPSP
+    DO_INTERNAL_ERROR(1294, "UCBStorePluginData not implemented");
+#else
     DO_INTERNAL_ERROR(1267, "UCBStorePluginData not implemented");
+#endif
     return cwErrRequestFailed;
 }
 
@@ -1198,7 +1204,11 @@ CW_CALLBACK UCBGetPluginData(
         CLPrint("Callback: %s\n", "UCBGetPluginData");
     }
 
+#if MWCCPSP
+    DO_INTERNAL_ERROR(1313, "UCBGetPluginData not implemented");
+#else
     DO_INTERNAL_ERROR(1286, "UCBGetPluginData not implemented");
+#endif
     return cwErrRequestFailed;
 }
 
@@ -1209,8 +1219,13 @@ CW_CALLBACK UCBSetModDate(
         CLPrint("Callback: %s\n", "UCBSetModDate");
     }
 
+#if MWCCPSP && !MWCCPSP_MAC_FILESPEC
+    OSTime mdtm;
+    OSSpec spec;
+#else
     OSSpec spec;
     OSTime mdtm;
+#endif
     int err;
     SInt32 idx;
     File* file;
@@ -1221,8 +1236,8 @@ CW_CALLBACK UCBSetModDate(
     OS_FSSpec_To_OSSpec(filespec, &spec);
 #endif
 #if MWCCPSP && !MWCCPSP_MAC_FILESPEC
-    // 3.0.1 (0x4291A0): CWSetModDate passes the shell's own time
     if (!moddate || !memcmp(moddate, "\0\0\0\0\0\0\0\0", 8)) {
+        OSTime mdtm;
         OS_GetTime(&mdtm);
     } else {
         mdtm = *(OSTime*)moddate;
@@ -1742,10 +1757,7 @@ CW_CALLBACK UCBAllocateMemory(
         CLPrint("Callback: %s\n", "UCBAllocateMemory");
     }
 
-    if (!size) {
-        size = 1;
-    }
-    *ptr = malloc(size);
+    *ptr = malloc(size ? size : 1);
     if (!*ptr) {
         return cwErrOutOfMemory;
     }
@@ -2091,7 +2103,11 @@ CW_CALLBACK UCBPreFileAction(CWPluginContext context, const CWFileSpec* theFile)
         CLPrint("Callback: %s\n", "UCBPreFileAction");
     }
 
+#if MWCCPSP
+    DO_INTERNAL_ERROR(2136, "UCBPreFileAction not implemented");
+#else
     DO_INTERNAL_ERROR(1963, "UCBPreFileAction not implemented");
+#endif
     return cwErrRequestFailed;
 }
 
@@ -2100,7 +2116,11 @@ CW_CALLBACK UCBPostFileAction(CWPluginContext context, const CWFileSpec* theFile
         CLPrint("Callback: %s\n", "UCBPostFileAction");
     }
 
+#if MWCCPSP
+    DO_INTERNAL_ERROR(2150, "UCBPostFileAction not implemented");
+#else
     DO_INTERNAL_ERROR(1977, "UCBPostFileAction not implemented");
+#endif
     return cwErrRequestFailed;
 }
 
@@ -2133,7 +2153,11 @@ CW_CALLBACK UCBCacheAccessPathList(CWPluginContext context) {
         for (x = 0; x < apl->userPathCount; x++) {
             ap = &apl->userPaths[x];
             path = Paths_GetPath(&gTarg->userPaths, x);
+#if MWCCPSP
+            OS_ASSERT(2183, path);
+#else
             OS_ASSERT(2010, path);
+#endif
 
             OS_MakeSpecWithPath(path->spec, NULL, FALSE, &spec);
 #if MWCCPSP
@@ -2157,7 +2181,7 @@ CW_CALLBACK UCBCacheAccessPathList(CWPluginContext context) {
                     xmalloc(NULL, sizeof(CWFileSpec) * ap->subdirectoryCount)
                 );
                 Paths_CopyRecurseFSS(
-                    context->shellContext,
+                    static_cast<shellContextType*>(context->shellContext)->plugin,
                     ap->subdirectories,
                     path->recursive,
                     ap->subdirectoryCount
@@ -2194,7 +2218,11 @@ CW_CALLBACK UCBCacheAccessPathList(CWPluginContext context) {
         for (x = 0; x < apl->systemPathCount; x++) {
             ap = &apl->systemPaths[x];
             path = Paths_GetPath(&gTarg->sysPaths, x);
+#if MWCCPSP
+            OS_ASSERT(2218, path);
+#else
             OS_ASSERT(2044, path);
+#endif
 
             OS_MakeSpecWithPath(path->spec, NULL, FALSE, &spec);
 #if MWCCPSP
@@ -2218,7 +2246,7 @@ CW_CALLBACK UCBCacheAccessPathList(CWPluginContext context) {
                     xmalloc(NULL, sizeof(CWFileSpec) * ap->subdirectoryCount)
                 );
                 Paths_CopyRecurseFSS(
-                    context->shellContext,
+                    static_cast<shellContextType*>(context->shellContext)->plugin,
                     ap->subdirectories,
                     path->recursive,
                     ap->subdirectoryCount
