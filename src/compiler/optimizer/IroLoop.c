@@ -4749,13 +4749,20 @@ void func_00583D30(UInt32 flags) {
 #endif
 
 // 0x587270: the test node's one successor in the loop (loop->x20)
+//! @matching_workaround the original does not expand it in func_0059C350, whose code is far from its own; tried: eight forms of the body, the only larger one differs
+#if MWCC_CORE != MWCC_CORE_B52
+__declspec(noinline)
+#endif
 void func_00587270(IRONaturalLoop* loop) {
-    IRONode* node = loop->x10;
+    IRONode* node;
     IRONode* succ;
-    IRONode* found = NULL;
+    IRONode* found;
     UInt16 i;
-    int n = 0;
+    int n;
 
+    found = NULL;
+    n = 0;
+    node = loop->x10;
     for (i = 0; i < node->numsucc; i++) {
         succ = IRO_NodeTable[node->succ[i]];
         if (Bv_IsBitSet(succ->index, loop->nodes)) {
