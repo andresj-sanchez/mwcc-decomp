@@ -930,8 +930,7 @@ void IRO_SetupDump(void) {
 #if MWCCPS2
             // 0x569A00: the scan starts at the terminator and the room left
             // for ".log" comes from the length before the cut
-            len = strlen(name);
-            for (i = len; i >= 0; i--) {
+            for (i = len = strlen(name); i >= 0; i--) {
                 if (name[i] == '/' || name[i] == '\\') {
                     break;
                 }
