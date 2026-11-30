@@ -208,23 +208,17 @@ src/msl/ps2/strtold.c:
 	.text start:0x0044F1A0 end:0x0044F25C
 	.data start:0x005E4660 end:0x005E4670
 
-# Scanf x3, the Wii compiler's module of the same name (__StringRead, vsscanf, sscanf; the scanf family's
-# __sformatter is another unit's at 0x426780; __StringRead's switch table at 0x5BBAD0)
+# Scanf x5, CodeWarrior 9.2 scanf.c (merged from ps2/scanf_core.c and ps2/scanf.c):
+# parse_format, __sformatter, __StringRead, vsscanf, sscanf; switch tables at 0x5BB968..0x5BBADC.
 # Wii CodeView time.c and CW9.2 MSL time.c: extract_name through strftime.
 # The __sformatter routine begins at 0x426780 and belongs to scanf.c.
-src/msl/ps2/time.c:
+src/msl/time_g.c:
 	.text start:0x00424F70 end:0x004262A0
 
-# CW9.2 scanf.c: format descriptor parser at 0x4262A0 and __sformatter at 0x426780.
-# Original caller of the latter is vsscanf at 0x4271F0.
-src/msl/ps2/scanf_core.c:
-	.text start:0x004262A0 end:0x004271A0
+src/msl/scanf.c:
+	.text start:0x004262A0 end:0x0042725C
 	.data start:0x005DFD30 end:0x005DFD58
-	.rdata start:0x005BB968 end:0x005BBAD0
-
-src/msl/ps2/scanf.c:
-	.text start:0x004271A0 end:0x0042725C
-	.rdata start:0x005BBAD0 end:0x005BBADC
+	.rdata start:0x005BB968 end:0x005BBADC
 
 # Two original x86 long-long arithmetic routines named by Wii CodeView.
 # E8 callers from longlong2str and strtoull and exception records at
@@ -249,16 +243,11 @@ src/msl/mbstring.c:
 src/msl/ctype.c:
 	.text start:0x00414A70 end:0x00414B00
 
-# Strtoul x1, the Wii compiler's module of the same name (__strtoul, the scanner the wchar
-# conversions and the wrappers call; strtol/atoi and the small strtoul wrapper are dead in the exe)
-src/msl/ps2/strtoul.c:
-	.text start:0x00414B00 end:0x00414F20
-	.rdata start:0x005BB750 end:0x005BB790
-
-# Companion CW9.2 strtoul.c __strtoull, 64-bit FSM called by the scanf formatter.
-src/msl/ps2/strtoull.c:
-	.text start:0x00414F20 end:0x004153B0
-	.rdata start:0x005BB790 end:0x005BB7D0
+# Strtoul x2, CodeWarrior 9.2 strtoul.c (merged from ps2/strtoul.c and ps2/strtoull.c):
+# __strtoul and __strtoull 32-bit/64-bit scanners and their switch tables at 0x5BB750..0x5BB7D0.
+src/msl/strtoul.c:
+	.text start:0x00414B00 end:0x004153B0
+	.rdata start:0x005BB750 end:0x005BB7D0
 
 # File_io.win32 x6, the Wii compiler's module of the same name (__open_file, __read_file, __write_file,
 # __position_file, __close_file, __delete_file; the temp-file, wide and rename machinery is dead —
@@ -319,9 +308,13 @@ src/msl/ps2/mem.c:
 src/msl/ps2/setjmp_x86.c:
 	.text start:0x00403450 end:0x00403490
 
-# CW9.2 MSL C allocator after x86 setjmp and before ansi_files, 0x403490–0x404370.
-src/msl/ps2/alloc.c:
+# CW9.2 MSL C allocator after x86 setjmp and before ansi_files, 0x403490..0x404370.
+# Owns fix_pool_sizes in .data at 0x5C8510..0x5C8528 (0x18 bytes between string.c and ansi_files.c)
+# and static protopool + init in .bss at 0x5FC090..0x5FC0CC (between string.c 0x5FC090 and ansi_files.c 0x5FC0D0).
+src/msl/alloc_g.c:
 	.text start:0x00403490 end:0x00404370
+	.data start:0x005C8510 end:0x005C8528
+	.bss start:0x005FC090 end:0x005FC0CC
 
 # File_io x5, the Wii compiler's module of the same name (fclose, fflush, fopen, freopen,
 # __get_file_modes; the wide and handle variants are dead); this is ansi_files.c's part of
@@ -1243,7 +1236,7 @@ src/psp/optimizer/IroDependenceAnalysis.c:
 	.text start:0x005B6A60 end:0x005B87BC
 
 # CW 9.2 MSL printf formatter: parse_format through sprintf, original call-backed entries.
-src/msl/ps2/printf_g.c:
+src/msl/printf_g.c:
 	.text start:0x00404960 end:0x00406A90
 # MIPS/PlayStation 2 parser preference callbacks and registration.
 src/driver/ParserGlue-ps2-cc.c:
