@@ -1428,20 +1428,23 @@ extern int ps2_pragma_definesection(void); // 0x4338D0
         CPrep_InsertSpecialMacro(&mATTRIBUTE_IMPURE_PTRM, "__ATTRIBUTE_IMPURE_PTR__");
     }
 
+#undef CError_B198_SHIFT
+#define CError_B198_SHIFT 1
     static void func_00436DA0(
         Object * func, MPCode * pc, ObjCodeReloc * *head, ObjCodeReloc * *tail
     ) {
         ObjCodeReloc* r;
         ObjCodeReloc* scan;
 
-        if (!pc->relobj) {
-#if MWCCPS2 && MWCCPS2_BUILD < 198
+        if (pc->relobj == NULL) {
             if (pc->unk38 == 4) {
-#else
-        if (pc->unk38 == 4 || pc->unk38 == 2) {
-#endif
                 pc->relobj = func;
                 pc->alias = worst_case_ptr;
+#if !MWCCPS2 || MWCCPS2_BUILD >= 210
+            } else if (pc->unk38 == 2) {
+                pc->relobj = func;
+                pc->alias = worst_case_ptr;
+#endif
             } else {
                 CError_Internal("CodeGen.c", CError_B145_LINE(2053));
             }
@@ -1486,6 +1489,8 @@ extern int ps2_pragma_definesection(void); // 0x4338D0
             pc->pair->unk38 = 0;
         }
     }
+#undef CError_B198_SHIFT
+#define CError_B198_SHIFT 0
 
     // Collect the function's relocations: the %lo ones last, each after its %hi.
     void func_00436D00(Object * func) {
