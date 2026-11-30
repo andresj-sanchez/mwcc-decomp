@@ -11,7 +11,8 @@ places each function they define, and each symbol they refer to, with the same r
 name and address maps). An address that gets a name that way takes it; the others keep the name they have.
 
 It also gives each function tools/exact finds exact its compiled length, and adds the ones symbols.txt has no start
-for (see extents()). Without --write it prints what would change.
+for (see extents()), and places the data names the objects reach that symbols.txt has no line for (see unplaced()).
+Without --write it prints what would change.
 """
 
 import argparse
@@ -25,6 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0] = [str(ROOT / "tools" / "exact"), str(ROOT / "tools" / "mwccpsp"), str(ROOT / "tools" / "mwccps2")]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import b198  # noqa: E402
 import exact  # noqa: E402
 import ps2_map  # noqa: E402
 from coff import Object  # noqa: E402
@@ -104,14 +107,49 @@ def main():
                 print(f"0x{addr:08X} {name} -> {new}")
         out.append(f"{new} = {section}:0x{addr:08X};{rest}")
     out, sized, added = extents(out, found)
+    out, placed = unplaced(out, found)
     for note in ambiguous:
         print("kept:", note, file=sys.stderr)
     print(
-        f"{renamed} renamed, {len(ambiguous)} kept as they were, {sized} sizes set, {added} functions added",
+        f"{renamed} renamed, {len(ambiguous)} kept as they were, {sized} sizes set, {added} functions added, "
+        f"{placed} names placed",
         file=sys.stderr,
     )
     if a.write:
         SYMBOLS.write_text("\n".join(out) + "\n")
+
+
+def unplaced(lines, found):
+    """LINES with a line for each data address the objects reach by one name that symbols.txt has no line for at
+    all: a global another unit defines, which a unit linked from its compiled object can then find in the link. An
+    address that already has a line keeps it, and a name already used for another address is not added."""
+    original = b198.original()
+    have = {int(m[3], 16) for m in map(LINE.match, lines) if m}
+    used = {m[1] for m in map(LINE.match, lines) if m}
+    out, placed = list(lines), 0
+    for addr in sorted(set(found) - have):
+        names = {(n, static) for n, static, _ in found[addr]}
+        if len(names) != 1:
+            continue
+        ((name, static),) = names
+        if name in used or "@" in name:  # a Windows import's decorated name: the link's import libraries have it
+            continue
+        try:
+            section = original.section_for_address(addr)
+        except ValueError:
+            continue
+        # data only: an import's slot is the link's, and a function start symbols.txt lacks is a question for
+        # extents() and the split, not a name to add here
+        if section.code or section.name == ".idata":
+            continue
+        kind = "object"
+        scope = " scope:local" if static else ""
+        below = [(int(m[3], 16), i) for i, line in enumerate(out) if (m := LINE.match(line)) and int(m[3], 16) < addr]
+        at = max(below)[1] + 1 if below else len(out)
+        out.insert(at, f"{name} = {section.name}:0x{addr:08X}; // type:{kind}{scope}")
+        used.add(name)
+        placed += 1
+    return out, placed
 
 
 def extents(lines, found):
