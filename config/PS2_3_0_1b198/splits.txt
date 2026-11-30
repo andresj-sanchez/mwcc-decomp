@@ -603,8 +603,10 @@ src/driver/MacSpecs.c:
 	.data start:0x005DF7C8 end:0x005DF84A
 	.bss start:0x005FF310 end:0x005FFA60
 # Memory x15, including HandAndHand at 0x41F670–0x41F6E4; 12-byte alignment to Files.
+# Owns memError in .bss at 0x5FFA60..0x5FFA62 directly after MacSpecs.c (0x5FFA60).
 src/driver/Memory.c:
 	.text start:0x0041F2D0 end:0x0041F6F0
+	.bss start:0x005FFA60 end:0x005FFA62
 # Files starts with OS_GetFileParamInfo at 0x41F6F0 (the old split entered its body).
 src/driver/Files.c:
 	.text start:0x0041F6F0 end:0x00420630
@@ -718,9 +720,16 @@ src/driver/CLAccessPaths.c:
 src/driver/CLSegs.c:
 	.text start:0x0042D570 end:0x0042D83B
 	.data start:0x005E0D34 end:0x005E0D80
-# CLDependencies x20, our own assertions name CLDependencies.c
+# CLDependencies x20, our own assertions name CLDependencies.c.
+# Owns its 0x10-byte switch table in .rdata at 0x5BBB28..0x5BBB38 (Deps_ChangeSpecialAccessPath),
+# its 0xC4-byte string table in .data at 0x5E0D80..0x5E0E44 ("CLDependencies.c" through "\t%s%s%s %s\n",
+# filling the gap between CLSegs.c 0x5E0D80 and CLWriteObjectFile.c 0x5E0E44), and its 8-byte .bss
+# (specialAccessPath, currentsrcfss) at 0x600628..0x600630 directly ahead of CLIncludeFileCache.c.
 src/driver/CLDependencies.c:
 	.text start:0x0042D840 end:0x0042E610
+	.rdata start:0x005BBB28 end:0x005BBB38
+	.data start:0x005E0D80 end:0x005E0E44
+	.bss start:0x00600628 end:0x00600630
 # Object and browse output functions, PS2 0x0042E610–0x0042E800
 src/driver/CLWriteObjectFile.c:
 	.text start:0x0042E610 end:0x0042E800
@@ -741,9 +750,14 @@ src/driver/CLIncludeFileCache.c:
 # Parameter x55
 src/driver/Parameter.c:
 	.text start:0x0042F0BD end:0x00430B02
-# Help x19
+# Help x18 (Side_Init 0x430B02 through Help_Term 0x431D9C..0x431DB7, padded to 0x431DC0; Help_Usage
+# was dead-stripped by the linker, and 0x431DC0..0x432426 belongs to the following module).
+# Owns its 0xAC0-byte string table in .data at 0x5E11E8..0x5E1CA8 ("\n" through "\n*** Out of memory\n")
+# and outLine in .bss at 0x600640..0x600740.
 src/driver/Help.c:
-	.text start:0x00430B02 end:0x00432426
+	.text start:0x00430B02 end:0x00431DC0
+	.data start:0x005E11E8 end:0x005E1CA8
+	.bss start:0x00600640 end:0x00600740
 # CodeGen x6, our own assertions name CodeGen.c; the license checkout at 0x438DC0
 # shares cookie and guard with CodeGen's release helper at 0x438D80.
 src/psp/backend/CodeGen.c:

@@ -2045,6 +2045,7 @@ HLock = 0x0041F4A0;
 HOpen = 0x0041FA80;
 HPrintF = 0x004139E0;
 HUnlock = 0x0041F4F0;
+HandAndHand = 0x0041F670;
 Help.c/Help_Flush = 0x0043104A;
 Help.c/Help_NewLine = 0x0043105C;
 Help.c/Help_Output = 0x00430F65;

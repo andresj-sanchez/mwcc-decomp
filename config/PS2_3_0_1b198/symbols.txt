@@ -1102,7 +1102,7 @@ _Paths_RemovePath = .text:0x0042D040; // type:function size:0x57
 _Paths_DeletePath = .text:0x0042D0A0; // type:function size:0x33
 _Paths_GetPath = .text:0x0042D0E0; // type:function size:0x45
 _Paths_Count = .text:0x0042D130; // type:function size:0x2B
-_Paths_FindPath = .text:0x0042D160; // type:function size:0x6B
+_Paths_FindPathSpec = .text:0x0042D160; // type:function size:0x6B
 _Paths_GatherRecurse = .text:0x0042D390; // type:function size:0x2D
 _Paths_CountRecurse = .text:0x0042D3C0; // type:function size:0x6B
 _Paths_CopyRecurseFSS = .text:0x0042D530; // type:function size:0x3E
@@ -1118,7 +1118,7 @@ _Incls_Initialize = .text:0x0042D840; // type:function size:0x56
 _Incls_Terminate = .text:0x0042D8A0; // type:function size:0x33
 _Incls_FindFileInPaths = .text:0x0042DCD0; // type:function size:0x249
 _Deps_Initialize = .text:0x0042DF20; // type:function size:0x22
-_Deps_ChangeSpecialAccessPath = .text:0x0042DFA0; // type:function
+_Deps_ChangeSpecialAccessPath = .text:0x0042DF50; // type:function size:0x110
 _Deps_GetSpecialAccessPath = .text:0x0042E060; // type:function size:0x6
 _Browser_Initialize = .text:0x0042E850; // type:function size:0x2D
 _Browser_Terminate = .text:0x0042E8D0; // type:function size:0x21
@@ -3166,8 +3166,6 @@ _OS_FindProgram@8 = .text:0x0041A3D0; // type:function size:0x182
 _data_00625010 = .bss:0x00636430; // type:object size:0x4
 _func_00464B20 = .text:0x0046FF50; // type:function size:0x1B
 _func_00464B40 = .text:0x0046FF70; // type:function size:0xB4
-
-_Deps_Terminate = .text:0x0042DF50; // type:function size:0x50
 
 _Deps_AddDependency = .text:0x0042E210; // type:function size:0x98
 
@@ -6170,8 +6168,6 @@ _CalcDiskSpaceRequirements = .text:0x0042EA90; // type:function size:0x46
 _ConvertMemToDisk = .text:0x0042EAE0; // type:function size:0x80
 
 _Paths_GrowPaths = .text:0x0042CF10; // type:function size:0x69
-
-_Paths_FindPathSpec = .text:0x0042D1D0; // type:function size:0x50
 
 _GatherRecurse = .text:0x0042D220; // type:function size:0x170
 
