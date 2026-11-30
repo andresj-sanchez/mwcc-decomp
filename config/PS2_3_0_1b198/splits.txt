@@ -290,9 +290,12 @@ src/msl/ansi_files.c:
 # The previous ansi_files.c ends at 0x404550; signal.c begins at 0x4045F0.
 # Exact 3-byte .rdata exception action records (0x5BB42C/0x5BB42D/0x5BB42E) stop before
 # printf_g.c's switch table at 0x5BB430 so link_config does not widen .rdata over file_io_win32_g.c.
+# Owns static atexit_curr_func (0x5FC3D0, 4 bytes) and atexit_funcs (0x5FC3D4, 0x300 bytes)
+# in .bss at 0x5FC3D0..0x5FC6D4 (between ansi_files.c 0x5FC3D0 and file_io_win32_g.c 0x5FC6D8).
 src/runtime/globdest.c:
 	.text start:0x00404550 end:0x004045F0
 	.rdata start:0x005BB42C end:0x005BB42F
+	.bss start:0x005FC3D0 end:0x005FC6D4
 
 # CodeWarrior 9.2 string.c (merged from ps2/string.c and strerror.c): strcpy through strstr,
 # strerror, and __strerror (0x402CE0..0x4032FA; memmove begins at 0x403300). Owns the 100-entry

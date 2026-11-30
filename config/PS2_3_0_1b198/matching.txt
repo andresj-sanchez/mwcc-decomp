@@ -63,3 +63,6 @@ src/msl/extras.c
 src/msl/ansifp_x86.c
 src/msl/qsort_g.c
 src/runtime/NMWException.cpp
+src/runtime/exchand.cpp
+src/runtime/globdest.c
+src/runtime/runinit.c
