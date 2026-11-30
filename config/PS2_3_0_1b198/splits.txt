@@ -984,7 +984,7 @@ src/compiler/optimizer/IrOptimizer.c:
 # predicates 0x4D1D10, 0x4D1D40, 0x4D1D80, 0x4D1DB0, bounded by
 # independently named MIPSError_Warning at 0x4D1E20. No assertion names
 # this short unit; Wii's CFunc findlabel pairing does not fit its lists.
-src/compiler/backend/RegListQueries.c:
+src/psp/backend/RegListQueries.c:
 	.text start:0x004D1D10 end:0x004D1E20
 # The back end's error reporting, this compiler's counterpart of the GameCube compiler's PPCError.c. Both
 # its functions assert with MIPSError.c (line 45: the range check of the error code, inlined into each) and
