@@ -116,6 +116,27 @@ void retain_register(Object* obj, RegClass rclass, short reg) {
 }
 
 #endif
+#if MWCCPS2 && !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52)
+void func_004621A0(Object* obj, char rclass) {
+    void* vi;
+    SInt16 reg;
+    int i;
+
+    vi = OBJECT_VARINFO(obj);
+    for (i = 0; i < data_00624670[rclass]; i++) {
+        if (!data_0060FEE8[rclass][data_0060EF70[rclass][i]]) {
+            reg = data_0060EF70[rclass][i];
+            data_0060FEE8[rclass][reg] = 1;
+            data_00625478[rclass]++;
+            data_00624C1C[rclass]--;
+            break;
+        }
+    }
+    VARINFO_FLAGS(vi) |= 2;
+    VARINFO_RCLASS(vi) = rclass;
+    VARINFO_REG(vi) = reg;
+}
+#else
 void func_004621A0(Object* obj, char rclass) {
     void* vi;
     SInt16 reg;
@@ -128,6 +149,7 @@ void func_004621A0(Object* obj, char rclass) {
     VARINFO_RCLASS(vi) = rclass;
     VARINFO_REG(vi) = reg;
 }
+#endif
 
 void func_004621F0(void) {
     RegClass301 rclass;
