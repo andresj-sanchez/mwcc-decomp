@@ -91,18 +91,6 @@ static inline ENode* CExpr_DerivedToBase(
 extern void func_00500ED0(
     void* a, void* b, void* c, AccessType access, void* obj, void* unk
 ); // CClass_CheckPathAccess
-extern ENode* func_00539280(
-    ENode* expr,
-    Type* type2,
-    UInt32 qual2,
-    struct ImplicitConv* result,
-    Boolean doConvert,
-    Boolean isExplicit,
-    Boolean bindReference
-); // CExpr_UserConversion
-extern Boolean func_0053A8F0(
-    NameSpaceObjectList* list, TemplArg* templargs, Type* type, ENode** outExpr
-); // CExpr_OverloadFuncMatch
 #endif
 
 #if MWCC_CORE == MWCC_CORE_B52
@@ -1434,7 +1422,7 @@ static ENode* CExpr_UserConversion(
             expr, CDecl_NewPointerType(TYPE(TYPE_METHOD(tfunc)->theclass)), expr->flags, FALSE
         );
 
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
         newExpr = CExpr_NewENode(EFUNCCALL);
 #else
         newExpr = lalloc(sizeof(ENode));
@@ -1649,11 +1637,7 @@ static ENode* CExpr_ClassReferenceConversion(
     }
 
     if (IS_TYPE_CLASS(expr->rtype)) {
-#if MWCCPSP
-        if ((expr = func_00539280(expr, type2, qual2, NULL, TRUE, FALSE, TRUE))) {
-#else
         if ((expr = CExpr_UserConversion(expr, type2, qual2, NULL, TRUE, FALSE, TRUE))) {
-#endif
             return expr;
         }
     }
@@ -1686,7 +1670,7 @@ ENode* CExpr_BindToReference(
 
     if (IS_TYPE_FUNC(type2) && ENODE_IS(expr, EOBJACCESS)) {
         type2 = CDecl_NewPointerType(type2);
-        if (func_0053A8F0(
+        if (CExpr_OverloadFuncMatch(
                 expr->data.objaccess.list, expr->data.objaccess.templargs, type2, &expr
             )) {
             return expr;
@@ -1714,7 +1698,7 @@ ENode* CExpr_BindToReference(
     }
 
     if (IS_TYPE_CLASS(expr->rtype)) {
-        if ((converted = func_00539280(expr, type2, qual2, NULL, TRUE, FALSE, TRUE))) {
+        if ((converted = CExpr_UserConversion(expr, type2, qual2, NULL, TRUE, FALSE, TRUE))) {
             return getnodeaddress(converted, FALSE);
         }
     }
@@ -1875,7 +1859,7 @@ ENode* CExpr_Convert(
     }
 
     if (ENODE_IS(expr, EOBJACCESS) && !IS_TYPE_MEMBERPOINTER(type)) {
-        if (func_0053A8F0(
+        if (CExpr_OverloadFuncMatch(
                 expr->data.objaccess.list, expr->data.objaccess.templargs, type, &refExpr
             )) {
             return refExpr;
@@ -1888,7 +1872,7 @@ ENode* CExpr_Convert(
     if (ENODE_IS(expr, EOBJREF) && IS_TEMPL_FUNC(expr->data.objref->type)) {
         myList.next = NULL;
         myList.object = OBJ_BASE(expr->data.objref);
-        if (func_0053A8F0(&myList, NULL, type, &refExpr)) {
+        if (CExpr_OverloadFuncMatch(&myList, NULL, type, &refExpr)) {
             return refExpr;
         }
         goto error;
@@ -1914,7 +1898,7 @@ ENode* CExpr_Convert(
             }
         }
 
-        refExpr = func_00539280(expr, type, qual, NULL, TRUE, isExplicit, FALSE);
+        refExpr = CExpr_UserConversion(expr, type, qual, NULL, TRUE, isExplicit, FALSE);
         if (!refExpr) {
             goto error;
         }
@@ -2510,7 +2494,7 @@ static Boolean CExpr_MatchArgs(
             return FALSE;
         }
 
-#if MWCC_CORE == MWCC_CORE_B52
+#if MWCC_CORE == MWCC_CORE_B52 || MWCCPSP
         newExpr = CExpr_NewENode(EINTCONST);
 #else
         newExpr = lalloc(sizeof(ENode));
@@ -3904,22 +3888,6 @@ static ENode* CExpr_ClassCopyInit(TypeClass* tclass, ENode* expr1, ENode* expr2)
 #if MWCCPSP_NATIVE && (!MWCC_CORE || MWCC_CORE > MWCC_CORE_B52)
 // The native build runs 2.4.7's versions where 3.0.1's are not written yet
 // (the hybrid build calls the original's code at these addresses).
-ENode* func_00539280(
-    ENode* expr,
-    Type* type2,
-    UInt32 qual2,
-    ImplicitConv* result,
-    Boolean doConvert,
-    Boolean isExplicit,
-    Boolean bindReference
-) {
-    return CExpr_UserConversion(expr, type2, qual2, result, doConvert, isExplicit, bindReference);
-}
-
-Boolean func_0053A8F0(NameSpaceObjectList* list, TemplArg* templargs, Type* type, ENode** outExpr) {
-    return CExpr_OverloadFuncMatch(list, templargs, type, outExpr);
-}
-
 // 0x535E10, a call through a class object. 3.0.1 picks among the
 // operator() members and surrogate calls through conversions to function
 // pointers, then calls the winner through an EOBJACCESS node. Until that
