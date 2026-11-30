@@ -9,10 +9,7 @@
 #include "compiler/types.h"
 #include "compiler/CMachine.h"
 
-#line 1 "Operands.c"
 // mwccpsp 3.0.1 around 0x4A46A0..0x4A7400: operand helpers and call setup.
-// The assertions here name the unit "Operands.c"; our Operands.c holds the
-// instruction makers at 0x47FD20 (unit name unknown).
 
 extern SInt32 data_00624DB0;
 extern SInt32 data_006242B4;

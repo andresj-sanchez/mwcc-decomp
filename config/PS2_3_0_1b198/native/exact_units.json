@@ -6426,7 +6426,7 @@
   ]
  },
  {
-  "path": "src/psp/backend/OperandsB.c",
+  "path": "src/psp/backend/Operands.c",
   "host": "cw92",
   "args": [
    "-O4,p",

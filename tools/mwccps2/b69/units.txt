@@ -176,7 +176,7 @@ src/psp/backend/ObjGen.c	psp		src/psp/backend
 src/psp/backend/OpcodeTable.c	psp		src/psp/backend
 src/psp/backend/OpcodeTablePS2.c	psp		src/psp/backend
 src/psp/backend/OperandsA.c	psp		src/psp/backend
-src/psp/backend/OperandsB.c	psp		src/psp/backend
+src/psp/backend/Operands.c	psp		src/psp/backend
 src/psp/backend/PCode.c	psp		src/psp/backend
 src/psp/backend/PCodeInfo.c	psp		src/psp/backend
 src/psp/backend/PCodeUtilities.c	psp		src/psp/backend
