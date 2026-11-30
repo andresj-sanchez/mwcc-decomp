@@ -36,18 +36,15 @@ src/msl/startup_win32.c:
 	.rdata start:0x005BB0CC end:0x005BB28C
 	.bss start:0x005FC040 end:0x005FC044
 
-# Two C++ runtime default handler wrappers at 0x402910 and 0x402920.
-# Both are referenced by the exception-handler globals and exception table.
-src/runtime/NMWException_handlers.c:
-	.text start:0x00402910 end:0x00402930
-src/runtime/terminate.c:
-	.text start:0x00402930 end:0x00402960
-# The remaining NMWException std::unexpected handler wrapper,
-# Wii CodeView name and direct E8 call from exception machinery.
-src/runtime/NMWException.c:
-	.text start:0x00402960 end:0x00402970
-	.exc start:0x005BA0C8 end:0x005BA0D0
-	.rdata start:0x005BB298 end:0x005BB29C
+# CodeWarrior C++ runtime NMWException.cpp (merged from NMWException_handlers.c, terminate.c,
+# and NMWException.c): dthandler, duhandler, set_terminate, terminate, set_unexpected, unexpected.
+# Owns thandler and uhandler pointers in .data at 0x5C811C..0x5C8124 (between CLStaticMain.c
+# and ThreadLocalData.c) and six 1-byte exception action records in .rdata at 0x5BB293..0x5BB299
+# (ending ahead of string.c's 4-byte-aligned jump table at 0x5BB29C).
+src/runtime/NMWException.cpp:
+	.text start:0x00402910 end:0x00402970
+	.data start:0x005C811C end:0x005C8124
+	.rdata start:0x005BB293 end:0x005BB299
 
 # The MIPS instruction selection. Its assertions name InstrSelection.c from 0x49C2A0 to 0x4A8E20 (run
 # tools/research/filemap.py). Both edges are provisional: the five functions before 0x49C2A0 and the eight
@@ -238,8 +235,14 @@ src/runtime/LongLongx86.c:
 # __num2dec begins at 0x410670 (prologue: 55 89 E5); old 0x4106F0 was
 # only an internal branch target. __num2dec ends at 0x4107F4.
 # __dec2num starts 0x410800 and ends 0x4108EB; mbstring begins 0x4108F0.
+# Owns powers_of_ten (0x140), big_powers_of_ten (0x78), small_pow (0x4), big_pow (0x4), and
+# __num2dec float constants (0x14) in .data at 0x5DD3F8..0x5DD5CC (ending at ParserHelpers.c),
+# plus __num2dec's 5-entry switch table in .rdata at 0x5BB718..0x5BB72C (between LongLongx86.c
+# 0x5BB716 and wchar_io.c 0x5BB72C).
 src/msl/ansifp_x86.c:
 	.text start:0x00410600 end:0x004108F0
+	.data start:0x005DD3F8 end:0x005DD5CC
+	.rdata start:0x005BB718 end:0x005BB72C
 # Mbstring x3, the Wii compiler's module of the same name (mbtowc, wctomb, wcstombs; the UTF-8
 # converters and the mbr* forms are dead); wcstombs' cold !s/!pwcs return is at 0x410A10
 src/msl/mbstring.c:

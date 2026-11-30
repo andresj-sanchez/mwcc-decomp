@@ -60,3 +60,6 @@ src/msl/setjmp_x86.c
 src/runtime/LongLongx86.c
 src/runtime/stackall.c
 src/msl/extras.c
+src/msl/ansifp_x86.c
+src/msl/qsort_g.c
+src/runtime/NMWException.cpp
