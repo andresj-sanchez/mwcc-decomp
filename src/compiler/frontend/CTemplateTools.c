@@ -2733,12 +2733,8 @@ TemplClassInst* CTemplTool_GetTemplClassInst(TypeClass* tclass) {
 #if MWCCPSP
 // 0x4AF260: the class being defined, if it is a class template
 TemplClass* func_004AF260(void) {
-    TypeClass* tclass;
-
     if (cscope_currentclass && (cscope_currentclass->flags & CLASS_IS_TEMPL)) {
-        tclass = cscope_currentclass;
-        CError_ASSERT(118, !tclass || (tclass->flags & CLASS_IS_TEMPL));
-        return TEMPL_CLASS(tclass);
+        return CTemplTool_GetTemplClass(cscope_currentclass);
     }
     return NULL;
 }
