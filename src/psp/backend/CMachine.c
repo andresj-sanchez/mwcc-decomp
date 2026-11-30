@@ -294,9 +294,14 @@ SInt16 func_00464E20(Object* obj) {
         align = (align <= 16) ? 16 : align;
     }
     if (type->size > 4) {
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
         if (align <= ((copts.mips_isa >= 3) ? 8 : 4)) {
             align = (copts.mips_isa >= 3) ? 8 : 4;
         }
+#else
+        align =
+            (align <= ((copts.mips_isa >= 3) ? 8 : 4)) ? ((copts.mips_isa >= 3) ? 8 : 4) : align;
+#endif
     }
     if (type->size == 4) {
         align = (align < 4) ? 4 : align;
@@ -1499,7 +1504,14 @@ static Type* CMach_ClassSingleFloat(TypeClass* tclass) {
             return NULL;
         }
         for (base = tclass->bases; base; base = base->next) {
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
             if (base->base->ivars && base->base->ivars->access < 3) {
+#else
+        if (base->base->ivars &&
+            (base->base->ivars->access == ACCESSPUBLIC ||
+             base->base->ivars->access == ACCESSPRIVATE ||
+             base->base->ivars->access == ACCESSPROTECTED)) {
+#endif
                 return NULL;
             }
         }
