@@ -2652,7 +2652,7 @@ TemplClassInst* CTemplTool_TemplClassInstFromHeader(void* header) {
 // 3.0.1: the template of a class template instance, checked (0x4AF4D0; the
 // exe reaches it through a template header embedded in TemplClass)
 #if MWCCPS2_TEMPL_HEADERS
-inline static TemplClassInst* CTemplTool_GetTemplClassInst_inl(TypeClass* tclass) {
+inline static TemplClassInst* CTemplTool_GetTemplClassInst_inl(const TypeClass* tclass) {
     if (!tclass) {
         return NULL;
     }
