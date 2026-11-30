@@ -4912,6 +4912,8 @@
    "off",
    "-enum",
    "min",
+   "-strings",
+   "noreadonly",
    "-DMWCCPS2=1",
    "-DMWCCPS2_BUILD=198",
    "-DVERSION=4",

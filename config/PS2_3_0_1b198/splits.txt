@@ -456,7 +456,7 @@ src/compiler/driver/OptimizerHelpers.c:
 	.data start:0x005DD900 end:0x005DDBAC
 	.bss start:0x005FD870 end:0x005FD877
 # Provisional compiler and linker option setup; four original entries.
-src/driver/CompilerSetupOptions.c:
+src/psp/driver/CompilerSetupOptions-ps2.c:
     .text start:0x00412770 end:0x00412BA0
     .data start:0x005DDBAC end:0x005DDC90
 # Shared C warning option flags and display, 0x412BA0–0x413046 from original functions
