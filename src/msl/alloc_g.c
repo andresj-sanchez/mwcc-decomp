@@ -1,4 +1,4 @@
-#if defined(MWCCPS2_BUILD) && MWCCPS2_BUILD >= 198
+#if defined(__MWERKS__) && defined(MWCCPS2_BUILD) && MWCCPS2_BUILD >= 198
 #include "ansi_prefix.Win32.h"
 #include <alloc.c>
 #else
