@@ -832,17 +832,22 @@ static inline VarRecord* FindVar(Object* object, Boolean allowRegister) {
     return var;
 }
 
+//! @matching_workaround locals for the node and for the test choose the registers; tried: the test in place, an inline function for it, the result of that function in a local, no local for the node
 void IRO_FindAllVars(void) {
     IROLinear* linear;
     Object* obj;
+    ENode* node;
+    Boolean isVar;
 
+    linear = IRO_FirstLinear;
     IRO_NumVars = 0;
     IRO_FirstVar = IRO_LastVar = NULL;
 
-    for (linear = IRO_FirstLinear; linear; linear = linear->next) {
-        if (IS_LINEAR_ENODE(linear, EOBJREF)) {
-            obj = linear->u.node->data.objref;
-            if (obj->datatype == DLOCAL || obj->datatype == DDATA || obj->datatype == DABSOLUTE) {
+    for (; linear; linear = linear->next) {
+        if (linear->type == IROLinearOperand && ENODE_IS((node = linear->u.node), EOBJREF)) {
+            obj = node->data.objref;
+            isVar = obj->datatype == DLOCAL || Inline_IsObjectData(obj);
+            if (isVar) {
                 FindVar(obj, (linear->flags & IROLF_Ind) != 0);
             } else {
                 obj->varptr = NULL;
