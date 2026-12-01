@@ -468,7 +468,7 @@ void func_00569AC0(BitVector* bv, IROLinear* nd) {
     if (nd->type == IROLinearOp1Arg && nd->nodetype == EINDIRECT && (nd->flags & IROLF_Assigned)) {
 #endif
         size = nd->rtype->size;
-        if (size > 0x400) {
+        if (nd->rtype->size > 0x400) {
             size = 0x400;
         }
         table = IRO_SizeKills;
