@@ -1170,7 +1170,11 @@ void func_00534F60(DwType* rec, DwTypeDesc* desc) {
                         fund = 3;
                         break;
                     case IT_WCHAR_T:
+#if MWCCPS2
                         fund = 6;
+#else
+                        fund = 8;
+#endif
                         break;
                     case IT_SHORT:
                         fund = 5;
@@ -1208,12 +1212,24 @@ void func_00534F60(DwType* rec, DwTypeDesc* desc) {
                     case IT_LONGDOUBLE:
                         fund = 0xF;
                         break;
+#if MWCCPS2
                     case IT_17:
                         fund = 0xA408;
                         break;
                     case IT_18:
                         fund = 0xA510;
                         break;
+#else
+                    case IT_VEC2X32FLOAT:
+                        fund = 0xA408;
+                        break;
+                    case IT_18:
+                        fund = 0xA510;
+                        break;
+                    case IT_17:
+                        fund = 0xE;
+                        break;
+#endif
                     default:
                         CError_FATAL(337);
                         break;
