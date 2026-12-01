@@ -1170,7 +1170,8 @@ NameSpaceObjectList* CClass_MemberObject(TypeClass* tclass, HashNameNode* name) 
 NameSpaceObjectList* CClass_Constructor(TypeClass* tclass) {
     NameSpaceObjectList* nsol;
 
-    if ((nsol = CScope_FindName(tclass->nspace, constructor_name_node)) &&
+    nsol = CScope_FindName(tclass->nspace, constructor_name_node);
+    if (nsol != NULL &&
         nsol->object->otype == OT_OBJECT &&
         IS_TYPE_FUNC(OBJECT(nsol->object)->type)) {
         return nsol;
@@ -1206,7 +1207,7 @@ Boolean func_00503C90(TypeClass* tclass) {
     NameSpaceObjectList* nsol;
     ObjMemberVar* ivar;
 
-    if (tclass->vtable || tclass->bases) {
+    if (tclass->vtable != NULL || tclass->bases != NULL) {
         return FALSE;
     }
     for (nsol = CClass_Constructor(tclass); nsol; nsol = nsol->next) {
