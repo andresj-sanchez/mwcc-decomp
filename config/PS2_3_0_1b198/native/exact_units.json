@@ -3047,7 +3047,9 @@
    "-Isrc/driver",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
@@ -7163,7 +7165,9 @@
    "-I$LIB/msl/win32sdk",
    "-I$LIB/msl/win32sdk/sys",
    "-Iinclude/msl/win32",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "noreadonly"
   ]
  },
  {
