@@ -3,6 +3,7 @@
 #include "driver/DropInCompilerLinker.h"
 #include "driver/Files.h"
 #if MWCCPSP
+#include "driver/PluginSpecs.h"
 #include <stdlib.h>
 #endif
 #include <string.h>
@@ -22,9 +23,6 @@ static CWCompilerLinkerContext* GetContext(CWPluginContext context) {
 }
 
 #if MWCCPSP
-SInt32 func_00424690(CWPluginContext context);
-int func_00415710(CWPluginContext context, const OSSpec* spec, void* pluginspec);
-int func_00415730(CWPluginContext context, const void* pluginspec, OSSpec* spec);
 // CWObjectData.dependencies entries: the plugin's (API 2 path) and the
 // shell's (OSSpec)
 typedef struct PluginDependencyInfo {

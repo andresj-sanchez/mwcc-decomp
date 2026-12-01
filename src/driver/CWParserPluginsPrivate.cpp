@@ -3,6 +3,9 @@
 #include "driver/CWPlugins.h"
 #include "driver/CWPluginsPrivate.h"
 #include "driver/Files.h"
+#if MWCCPSP
+#include "driver/PluginSpecs.h"
+#endif
 
 extern "C" {
 
@@ -152,8 +155,6 @@ CW_CALLBACK CWParserSetNamedPreferences(
 }
 
 #if MWCCPSP
-extern "C" int func_00415730(CWPluginContext context, const void* pluginspec, OSSpec* spec);
-
 // CWNewAccessPathInfo as an API 2 plugin passes it, and as the shell takes it
 struct PluginNewAccessPathInfo2 {
     char pathSpec[0x104];

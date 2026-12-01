@@ -522,13 +522,11 @@ src/msl/file_pos_g.c:
 	.text start:0x004153D0 end:0x00415648
 	.bss start:0x005FE4B8 end:0x005FE7B8
 
-# CWPluginsPrivate x38
+# CWPluginsPrivate x38, then the five record conversions its callbacks use (0x4163E0..0x416728): template instances in the
+# Wii compiler, here in the reverse of the order the callbacks first use them, as the host compiler emits instances
+# at the end of a unit.
 src/driver/CWPluginsPrivate.cpp:
-	.text start:0x00415650 end:0x004163DF
-# Five template specializations for IDE <-> native CW plugin file/message records.
-# Called by CWReportMessage/CWFindAndLoadFile and recovered from Wii-side templates.
-src/driver/CWPluginConversions.cpp:
-	.text start:0x004163E0 end:0x00416730
+	.text start:0x00415650 end:0x00416730
 # CLIO x36
 # Final CLStyledMessageDispatch at 0x4181D0, directly called by UCBReportMessage
 # and other callback entrypoints (original E8 xrefs), with its final return

@@ -98,3 +98,4 @@ src/compiler/optimizer/IroDump.c
 src/driver/Help.c
 src/runtime/setupargs.c
 src/driver/CLLicenses.c
+src/driver/CWPluginsPrivate.cpp
