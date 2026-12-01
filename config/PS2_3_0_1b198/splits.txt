@@ -1274,6 +1274,7 @@ src/psp/optimizer/IroLoopInvariants.c:
 # IroLoopReversal: seven PE-called starts; Wii CodeView pairing to separate loop reversal object
 src/psp/optimizer/IroLoopReversal.c:
 	.text start:0x005ABEB0 end:0x005AC5F0
+	.data start:0x005EFAEB end:0x005F00B6
 # IroLifetime: seven PE-called starts; Wii pairing assigns 0x5AC5F0 and trailing code through 0x5AE2C8
 src/compiler/optimizer/IroLifetime.c:
 	.text start:0x005AC5F0 end:0x005AE2D0

@@ -5136,7 +5136,9 @@
    "-Isrc/psp/optimizer",
    "-Iinclude",
    "-i-",
-   "-Iinclude/libc"
+   "-Iinclude/libc",
+   "-strings",
+   "pool,noreadonly"
   ]
  },
  {
