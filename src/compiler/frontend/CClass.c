@@ -833,7 +833,11 @@ UInt8 CClass_GetOverrideKind(TypeFunc* a, TypeFunc* b, Boolean errorflag) {
 Boolean CClass_IsEmpty(TypeClass* tclass) {
     ClassList* base;
 
+#if MWCCPSP
+    if (tclass->ivars != NULL) {
+#else
     if (tclass->ivars) {
+#endif
         return FALSE;
     }
 
@@ -855,8 +859,14 @@ Object* CClass_DefaultConstructor(TypeClass* tclass) {
     Object* object;
 
     for (nsol = CScope_FindName(tclass->nspace, constructor_name_node); nsol; nsol = nsol->next) {
+#if MWCCPSP
+        if ((object = OBJECT(nsol->object))->otype == OT_OBJECT &&
+            IS_TYPE_FUNC(object->type) &&
+            !(TYPE_FUNC(object->type)->flags & FUNC_IS_TEMPL)) {
+#else
         object = OBJECT(nsol->object);
         if (object->otype == OT_OBJECT && IS_TYPE_FUNC(object->type)) {
+#endif
             if ((tclass->flags & CLASS_HAS_VBASES) && !tclass->sominfo) {
                 if (TYPE_FUNC(object->type)->args->next &&
                     !TYPE_FUNC(object->type)->args->next->next) {
@@ -1073,8 +1083,12 @@ Object* CClass_AssignmentOperator(TypeClass* tclass) {
     FuncArg* args;
 
     for (nsol = CScope_FindName(tclass->nspace, asop_name_node); nsol; nsol = nsol->next) {
+#if MWCCPSP
+        if ((object = OBJECT(nsol->object))->otype == OT_OBJECT &&
+#else
         object = OBJECT(nsol->object);
         if (object->otype == OT_OBJECT &&
+#endif
             IS_TYPE_FUNC(object->type) &&
 #if MWCCPSP
             // 3.0.1 (0x503F10): a function template is not the assignment operator
@@ -1121,8 +1135,14 @@ Object* CClass_CopyConstructor(TypeClass* tclass) {
     }
 
     for (nsol = CScope_FindName(tclass->nspace, constructor_name_node); nsol; nsol = nsol->next) {
+#if MWCCPSP
+        if ((object = OBJECT(nsol->object))->otype == OT_OBJECT &&
+            IS_TYPE_FUNC(object->type) &&
+            !(TYPE_FUNC(object->type)->flags & FUNC_IS_TEMPL)) {
+#else
         object = OBJECT(nsol->object);
         if (object->otype == OT_OBJECT && IS_TYPE_FUNC(object->type)) {
+#endif
 #if MWCCPSP
             CError_ASSERT(628, args = TYPE_FUNC(object->type)->args);
 #else
@@ -1142,7 +1162,11 @@ Object* CClass_CopyConstructor(TypeClass* tclass) {
 
             if (args &&
                 args != &elipsis &&
+#if MWCCPSP
+                (!args->next || args->next->dexpr || args->next->is_deferred) &&
+#else
                 (!args->next || args->next->dexpr) &&
+#endif
                 IS_TYPE_REFERENCE(args->type) &&
                 TPTR_TARGET(args->type) == TYPE(tclass)) {
                 return object;
@@ -1182,11 +1206,20 @@ NameSpaceObjectList* CClass_Constructor(TypeClass* tclass) {
 
 Object* CClass_Destructor(TypeClass* tclass) {
     NameSpaceObjectList* nsol;
+#if MWCCPSP
+    Object* object;
+#endif
 
     for (nsol = CScope_FindName(tclass->nspace, destructor_name_node); nsol; nsol = nsol->next) {
+#if MWCCPSP
+        if ((object = OBJECT(nsol->object))->otype == OT_OBJECT && IS_TYPE_FUNC(object->type)) {
+            return object;
+        }
+#else
         if (nsol->object->otype == OT_OBJECT && IS_TYPE_FUNC(OBJECT(nsol->object)->type)) {
             return OBJECT(nsol->object);
         }
+#endif
     }
 
     return NULL;
@@ -1321,10 +1354,12 @@ Boolean CClass_IsTrivialCopyClass(TypeClass* tclass) {
 
 Boolean CClass_IsTrivialCopyAssignClass(TypeClass* tclass) {
     Object* object;
+#if MWCCPSP
+    ClassList* base;
+#endif
     ObjMemberVar* ivar;
     Type* type;
 #if MWCCPSP
-    ClassList* base;
 
     // 3.0.1: virtual bases rule it out; ordinary bases need only be
     // trivial themselves
@@ -1624,17 +1659,31 @@ BClassList* CClass_GetBasePath(
 Boolean CClass_IsBaseClass(
     TypeClass* a, TypeClass* b, short* founddepth, Boolean pathcheckflag, Boolean ambigerrorflag
 ) {
+#if !MWCCPSP
     BClassList* path;
+#endif
     short depth;
     Boolean isambigbase;
 
+#if MWCCPSP
+    if (CClass_GetBasePath(a, b, &depth, &isambigbase)) {
+#else
     if ((path = CClass_GetBasePath(a, b, &depth, &isambigbase))) {
+#endif
         if (isambigbase && ambigerrorflag) {
+#if MWCCPSP
+            CError_Error(322, a, 0, b, 0);
+#else
             CError_Error(ERR_AMBIGUOUS_ACCESS_CLASS_STRUCT_UNION_MEMBER);
+#endif
         }
 
         if (pathcheckflag) {
+#if MWCCPSP
+            func_00500ED0(NULL, a, b, ACCESSPUBLIC, NULL, NULL);
+#else
             CClass_CheckPathAccess(path, NULL, ACCESSPUBLIC);
+#endif
         }
 
         if (founddepth) {
