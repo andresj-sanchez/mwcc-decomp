@@ -2046,7 +2046,11 @@ Boolean func_00576350(CLabel* label, IRONode** node, IRONode** prevNode) {
     IRONode* iter;
 
     prev = IRO_FirstNode;
-    iter = prev ? prev->nextnode : NULL;
+    if (prev) {
+        iter = prev->nextnode;
+    } else {
+        iter = NULL;
+    }
     while (iter) {
         if (iter->first->type == IROLinearLabel && iter->first->u.label.label == label) {
             *node = iter;
