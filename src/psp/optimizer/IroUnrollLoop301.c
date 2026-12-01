@@ -37,11 +37,9 @@
 #define UNROLL_FILE "IroUnrollLoop.c"
 
 // IroLoop.c (3.0.1)
-extern IRONaturalLoop* IRO_FindLoopHeaders301(void); // FindLoopHeaders, 0x589B20
 extern IROLinear* func_00588A10(
     IRONaturalLoop* loop, IROLoopInd301* ind
 ); // the induction's start value
-extern void func_00589A80(IRONaturalLoop* loops); // free the loop records
 extern Boolean func_00584670(IRONaturalLoop* loop, Boolean withConds); // trip count
 extern void func_00588880(IROLinear* nd, Boolean isFirst, void* arg);
 // IroUtil.c / IroType.c / others (3.0.1)

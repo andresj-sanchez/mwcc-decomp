@@ -4816,38 +4816,6 @@ void func_00589B10(IRONaturalLoop** loops) {}
 void func_00589B10(IRONaturalLoop** loops) {}
 #endif
 
-extern Boolean func_005922C0(IRONaturalLoop* loop); // IroLoopInvariants.c
-
-// 0x593F60: hoist the invariant assignments of every loop
-Boolean IRO_PullOutInvariantAssignments(void) {
-    IRONaturalLoop* loops;
-    IRONaturalLoop* loop;
-    Boolean changed;
-
-    loops = FindLoopHeaders();
-    func_00589B10(&loops);
-    changed = FALSE;
-    for (loop = loops; loop; loop = loop->next) {
-        ComputeLoopBody(loop);
-#if MWCC_CORE == MWCC_CORE_B52
-        IRO_Dump(
-            "IRO_PullOutInvariantAssignments:transforming loop with header %d\n",
-            loop->header->index
-        );
-#else
-        IRO_Dump(
-            "IRO_PullOutInvariantAssignments:transforming loop with header %d\n",
-            loop->header->index
-        );
-#endif
-        IRO_DumpBits("Loop includes: ", loop->nodes);
-        changed |= func_005922C0(loop);
-        IRO_UpdateFlagsOnInts(IRO_FirstLinear);
-    }
-    func_00589A80(loops);
-    IRO_CheckForUserBreak();
-    return changed;
-}
 Boolean data_00625FD5; // the lifetimes (VarRecord +8) are computed (IroEmptyLoop301.c)
 // --- 3.0.1 address expression regrouping ---------------------------------------
 

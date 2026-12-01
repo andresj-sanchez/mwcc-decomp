@@ -73,6 +73,30 @@ static inline UInt16 Dequeue(IRONodeQueue* q) {
 }
 #line 63 "IroLoopInvariants.c"
 
+// 0x593F60: hoist the invariant assignments of every loop
+Boolean IRO_PullOutInvariantAssignments(void) {
+    IRONaturalLoop* loops;
+    IRONaturalLoop* loop;
+    Boolean changed;
+
+    loops = IRO_FindLoopHeaders301();
+    func_00589B10(&loops);
+    changed = FALSE;
+    for (loop = loops; loop; loop = loop->next) {
+        ComputeLoopBody(loop);
+        IRO_Dump(
+            "IRO_PullOutInvariantAssignments:transforming loop with header %d\n",
+            loop->header->index
+        );
+        IRO_DumpBits("Loop includes: ", loop->nodes);
+        changed |= func_005922C0(loop);
+        IRO_UpdateFlagsOnInts(IRO_FirstLinear);
+    }
+    func_00589A80(loops);
+    IRO_CheckForUserBreak();
+    return changed;
+}
+
 // an assignment (not a modify op) of a non-volatile value
 static inline Boolean IsPlainAssignment(IROLinear* nd) {
     return IRO_IsAssignment(nd) &&
