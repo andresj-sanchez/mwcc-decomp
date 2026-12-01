@@ -1215,8 +1215,8 @@ static IRONaturalLoop* FindLoopHeaders(void) {
 }
 
 void IRO_AddLoopPreds(IRONode* fnode, BitVector* bv) {
-    UInt16 i;
     IRONode* pred;
+    UInt16 i;
 
     for (i = 0; i < fnode->numpred; i++) {
         pred = IRO_NodeTable[fnode->pred[i]];
