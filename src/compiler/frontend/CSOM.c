@@ -875,8 +875,12 @@ static void CSOM_GenerateOverrideProcs(SOMGenerator* gen, TypeClass* tclass) {
     char* buf;
 
     if (gen->overrideProcsCount) {
+#if MWCC_CORE == MWCC_CORE_B52
         size = gen->overrideProcsCount;
         size *= 4;
+#else
+        size = gen->overrideProcsCount * 4;
+#endif
         object = CSOM_MakeObject(tclass->classname->name, "OverrideProcs", size);
         object->sclass = TK_STATIC;
 
