@@ -1321,7 +1321,7 @@ src/psp/optimizer/IroStrengthReduction.c:
 	.text start:0x005B4FE0 end:0x005B6A60
 # IroDependenceAnalysis: thirteen PE-call or pointer-backed entries; 0x5B6BAA is interior
 src/psp/optimizer/IroDependenceAnalysis.c:
-	.text start:0x005B6A60 end:0x005B87BC
+	.text start:0x005B6A60 end:0x005B943C
 
 # CW 9.2 MSL printf formatter: parse_format through sprintf, original call-backed entries.
 # Owns its 0x2D8-byte switch tables in .rdata at 0x5BB430..0x5BB708 (filling the gap between
