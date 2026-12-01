@@ -154,7 +154,7 @@ static const char* Plugin_GetDisplayName(Plugin* pl) {
 #undef OS_B52_SHIFT
 #define OS_B52_SHIFT (-1)
 #endif
-const char* Plugin_GetDropInName(Plugin* pl) {
+const char* Plugin_GetDropInName(const Plugin* pl) {
     const char* name;
 #if MWCCPSP
     OS_ASSERT(262, pl);
@@ -241,7 +241,7 @@ char* Plugin_GetVersionInfoASCII(Plugin* pl) {
     }
 }
 
-DropInFlags* Plugin_GetDropInFlags(Plugin* pl) {
+DropInFlags* Plugin_GetDropInFlags(const Plugin* pl) {
     static DropInFlags retdf;
     const DropInFlags* df;
     SInt32 dfsize;
