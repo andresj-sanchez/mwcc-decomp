@@ -519,7 +519,7 @@ next_linear:
 void IRO_ComputeDom(void) {
     BitVector* bv;
     IRONode* node;
-    int repeat;
+    Boolean repeat;
     UInt16 i;
 
     for (node = IRO_FirstNode; node; node = node->nextnode) {
