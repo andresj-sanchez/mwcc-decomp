@@ -89,7 +89,9 @@ class Resolver:
         return int(m.group(1), 16) if m else None
 
     def original_address(self, name, symbols, unit=None):
-        if self.amap is None or (unit and f"{unit}/{name}" in symbols) or name in symbols:
+        base = re.sub(r"\$\d+$", "", name)
+        own = unit and (f"{unit}/{name}" in symbols or f"{unit}/{base}" in symbols)
+        if self.amap is None or own or name in symbols:
             return self._plain(name, symbols, unit)
         a = self._plain(name, symbols, unit)
         return self.amap(a) if a is not None else None
