@@ -196,7 +196,7 @@ Boolean IRO_LoopIsReversible(IRONaturalLoop* loop) {
     int count;
     Boolean passes = TRUE;
 
-    IRO_BuildInOutLists(loop, FALSE, &count);
+    IRO_BuildInOutLists(loop, NULL, &count);
     if (count <= 0) {
         IRO_Dump("LoadsAndStoresPass:No because loop body is empty\n");
         passes = FALSE;
