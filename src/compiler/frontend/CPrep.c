@@ -4118,9 +4118,7 @@ gotResult:
         AppendGListByte(&mlist, quote);
         start = p;
         for (;;) {
-            c = *p;
-            p++;
-            if (!c) {
+            if (!(c = *p++)) {
 unterminated:
                 if (quote == '"') {
                     CPrep_Error(ERR_ILLEGAL_STRING_CONSTANT);
@@ -6787,7 +6785,7 @@ all_done:
         short t;
         short len;
         char buf[256];
-        char* path;
+        CPrepFileInfo* file;
 
         cprep_hasprepline = TRUE;
         if (!notendofline()) {
@@ -6827,9 +6825,9 @@ all_done:
         }
         buf[len] = 0;
 
-        path = filestack[filesp]->nameNode ? filestack[filesp]->nameNode
-                                           : CTool_GetPathName(&filestack[filesp]->textfile, NULL);
-        filestack[filesp]->nameNode = path;
+        file = filestack[filesp];
+        filestack[filesp]->nameNode =
+            file->nameNode ? file->nameNode : CTool_GetPathName(&file->textfile, NULL);
         COS_FileMakeSpec(&filestack[filesp]->textfile, buf);
         goendofline();
 
