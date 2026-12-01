@@ -822,12 +822,13 @@ static IRONode* GuardHeuristic(IRONode* node, RCTable* tbl, IRONode** other) {
 // b210 0x598970: collect the variables an expression uses
 static void GuardCollectVars(IROLinear* linear, Boolean isEntry, BitVector* used) {
     Object* obj;
+    VarRecord* var;
 
     if (isEntry &&
         (obj = IRO_IsVariable(linear)) &&
         (!(linear->flags & IROLF_Assigned) || (linear->flags & IROLF_Used)) &&
-        obj->varptr) {
-        Bv_SetBit(obj->varptr->index, used);
+        (var = obj->varptr)) {
+        Bv_SetBit(var->index, used);
     }
 }
 
