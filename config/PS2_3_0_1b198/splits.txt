@@ -897,12 +897,15 @@ src/compiler/backend/ExprPreparation.c:
 # Original Ghidra identifies no independent callable body at those case labels.
 src/compiler/frontend/CTemplateTools.c:
 	.text start:0x004B4DD0 end:0x004BB05B
-# E8-called Peephole diagnostics at 0x4BB060/70 and debug hooks through
-# 0x4BB0D0, followed by the PCode optimization pipeline and its helper calls
-# 0x4BB0E0, 0x4BB180, 0x4BB2A0, 0x4BB370 and 0x4BB420; padded source
-# boundary 0x4BB05B-60 follows CTemplateTools and ends at 0x4BB600.
+# E8-called listing diagnostics at 0x4BB060/70 and debug hooks through 0x4BB0D0, all empty or constant; padded source
+# boundary 0x4BB05B-60 follows CTemplateTools. Build 210 has the eight after Peephole.c's functions (0x4BBC70 to
+# 0x4BBCE0), so they are an object of their own. The name is provisional: the GameCube compiler's PCodeListing.c has the
+# listing functions.
+src/psp/backend/PCodeListing.c:
+	.text start:0x004BB060 end:0x004BB0E0
+# The PCode optimization pipeline and its helper calls 0x4BB0E0, 0x4BB180, 0x4BB2A0, 0x4BB370 and 0x4BB420.
 src/psp/backend/Peephole.c:
-	.text start:0x004BB060 end:0x004BBA30
+	.text start:0x004BB0E0 end:0x004BBA30
 # Value numbering and alias tracking; provisional gap between Peephole and coalescing.
 src/compiler/optimizer/ValueNumbering.c:
 	.text start:0x004BBA30 end:0x004BE010

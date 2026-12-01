@@ -102,3 +102,4 @@ src/driver/CWPluginsPrivate.cpp
 src/driver/LowMem.c
 src/psp/backend/VReg.c
 src/psp/optimizer/IroLoopReversal.c
+src/psp/backend/PCodeListing.c

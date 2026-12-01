@@ -5303,29 +5303,6 @@
   ]
  },
  {
-  "path": "src/psp/empty.c",
-  "host": "cw92",
-  "args": [
-   "-O4,p",
-   "-inline",
-   "auto",
-   "-sym",
-   "off",
-   "-Cpp_exceptions",
-   "off",
-   "-enum",
-   "min",
-   "-DMWCCPS2=1",
-   "-DMWCCPS2_BUILD=198",
-   "-DVERSION=4",
-   "-DMWCCPSP=1",
-   "-Isrc/psp",
-   "-Iinclude",
-   "-i-",
-   "-Iinclude/libc"
-  ]
- },
- {
   "path": "src/psp/frontend/FEInterface.c",
   "host": "cw92",
   "args": [
@@ -6529,6 +6506,29 @@
    "-Iinclude/libc",
    "-strings",
    "pool,noreadonly"
+  ]
+ },
+ {
+  "path": "src/psp/backend/PCodeListing.c",
+  "host": "cw92",
+  "args": [
+   "-O4,p",
+   "-inline",
+   "auto",
+   "-sym",
+   "off",
+   "-Cpp_exceptions",
+   "off",
+   "-enum",
+   "min",
+   "-DMWCCPS2=1",
+   "-DMWCCPS2_BUILD=198",
+   "-DVERSION=4",
+   "-DMWCCPSP=1",
+   "-Isrc/psp/backend",
+   "-Iinclude",
+   "-i-",
+   "-Iinclude/libc"
   ]
  },
  {

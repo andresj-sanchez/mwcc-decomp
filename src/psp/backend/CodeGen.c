@@ -4953,8 +4953,3 @@ void CodeGen_ParsePragma(HashNameNode* name) {
 // 0x4A16C0: the IR listing (empty in the release compiler)
 void func_004A16C0(Statement* stmts, char* name, char* title) {}
 #endif
-
-// 0x4AFFF0: the pcode listing (empty in the release compiler)
-#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
-void BE_DumpPCode(char* name, char* title) {}
-#endif

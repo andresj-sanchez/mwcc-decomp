@@ -202,6 +202,7 @@ src/psp/backend/Operands.c	psp		src/psp/backend
 src/psp/backend/PCode.c	psp		src/psp/backend
 src/psp/backend/PCodeInfo.c	psp		src/psp/backend
 src/psp/backend/PCodeUtilities.c	psp		src/psp/backend
+src/psp/backend/PCodeListing.c	psp		src/psp/backend
 src/psp/backend/Peephole.c	psp		src/psp/backend
 src/psp/backend/RegClasses.c	psp		src/psp/backend
 src/psp/backend/RegisterInfo.c	psp		src/psp/backend
