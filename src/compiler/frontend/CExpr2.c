@@ -4245,6 +4245,26 @@ extern ENode* func_004E2210(
     TypeClass* tclass, TypeClass* memberclass, Object* func, Boolean qualified
 ); // SOM method reference
 
+#if MWCCPS2
+ENode* ps2_CExpr_FuncCall_533660(
+    TypeClass* tclass,
+    ENode* objexpr,
+    Object* func,
+    NameSpaceObjectList* list,
+    ENodeList* args,
+    Boolean checkAccess
+) {
+    EObjAccess acc;
+
+    memclrw(&acc, sizeof(EObjAccess));
+    acc.list = list;
+    acc.expr = objexpr;
+    acc.tclass = tclass;
+    acc.memberclass = tclass;
+    return CExpr_GenericFuncCall301(&acc, func, args, FALSE, checkAccess);
+}
+#endif
+
 // 0x524910: a call of `func` (or of the function an overload match picks
 // from the access's list): `this` argument, access checks, promotion
 ENode* CExpr_GenericFuncCall301(

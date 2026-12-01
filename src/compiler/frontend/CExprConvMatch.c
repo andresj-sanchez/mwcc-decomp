@@ -3532,9 +3532,6 @@ ENode* func_00535E10(ENode* funcexpr, ENodeList* args) {
 // b210 (3.0.1): CondOperatorMatch (0x545EE0) and OperatorMatch (0x544CF0)
 // call b210's 3.0.1 builtin matchers, operand matcher and overload
 // resolution; this file still has those in their 2.4.7 forms.
-extern ENode* ps2_CExpr_FuncCall_533660(
-    void* a, void* b, Object* func, void* c, ENodeList* args, Boolean d
-);
 extern ENode* CExpr_GenericFuncCall301(
     EObjAccess* acc, Object* func, ENodeList* args, Boolean a, Boolean checkAccess
 );
