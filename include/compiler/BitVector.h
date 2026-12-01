@@ -85,8 +85,8 @@ HEADER_INLINE void Bv_SetBit(UInt32 bit, BitVector* bv) {
 }
 
 #if MWCCPSP && !MWCC_CORE
-static inline Boolean Bv_IsBitSet(UInt32 bit, BitVector* bv) {
-    return ((UInt32)(bit >> 5) < bv->size) && (bv->data[bit >> 5] & (1 << (bit & 31)));
+HEADER_INLINE Boolean Bv_IsBitSet(UInt32 bit, BitVector* bv) {
+    return (bit / 32) < bv->size && (bv->data[bit / 32] & (1 << (bit & 31)));
 }
 #else
 #define Bv_IsBitSet(_bit, _bv) \
