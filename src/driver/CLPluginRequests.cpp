@@ -45,20 +45,23 @@ ShellHandleEntry* ShellHandles_Add(
     Boolean keep,
     Boolean hasMacHandle
 ) {
-    shellContextType* sc = static_cast<shellContextType*>(context->shellContext);
     ShellHandleEntry* entry;
+    shellContextType* sc;
+    UInt32 key;
     UInt32 hash;
 
+    sc = static_cast<shellContextType*>(context->shellContext);
     if (!ptr) {
         return NULL;
     }
+    key = (UInt32)ptr;
     entry = static_cast<ShellHandleEntry*>(xmalloc(NULL, sizeof(ShellHandleEntry)));
     entry->isHandle = isHandle;
     entry->keep = keep;
     entry->hasMacHandle = hasMacHandle;
     entry->keep2 = keep2;
     entry->ptr = ptr;
-    hash = ShellHandleHash(ptr, isHandle);
+    hash = ShellHandleHash(key, isHandle);
     entry->next = sc->handles[hash];
     sc->handles[hash] = entry;
     return entry;
@@ -82,22 +85,27 @@ ShellHandleEntry* ShellHandles_Find(CWPluginContext context, void* ptr, Boolean 
 
 // 0x41AB70
 void ShellHandles_Remove(CWPluginContext context, void* ptr, Boolean isHandle) {
-    shellContextType* sc = static_cast<shellContextType*>(context->shellContext);
     ShellHandleEntry* entry;
     ShellHandleEntry* prev;
+    shellContextType* sc;
+    UInt32 key;
     UInt32 hash;
+    ShellHandleEntry** buckets;
 
+    sc = static_cast<shellContextType*>(context->shellContext);
     if (!ptr) {
         return;
     }
-    hash = ShellHandleHash(ptr, isHandle);
+    key = (UInt32)ptr;
+    hash = ShellHandleHash(key, isHandle);
+    buckets = sc->handles;
     prev = NULL;
-    for (entry = sc->handles[hash]; entry; entry = entry->next) {
-        if (entry->isHandle == isHandle && ptr == entry->ptr) {
+    for (entry = buckets[hash]; entry; entry = entry->next) {
+        if (entry->isHandle == isHandle && entry->ptr == ptr) {
             if (prev) {
                 prev->next = entry->next;
             } else {
-                sc->handles[hash] = entry->next;
+                buckets[hash] = entry->next;
             }
             xfree(entry);
             return;
