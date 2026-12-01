@@ -1249,7 +1249,7 @@ int LinkProject(void) {
         return Result_Failed;
     }
 
-    if (gTarg->preLinker &&
+    if (gTarg->preLinker != NULL &&
         optsLinker.callPreLinker &&
         optsCmdLine.state == OptsCmdLineState_CompileAndLink) {
         SInt32 subStart;
@@ -1274,13 +1274,16 @@ int LinkProject(void) {
         }
     }
 
-    if (gTarg->linker &&
+    if (gTarg->linker != NULL &&
         optsLinker.callLinker &&
         optsCmdLine.state == OptsCmdLineState_CompileAndLink) {
         SInt32 subStart;
         SInt32 subEnd;
 
         subStart = OS_GetMilliseconds();
+#if MWCCPSP
+        InitializeIncludeCache();
+#endif
         if (gTarg->linkerDropinFlags & isExecutableTool) {
             if (!ExecuteLinker(gTarg->linker, gTarg->linkerDropinFlags, NULL, NULL, NULL)) {
                 return Result_Failed;
@@ -1290,6 +1293,9 @@ int LinkProject(void) {
                 return CheckForUserBreak() ? Result_Cancelled : Result_Failed;
             }
         }
+#if MWCCPSP
+        CleanupIncludeCache();
+#endif
         subEnd = OS_GetMilliseconds();
 
         if (optsCmdLine.timeWorking) {
@@ -1297,7 +1303,7 @@ int LinkProject(void) {
         }
     }
 
-    if (gTarg->postLinker &&
+    if (gTarg->postLinker != NULL &&
         optsLinker.callPostLinker &&
         optsCmdLine.state == OptsCmdLineState_CompileAndLink) {
         SInt32 subStart;
@@ -1345,7 +1351,8 @@ int LinkProject(void) {
             if (optsCmdLine.verbose > 1) {
                 CLReport(CLStr19, OS_SpecToString(&outfile, STSbuf, sizeof(STSbuf)));
             }
-            OS_Delete(&outfile);
+            OS_OSSpec_To_FSSpec(&outfile, &fss);
+            FSpDelete(&fss);
 #else
             if (optsCmdLine.verbose > 1) {
                 OS_FSSpec_To_OSSpec(&fss, &outfile);
