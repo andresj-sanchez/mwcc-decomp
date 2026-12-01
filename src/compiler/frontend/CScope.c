@@ -971,10 +971,18 @@ static BClassList* CScope_RecFindClassMember(NameResult* result, TypeClass* tcla
 
     if ((list = CScope_FindName(tclass->nspace, cscope_name))) {
         if (cscope_foundclass) {
+#if MWCCPSP
+            if (CClass_ClassDominates(cscope_mostderived, cscope_foundclass, tclass)) {
+#else
             if (CClass_ClassDominates(cscope_foundclass, tclass)) {
+#endif
                 return NULL;
             }
+#if MWCCPSP
+            if (CClass_ClassDominates(cscope_mostderived, tclass, cscope_foundclass)) {
+#else
             if (CClass_ClassDominates(tclass, cscope_foundclass)) {
+#endif
                 cscope_foundclass = NULL;
             }
         }
