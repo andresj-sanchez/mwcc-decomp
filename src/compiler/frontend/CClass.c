@@ -2074,7 +2074,7 @@ typedef struct BaseOffsetList {
 static BaseOffsetList* CClass_CollectBaseOffsets(
     BaseOffsetList* list,
     TypeClass* mostderived,
-    TypeClass* tclass,
+    const TypeClass* tclass,
     SInt32 offset,
     const TypeClass* dominator,
     const TypeClass* baseclass,
@@ -2085,10 +2085,10 @@ static BaseOffsetList* CClass_CollectBaseOffsets(
     SInt32 baseoffset;
 
     for (base = tclass->bases; base; base = base->next) {
-        if (base->is_virtual) {
-            baseoffset = CClass_VirtualBaseOffset(mostderived, base->base);
-        } else {
+        if (!base->is_virtual) {
             baseoffset = offset + base->offset;
+        } else {
+            baseoffset = CClass_VirtualBaseOffset(mostderived, base->base);
         }
 
         if (base->base == baseclass) {
