@@ -144,7 +144,7 @@ typedef struct IROAddrRecord301 {
     IROElmList* misc; // +0x10
     int numInts; // +0x14
     IROElmList* ints; // +0x18
-    int unused; // +0x1C
+    IROElmList* unused; // +0x1C
 } IROAddrRecord301;
 typedef void* (*IROAllocFunc)(size_t size);
 extern void func_005513A0(IROAddrRecord301* rec, IROLinear* linear);
@@ -167,7 +167,7 @@ typedef struct IROAddrRecord301 {
     IROElmList* misc; // +0x10
     int numInts; // +0x14
     IROElmList* ints; // +0x18
-    int unused; // +0x1C
+    IROElmList* unused; // +0x1C
 } IROAddrRecord301;
 typedef void* (*IROAllocFunc)(size_t size);
 extern void func_005513A0(IROAddrRecord301* rec, IROLinear* linear);
