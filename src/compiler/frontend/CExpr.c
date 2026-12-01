@@ -7000,7 +7000,7 @@ ENode* CExpr_New_ESUB_Node(ENode* left, ENode* right) {
 #endif
 #if MWCCPSP
 // 3.0.1 (inlined into the shift operators)
-static Boolean CExpr_IsIntOrEnumOperand(ENode* expr) {
+static Boolean CExpr_IsIntOrEnumOperand(const ENode* expr) {
     return expr->rtype->type == TYPEINT || expr->rtype->type == TYPEENUM;
 }
 #endif
