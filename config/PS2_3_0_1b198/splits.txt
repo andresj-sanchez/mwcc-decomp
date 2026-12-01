@@ -1262,7 +1262,12 @@ src/compiler/optimizer/IroCSE.c:
 # 0x5A7A00 continuation jumping back to 0x5A704B, then padding to
 # 0x5A7CA0; later entries remain those previously paired to IroLoopInvariants.
 src/compiler/optimizer/IroRangePropagation.c:
-	.text start:0x005A5AC0 end:0x005ABEAB
+	.text start:0x005A5AC0 end:0x005A8D40
+# IroLoopInvariants: assertions name IroRangePropagation.c up to 0x5A86CA and IroLoopInvariants.c at 0x5AA79A;
+# 0x5A8D40..0x5AA169 follows the invariant functions in b52 (0x530600 on) and comes before them here, the order
+# reversed as within one file
+src/psp/optimizer/IroLoopInvariants.c:
+	.text start:0x005A8D40 end:0x005ABEAB
 # IroLoopReversal: seven PE-called starts; Wii CodeView pairing to separate loop reversal object
 src/psp/optimizer/IroLoopReversal.c:
 	.text start:0x005ABEB0 end:0x005AC5F0
