@@ -574,8 +574,10 @@ src/driver/CLPluginRequests.cpp:
 # CLParserCallbacks_v1: twelve original entries; source is C++ and remains unconfigured
 src/driver/CLParserCallbacks_v1.cpp:
 	.text start:0x0041B920 end:0x0041C010
-# Wii DateTimeUtils TickCount, 0x0041C010-0x0041C027 (next file starts 0x0041C030)
-src/driver/DateTimeUtils.c:
+# LowMem: LMGetTicks alone, 0x0041C010-0x0041C027 (next file starts 0x0041C030). The GameCube 2.7 compiler links
+# LowMem.c (LMGetTicks, LMGetMemErr) right after CLParserCallbacks, as here, and DateTimeUtils.c (TickCount) among
+# the COS file functions instead
+src/driver/LowMem.c:
 	.text start:0x0041C010 end:0x0041C027
 # CLFileOps: 20 original direct E8-called starts, with the 61 shorter conditional-branch
 # labels merged into their owning functions. LinkProject begins at 0x41E290, not
