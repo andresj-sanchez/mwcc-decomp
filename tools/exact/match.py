@@ -169,8 +169,11 @@ def check_relocs(o, unit, s, start, relocs, seg, addr, symbols, pe, res):
                 r += 4
             continue
         name = c_name(t.name)
-        target = symbols.get(f"{unit}/{name}") if t.cls == 3 else None
-        target = target if target is not None else res.original_address(name, symbols, unit if t.cls == 3 else None)
+        # a symbol this object defines may be pinned under the unit's name: a static, or a static local the unit
+        # exports (#pragma export on makes it external, with its $NNN)
+        own = t.cls == 3 or t.defined
+        target = symbols.get(f"{unit}/{name}") if own else None
+        target = target if target is not None else res.original_address(name, symbols, unit if own else None)
         if target is None:
             return f"unknown {name}"
         addend = struct.unpack_from("<i", s.data, start + off)[0]
