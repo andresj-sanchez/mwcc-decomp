@@ -1575,13 +1575,24 @@ ENode* CExpr_LValue(ENode* expr, Boolean isModified, Boolean requireLValue) {
 loop:
     switch (expr->type) {
         case ETYPCON:
+#if MWCCPS2
+            if (expr->rtype->type == TYPEPOINTER &&
+                expr->data.monadic->rtype->type == TYPEPOINTER) {
+                if (!(expr->flags & ENODE_FLAG_SAME_TYPE_CAST) ||
+                    copts.pointercast_lvalue ||
+                    !copts.ANSIstrict) {
+#else
             if (copts.pointercast_lvalue || !copts.ANSIstrict) {
                 if (expr->rtype->type == TYPEPOINTER &&
                     expr->data.monadic->rtype->type == TYPEPOINTER) {
+#endif
                     switch (expr->data.monadic->type) {
                         case EINDIRECT:
                         case ETYPCON:
                             expr->data.monadic->rtype = expr->rtype;
+#if MWCCPS2
+                            expr->flags &= 0x7F;
+#endif
                             expr->data.monadic->flags = expr->flags;
                             expr = expr->data.monadic;
                             goto loop;
@@ -1626,7 +1637,11 @@ loop:
         case EORASS:
         case ECOMMA:
             if (copts.cplusplus) {
+#if MWCCPS2
+                if ((eanode = CExpr_GetEA(expr)) != NULL) {
+#else
                 if ((eanode = CExpr_GetEA(expr))) {
+#endif
                     result = makediadicnode(expr, eanode, ECOMMA);
                     result->rtype = result->data.diadic.right->rtype;
                     result = makemonadicnode(result, EINDIRECT);
@@ -5445,7 +5460,7 @@ Boolean CExpr_CheckOperator(short token, ENode* left, ENode* right, Conversion* 
 #elif MWCCPSP
                 path = NAMERESULT_PATH(&pr2);
 #else
-            path = pr2.basePath;
+                path = pr2.basePath;
 #endif
             }
         }
