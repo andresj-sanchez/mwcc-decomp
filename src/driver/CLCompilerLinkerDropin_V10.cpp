@@ -1134,7 +1134,7 @@ CWCompilerLinkerContext::~CWCompilerLinkerContext() {
 #endif
 #if MWCCPSP
     // 3.0.1 also frees what the linker request filled in
-    SInt32 i;
+    int i;
 
     if (commandLineArgs) {
         xfree((void*)commandLineArgs);
