@@ -1197,8 +1197,9 @@ static inline VOperand emit_binary_inline(UInt16 op, VOperand* a, VOperand* b, c
     return func_004C3B10(pc->args[0]);
 }
 
-//! @matching_workaround func_0047F740's text a third time, with its two returns, for func_0047ECC0, where the original has
-//! it inline (nothing in this unit calls it); tried: func_0047F740 inline (no function is left), func_0047F740 calling this
+//! @matching_workaround func_0047F740's text a third time, with its two returns, for func_0047ECC0, func_0047D9F0,
+//! func_0047DFC0 and func_0047D480, where the original has it inline (nothing in this unit calls it); tried:
+//! func_0047F740 inline (no function is left), func_0047F740 calling this
 static inline VOperand emit_binary_inline_returns(
     UInt16 op, VOperand* a, VOperand* b, char rclass
 ) {
@@ -2285,7 +2286,7 @@ VOperand func_0047D480(VOperand* src, SInt32 value) {
         return func_004C3B10(pc->args[0]);
     }
     tmp = func_004C3BA0(func_0047F680(value), 0);
-    return func_0047F740(0xD4, src, &tmp, 0);
+    return emit_binary_inline_returns(0xD4, src, &tmp, 0);
 }
 
 // 0x47D780: src <= a constant (unsigned): a wide long long constant compares
@@ -2367,26 +2368,14 @@ VOperand func_0047D9A0(VOperand* src, SInt32 value) {
 
 // src != a constant: a wide long long constant goes through registers.
 VOperand func_0047D9F0(VOperand* src, CInt64* value, Type* type) {
-    MPCode* pc;
     VOperand v;
-    CInt64 imm;
 
-    if (IS_TYPE_LL(type) && !CInt64_IsInRange(*value, 4)) {
-        v = func_0047F9F0(*value, type);
-        if (v.kind == 3) {
-            imm = v.imm;
-            pc = func_00480420(MACRO_OP(0x93), 3);
-            pc->args[0] = func_004C3DD0(0);
-            pc->args[1] = func_004C3C60(src);
-            pc->args[2] = func_004C3D50(imm);
-        } else {
-            pc = func_00480420(MACRO_OP(0x93), 3);
-            pc->args[0] = func_004C3DD0(0);
-            pc->args[1] = func_004C3C60(src);
-            pc->args[2] = func_004C3C60(&v);
+    if (IS_TYPE_LL(type)) {
+        if (CInt64_IsInRange(*value, 4)) {
+            return func_0047DC40(src, value->lo);
         }
-        appendpcode(data_006246B4, pc);
-        return func_004C3B10(pc->args[0]);
+        v = func_0047F9F0(*value, type);
+        return emit_binary_inline_returns(MACRO_OP(0x93), src, &v, 0);
     }
     return func_0047DC40(src, value->lo);
 }
@@ -2436,9 +2425,12 @@ VOperand func_0047DC40(VOperand* src, SInt32 value) {
 VOperand func_0047DFC0(VOperand* src, CInt64* value, Type* type) {
     VOperand v;
 
-    if (IS_TYPE_LL(type) && !CInt64_IsInRange(*value, 4)) {
+    if (IS_TYPE_LL(type)) {
+        if (CInt64_IsInRange(*value, 4)) {
+            return func_0047E210(src, value->lo);
+        }
         v = func_0047F9F0(*value, type);
-        return func_0047F740(MACRO_OP(0x83), src, &v, 0);
+        return emit_binary_inline_returns(MACRO_OP(0x83), src, &v, 0);
     }
     return func_0047E210(src, value->lo);
 }
