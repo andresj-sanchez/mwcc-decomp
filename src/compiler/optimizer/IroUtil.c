@@ -3432,9 +3432,6 @@ static IROLinear* FrontendTransformSelfAssignmentToAssignment(IROLinear* expr) {
 #define CError_B145_SHIFT 0
 
 extern Type* func_0055A620(Type* type); // integral promotion (b210 0x56CCB0, IroLogicalSelection.c)
-extern Type* func_0055A650(
-    Type* type
-); // b210 0x56CCE0: the type of a pointer increment (unsigned int)
 
 static inline Boolean IsIntType301(Type* type) {
     return type->type == TYPEINT && TYPE_INTEGRAL(type)->integral < 17;

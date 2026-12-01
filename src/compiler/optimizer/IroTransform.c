@@ -1,4 +1,5 @@
 #include "compiler/mwcc_core.h"
+#include "compiler/IroRangePropagation.h"
 #include "compiler/IroTransform.h"
 #include "compiler/IroDump.h"
 #if MWCCPSP
@@ -1212,7 +1213,6 @@ extern ENode* func_00551500(Float val, Type* type); // IroUtil.c: a float consta
 extern Boolean func_00555190(IROLinear* a, IROLinear* b); // IroSimplifyIfThenElse.c: same value
 extern Boolean func_0055A3F0(IROLinear* conv); // IroTypeConv.c: cast keeps every value
 extern CInt64 func_0055A670(Type* type); // IroRange301.c: largest value
-extern CInt64 func_0055A710(Type* type); // IroRange301.c: smallest value
 Boolean func_005547E0(IROLinear* nd); // below: nd is 0 or 1
 IROLinear* func_005544D0(IROLinear* nd, Boolean toBool); // below: nd as 0 or 1
 
@@ -6146,7 +6146,6 @@ void func_0056F6C0(IROLinear* nd) {
 #elif MWCCPSP
 extern Statement* IRO_PreLinearize301(Statement* stmt); // IroLinearForm.c
 extern Type* func_0055A620(Type* type); // integral promotion (IroLogicalSelection.c)
-extern Type* func_0055A650(Type* type); // the integer type for a pointer type
 
 // a ETYPCON linear
 static Boolean ReconcileAssignments_IsTypcon(IROLinear* nd) {

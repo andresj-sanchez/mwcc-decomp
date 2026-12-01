@@ -23,7 +23,6 @@
 extern void func_0056AB70(
     IROLinear* linear, Boolean alloc, Boolean stop, Boolean recurse
 ); // IroCSE.c
-extern Type* func_0055A650(Type* type);
 
 // a candidate assignment (0x10 bytes)
 typedef struct IROInvariantRec {

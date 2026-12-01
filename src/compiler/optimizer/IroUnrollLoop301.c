@@ -23,6 +23,7 @@
 #include "compiler/CParser.h"
 #include "compiler/enode.h"
 #include "compiler/IroDump.h"
+#include "compiler/IroEval.h"
 #include "compiler/IroFlowgraph.h"
 #include "compiler/IroLinearForm.h"
 #include "compiler/IroLoop301.h"
@@ -37,19 +38,14 @@
 #define UNROLL_FILE "IroUnrollLoop.c"
 
 // IroLoop.c (3.0.1)
-extern IROLinear* func_00588A10(
-    IRONaturalLoop* loop, IROLoopInd301* ind
-); // the induction's start value
 extern Boolean func_00584670(IRONaturalLoop* loop, Boolean withConds); // trip count
 extern void func_00588880(IROLinear* nd, Boolean isFirst, void* arg);
 // IroUtil.c / IroType.c / others (3.0.1)
 extern void func_005530D0(IROLinear* linear, IROWalkTreeArgFunc func, void* arg);
 extern Boolean func_00555C60(IROLinear* nd); // an int or float constant
 extern Boolean func_00555B60(IROLinear* linear, int* powvalue); // 2^n constant
-extern Type* func_0055A650(Type* type); // the integer type for a pointer type
 extern Type* func_0055A660(void); // the pointer-difference type
 extern IROLinear* func_00552790(Object* obj); // *&obj
-extern void func_0058C530(IROLinear* nd); // IroEval.c
 extern Statement* IRO_PreLinearize301(Statement* stmt);
 extern CInt64 cint64_negone;
 

@@ -15,7 +15,9 @@
 #include "compiler/IrOptimizer.h"
 #endif
 #include "compiler/IroPropagate.h"
+#include "compiler/IroRangePropagation.h"
 #include "compiler/IroSubable.h"
+#include "compiler/IroTransform.h"
 #include "compiler/IroUtil.h"
 #include "compiler/IroVars.h"
 #include "compiler/BitVector.h"
@@ -2195,14 +2197,11 @@ Boolean func_005868D0(IROLinear* a, ENodeType op, IROLinear* b, IROList* list) {
 }
 
 extern Boolean data_00608C98; // set when a value the loop analysis builds may overflow
-extern Type* func_0055A650(Type* type);
 #if MWCC_CORE == MWCC_CORE_B52
 extern Type* func_0055CA90(Type* type);
 #define IRO_UnsignedType func_0055CA90
 #endif
-extern CInt64 func_0055A710(Type* type);
 extern CInt64 func_0055A670(Type* type);
-extern void func_0058C530(IROLinear* nd);
 IROLinear* func_00585DC0(IROLinear* a, ENodeType op, IROLinear* b, IROList* list);
 extern ENodeType ComplementaryOpLogical[IRO_MAXEXPR]; // IroTransform.c
 
@@ -3330,7 +3329,6 @@ Boolean func_00584670(IRONaturalLoop* loop, Boolean withConds) {
 #undef CError_B145_SHIFT
 #define CError_B145_SHIFT 0
 
-extern ENodeType ComplementaryOp[IRO_MAXEXPR]; // IroTransform.c
 extern IROLinear* func_00552E90(IROLinear* nd); // IroSimplifyIfThenElse.c
 extern Boolean IsSubableOp[IRO_MAXEXPR]; // IroSubable.c
 Boolean func_0058A4F0(IRONaturalLoop* loop);

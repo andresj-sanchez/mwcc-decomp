@@ -246,6 +246,10 @@ extern Boolean (*IRO_IsAddressMultiplyHook)(IROLinear* linear);
 #endif
 extern void IRO_SetupForUserBreakChecking(void);
 extern void IRO_CheckForUserBreak(void);
+#if MWCCPSP
+extern Type* func_0055A650(Type* type);
+extern void IRO_MarkUnpromotableTypesLinear(void);
+#endif
 
 HEADER_INLINE CInt64 IRO_MakeULong(UInt32 i) {
     CInt64 val;

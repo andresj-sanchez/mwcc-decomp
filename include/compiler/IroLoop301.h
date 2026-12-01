@@ -95,6 +95,7 @@ extern IRONaturalLoop* IRO_FindLoopHeaders301(void);
 extern void func_00589A80(IRONaturalLoop* loops);
 extern void func_00589B10(IRONaturalLoop** loops);
 extern Boolean func_005922C0(IRONaturalLoop* loop);
+extern IROLinear* func_00588A10(IRONaturalLoop* loop, IROLoopInd301* ind);
 extern IROLoopInd301* func_00588C90(IRONaturalLoop* loop, VarRecord* var);
 extern CInt64 func_00583FD0(IROLoopInd301* ind, Type* type);
 extern void func_00587540(IRONaturalLoop* loop);

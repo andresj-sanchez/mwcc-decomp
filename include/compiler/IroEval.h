@@ -22,6 +22,9 @@ extern Boolean IRO_SimplifyConditionals(void);
 extern int IRO_SimplifyConditionals(void);
 #endif
 extern Boolean IRO_EvaluateDefinitePointers(Object* func);
+#if MWCCPSP
+extern void func_0058C530(IROLinear* nd);
+#endif
 
 #ifdef __cplusplus
 }

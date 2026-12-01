@@ -16,7 +16,6 @@ extern void IRO_BuildInOutLists(
 extern Boolean IRO_LoopHasStrongStoreLoadDependencies(int a, int b, int c);
 extern Boolean IRO_LoopHasStrongStoreStoreDependencies(int a, int b, int c);
 extern void IRO_FreeLoopAssignmentList(void);
-extern IROLinear* func_00588A10(IRONaturalLoop* loop, void* induction); // the induction's start
 
 // b198 0x5AC0A0: a loop whose stores do not depend on each other or on its loads
 Boolean IRO_LoopIsReversible(IRONaturalLoop* loop) {
