@@ -4552,7 +4552,7 @@ some_shared_label:
                             DeclAccessCheck* check = lalloc(sizeof(DeclAccessCheck));
                             check->next = di->unk44list;
                             check->path = pr.basePath;
-                            check->unk08 = pr.unk1C;
+                            check->unk08 = pr.memberclass;
                             check->name = pr.name;
                             check->access = pr.access;
                             di->unk44list = check;

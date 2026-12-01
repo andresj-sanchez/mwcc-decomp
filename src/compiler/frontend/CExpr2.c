@@ -4313,7 +4313,7 @@ ENode* CExpr_GenericFuncCall301(
 
     if (!IS_TYPE_NONSTATIC_METHOD(tfunc)) {
         if (checkAccess && acc->tclass) {
-            func_00500ED0(NULL, acc->tclass, acc->path, func->access, func, NULL);
+            func_00500ED0(NULL, acc->tclass, acc->memberclass, func->access, func, NULL);
         }
         arg = tfunc->args;
         scan = args;
@@ -4337,7 +4337,7 @@ ENode* CExpr_GenericFuncCall301(
     tclass = TYPE_METHOD(tfunc)->theclass;
     if (tclass->sominfo &&
         (!(func->qual & Q_INLINE) || (func->datatype == DVFUNC && !acc->is_qualified))) {
-        CError_ASSERT(4227, acc->tclass && acc->path);
+        CError_ASSERT(4227, acc->tclass && acc->memberclass);
         if (checkAccess) {
             if (objexpr) {
                 objclass = TYPE_CLASS(objexpr->rtype);
@@ -4349,14 +4349,14 @@ ENode* CExpr_GenericFuncCall301(
                 CError_Error(ERR_ILLEGAL_USE_NON_STATIC_MEMBER);
                 return nullnode();
             }
-            func_00500ED0(objclass, acc->tclass, acc->path, original->access, func, NULL);
+            func_00500ED0(objclass, acc->tclass, acc->memberclass, original->access, func, NULL);
         }
         if (!(objnode = CExpr_ClassAccessNode301(
-                  objexpr, acc->tclass, TYPE_CLASS(acc->path), original, NULL, checkAccess
+                  objexpr, acc->tclass, acc->memberclass, original, NULL, checkAccess
               ))) {
             return nullnode();
         }
-        funcref = func_004E2210(acc->tclass, TYPE_CLASS(acc->path), func, acc->is_qualified);
+        funcref = func_004E2210(acc->tclass, acc->memberclass, func, acc->is_qualified);
     } else {
         if (func->datatype == DVFUNC) {
             if (acc->is_qualified) {
@@ -4379,10 +4379,10 @@ ENode* CExpr_GenericFuncCall301(
                 CError_Error(ERR_ILLEGAL_USE_NON_STATIC_MEMBER);
                 return nullnode();
             }
-            func_00500ED0(objclass, acc->tclass, acc->path, original->access, func, NULL);
+            func_00500ED0(objclass, acc->tclass, acc->memberclass, original->access, func, NULL);
         }
         if (!(objnode = CExpr_ClassAccessNode301(
-                  objexpr, acc->tclass, TYPE_CLASS(acc->path), original, NULL, checkAccess
+                  objexpr, acc->tclass, acc->memberclass, original, NULL, checkAccess
               ))) {
             return nullnode();
         }
@@ -4534,7 +4534,7 @@ ENode* CExpr_MakeFunctionCall(ENode* funcexpr, ENodeList* arg_exprs) {
             func_00500ED0(
                 funcexpr->data.objaccess.tclass,
                 funcexpr->data.objaccess.tclass,
-                funcexpr->data.objaccess.path,
+                funcexpr->data.objaccess.memberclass,
                 dtor->access,
                 dtor,
                 NULL
@@ -4542,7 +4542,7 @@ ENode* CExpr_MakeFunctionCall(ENode* funcexpr, ENodeList* arg_exprs) {
             objexpr = CExpr_ClassAccessNode301(
                 funcexpr->data.objaccess.expr,
                 funcexpr->data.objaccess.tclass,
-                TYPE_CLASS(funcexpr->data.objaccess.path),
+                funcexpr->data.objaccess.memberclass,
                 NULL,
                 NULL,
                 TRUE
@@ -4575,7 +4575,7 @@ ENode* CExpr_MakeFunctionCall(ENode* funcexpr, ENodeList* arg_exprs) {
         acc.list = NULL;
         acc.expr = NULL;
         acc.tclass = NULL;
-        acc.path = NULL;
+        acc.memberclass = NULL;
         return CExpr_CallResult301(
             CExpr_GenericFuncCall301(&acc, funcexpr->data.objref, arg_exprs, FALSE, TRUE), NULL
         );
@@ -5254,7 +5254,11 @@ Boolean CExpr_CheckOperator(short token, ENode* left, ENode* right, Conversion* 
     Object* obj;
     ENodeList* nodes;
     ArgMatch match;
+#if MWCCPS2
+    TypeClass* memberclass;
+#else
     BClassList* path;
+#endif
     EMemberInfo* member;
     Object* prev_obj;
     NameSpaceObjectList nonmember_list;
@@ -5399,7 +5403,7 @@ Boolean CExpr_CheckOperator(short token, ENode* left, ENode* right, Conversion* 
 
 #if MWCCPS2 // 3.0.1: the class the name was found in at +0x18, the path at +0x1C
         if (token != '=' ||
-            ((Type*)pr2.basePath == left->rtype && (void*)pr2.basePath == pr2.unk1C)) {
+            ((Type*)pr2.basePath == left->rtype && (TypeClass*)pr2.basePath == pr2.memberclass)) {
 #else
 #if MWCCPSP
         if (token != '=' ||
@@ -5412,10 +5416,12 @@ Boolean CExpr_CheckOperator(short token, ENode* left, ENode* right, Conversion* 
             CExpr_MatchArgList(pr2.objects, NULL, nodes->next, &match, left, FALSE);
             if (prev_obj != match.object) {
                 obj = match.object;
-#if MWCCPSP
+#if MWCCPS2
+                memberclass = (TypeClass*)pr2.basePath;
+#elif MWCCPSP
                 path = NAMERESULT_PATH(&pr2);
 #else
-                path = pr2.basePath;
+            path = pr2.basePath;
 #endif
             }
         }
@@ -5467,8 +5473,8 @@ Boolean CExpr_CheckOperator(short token, ENode* left, ENode* right, Conversion* 
     // carry the lookup's +0x18 there
     if (match.object == obj) {
         memclrw(&acc, sizeof(EObjAccess));
-        acc.tclass = (TypeClass*)path;
-        acc.path = path;
+        acc.tclass = memberclass;
+        acc.memberclass = memberclass;
         acc.list = NULL;
         acc.expr = nodes->node;
         conv->expression = CExpr_GenericFuncCall301(&acc, match.object, nodes->next, FALSE, TRUE);
@@ -5477,7 +5483,7 @@ Boolean CExpr_CheckOperator(short token, ENode* left, ENode* right, Conversion* 
         acc.list = NULL;
         acc.expr = NULL;
         acc.tclass = NULL;
-        acc.path = NULL;
+        acc.memberclass = NULL;
         conv->expression = CExpr_GenericFuncCall301(&acc, match.object, nodes, FALSE, TRUE);
     }
 #else

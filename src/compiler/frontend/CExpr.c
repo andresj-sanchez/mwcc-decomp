@@ -2752,7 +2752,7 @@ extern NameSpaceObjectList* CScope_CopyNameSpaceObjectList(
 ); // 0x4ED0D0
 static void CExpr_ObjAccessUnalias(EObjAccess* acc);
 static ENode* CExpr_MemberVarAccess301(
-    ENode* expr, TypeClass* tclass, BClassList* path, ObjMemberVar* ivar
+    ENode* expr, TypeClass* tclass, TypeClass* memberclass, ObjMemberVar* ivar
 );
 ENode* CExpr_ClassAccessNode301(
     ENode* expr,
@@ -2763,7 +2763,7 @@ ENode* CExpr_ClassAccessNode301(
     Boolean unused
 );
 extern ENode* func_004E23B0(
-    TypeClass* tclass, BClassList* path, ObjMemberVar* ivar, ENode* expr
+    TypeClass* tclass, TypeClass* memberclass, ObjMemberVar* ivar, ENode* expr
 ); // SOM member variable access
 extern void func_00500ED0(
     void* a, void* b, void* c, AccessType access, void* obj, void* unk
@@ -3024,7 +3024,7 @@ static ENode* CExpr_NameResultExpr(NameResult* pr, ENode* expr, Boolean isAddres
         memclrw(&acc, sizeof(EObjAccess));
         acc.list = CExpr_DropTypeObjects(pr->objects);
         acc.tclass = (TypeClass*)pr->basePath; // 3.0.1: the class at +0x18, the path at +0x1C
-        acc.path = pr->unk1C;
+        acc.memberclass = pr->memberclass;
         acc.templargs = NULL;
         acc.expr = expr;
         acc.name = NULL;
@@ -3267,7 +3267,7 @@ ENode* CExpr_ObjAccessExpr(EObjAccess* acc, Boolean isAddressOf) {
             }
             result = create_objectnode(obj);
             if (acc->tclass) {
-                func_00500ED0(NULL, acc->tclass, acc->path, obj->access, obj, NULL);
+                func_00500ED0(NULL, acc->tclass, acc->memberclass, obj->access, obj, NULL);
             }
             if ((expr = acc->expr)) {
                 while (ENODE_IS(expr, EINDIRECT)) {
@@ -3286,7 +3286,7 @@ ENode* CExpr_ObjAccessExpr(EObjAccess* acc, Boolean isAddressOf) {
         case OT_ENUMCONST:
             ec = OBJ_ENUM_CONST(list->object);
             if (acc->tclass) {
-                func_00500ED0(NULL, acc->tclass, acc->path, ec->access, NULL, ec->name);
+                func_00500ED0(NULL, acc->tclass, acc->memberclass, ec->access, NULL, ec->name);
             }
             if (!IS_TYPE_TEMPLATE(ec->type)) {
                 result = CExpr_NewENode(EINTCONST);
@@ -3330,9 +3330,9 @@ ENode* CExpr_ObjAccessExpr(EObjAccess* acc, Boolean isAddressOf) {
             if (acc->isambig) {
                 CError_Error(ERR_AMBIGUOUS_ACCESS_CLASS_STRUCT_UNION_MEMBER);
             }
-            CError_ASSERT(1999, acc->tclass && acc->path);
+            CError_ASSERT(1999, acc->tclass && acc->memberclass);
             result = CExpr_MemberVarAccess301(
-                acc->expr, acc->tclass, acc->path, OBJ_MEMBER_VAR(list->object)
+                acc->expr, acc->tclass, acc->memberclass, OBJ_MEMBER_VAR(list->object)
             );
             if (IS_TYPE_REFERENCE(result->rtype)) {
                 result = makemonadicnode(result, EINDIRECT);
@@ -3415,7 +3415,12 @@ ENode* CExpr_MemberNameExpr(NameResult* pr, ENode* expr) {
                 // a static member: the object expression only for its side effects
                 if (pr->basePath) {
                     func_00500ED0(
-                        NULL, pr->basePath, pr->unk1C, OBJECT(pr->object)->access, pr->object, NULL
+                        NULL,
+                        pr->basePath,
+                        pr->memberclass,
+                        OBJECT(pr->object)->access,
+                        pr->object,
+                        NULL
                     );
                 }
                 if ((scan = expr)) {
@@ -3436,7 +3441,7 @@ ENode* CExpr_MemberNameExpr(NameResult* pr, ENode* expr) {
                     func_00500ED0(
                         NULL,
                         pr->basePath,
-                        pr->unk1C,
+                        pr->memberclass,
                         OBJ_ENUM_CONST(ob)->access,
                         NULL,
                         OBJ_ENUM_CONST(ob)->name
@@ -3452,7 +3457,7 @@ ENode* CExpr_MemberNameExpr(NameResult* pr, ENode* expr) {
                 }
                 CError_ASSERT(1668, pr->basePath);
                 result = CExpr_MemberVarAccess301(
-                    expr, (TypeClass*)pr->basePath, pr->unk1C, OBJ_MEMBER_VAR(pr->object)
+                    expr, (TypeClass*)pr->basePath, pr->memberclass, OBJ_MEMBER_VAR(pr->object)
                 );
                 if (IS_TYPE_REFERENCE(result->rtype)) {
                     result = makemonadicnode(result, EINDIRECT);
@@ -3468,7 +3473,7 @@ ENode* CExpr_MemberNameExpr(NameResult* pr, ENode* expr) {
         result = CExpr_NewENode(EOBJACCESS);
         result->rtype = &stvoid;
         result->data.objaccess.tclass = (TypeClass*)pr->basePath;
-        result->data.objaccess.path = pr->unk1C;
+        result->data.objaccess.memberclass = pr->memberclass;
         result->data.objaccess.expr = expr;
         result->data.objaccess.is_qualified = pr->is_qualified;
         result->data.objaccess.isambig = pr->isambig;
@@ -3491,7 +3496,7 @@ member:
     result = CExpr_NewENode(EOBJACCESS);
     result->rtype = &stvoid;
     result->data.objaccess.tclass = (TypeClass*)pr->basePath;
-    result->data.objaccess.path = pr->unk1C;
+    result->data.objaccess.memberclass = pr->memberclass;
     result->data.objaccess.expr = expr;
     result->data.objaccess.is_qualified = pr->is_qualified;
     result->data.objaccess.isambig = pr->isambig;
@@ -3564,7 +3569,7 @@ ENode* func_00518C10(
 
 // 0x518470: a data member through `expr` (or `this`), found in `tclass`
 static ENode* CExpr_MemberVarAccess301(
-    ENode* expr, TypeClass* tclass, BClassList* path, ObjMemberVar* ivar
+    ENode* expr, TypeClass* tclass, TypeClass* memberclass, ObjMemberVar* ivar
 ) {
     TypeClass* objclass;
 
@@ -3580,12 +3585,12 @@ static ENode* CExpr_MemberVarAccess301(
         return nullnode();
     }
 
-    func_00500ED0(objclass, tclass, path, ivar->access, NULL, ivar->name);
+    func_00500ED0(objclass, tclass, memberclass, ivar->access, NULL, ivar->name);
     CError_ASSERT(1447, tclass);
     if (tclass->sominfo) {
-        return func_004E23B0(objclass, path, ivar, expr);
+        return func_004E23B0(objclass, memberclass, ivar, expr);
     }
-    if (!(expr = CExpr_ClassAccessNode301(expr, tclass, TYPE_CLASS(path), NULL, ivar, TRUE))) {
+    if (!(expr = CExpr_ClassAccessNode301(expr, tclass, memberclass, NULL, ivar, TRUE))) {
         return nullnode();
     }
     return CClass_AccessMember(expr, ivar->type, ivar->qual, ivar->offset);
@@ -4905,7 +4910,7 @@ ENode* getpointertomemberfunc301(ENode* expr, Type* type, Boolean a, Boolean b, 
         func_00500ED0(
             expr->data.objaccess.tclass,
             expr->data.objaccess.tclass,
-            expr->data.objaccess.path,
+            expr->data.objaccess.memberclass,
             ivar->access,
             NULL,
             ivar->name
@@ -4916,7 +4921,7 @@ ENode* getpointertomemberfunc301(ENode* expr, Type* type, Boolean a, Boolean b, 
         memclrw(tmptr, sizeof(TypeMemberPointer));
         tmptr->type = TYPEMEMBERPOINTER;
         tmptr->size = 4;
-        tmptr->ty2 = TYPE(expr->data.objaccess.path);
+        tmptr->ty2 = TYPE(expr->data.objaccess.memberclass);
         tmptr->ty1 = ivartype;
         result->rtype = TYPE(tmptr);
         result->flags = ivar->qual & ENODE_FLAG_QUALS;
@@ -4930,7 +4935,7 @@ ENode* getpointertomemberfunc301(ENode* expr, Type* type, Boolean a, Boolean b, 
     }
     return CExpr_MemberFuncPointer(
         expr->data.objaccess.tclass,
-        TYPE_CLASS(expr->data.objaccess.path),
+        expr->data.objaccess.memberclass,
         expr->data.objaccess.list,
         expr->data.objaccess.templargs,
         type,

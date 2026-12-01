@@ -3510,7 +3510,7 @@ ENode* func_00535E10(ENode* funcexpr, ENodeList* args) {
         expr = CExpr_NewENode(EOBJACCESS);
         expr->rtype = &stvoid;
         expr->data.objaccess.tclass = (TypeClass*)pr.basePath;
-        expr->data.objaccess.path = pr.unk1C;
+        expr->data.objaccess.memberclass = pr.memberclass;
         expr->data.objaccess.expr = funcexpr;
         expr->data.objaccess.nonstatic = TRUE;
         expr->data.objaccess.list = galloc(sizeof(NameSpaceObjectList));
@@ -3658,7 +3658,8 @@ Boolean CExpr_OperatorMatch(short token, ENode* left, ENode* right, Conversion* 
     if (IS_TYPE_CLASS(left->rtype) &&
         CScope_FindClassMemberObject(TYPE_CLASS(left->rtype), &pr, name)) {
         // 3.0.1: the class the name was found in at +0x18, the path at +0x1C
-        if (token != '=' || ((Type*)pr.basePath == left->rtype && (void*)pr.basePath == pr.unk1C)) {
+        if (token != '=' ||
+            ((Type*)pr.basePath == left->rtype && (TypeClass*)pr.basePath == pr.memberclass)) {
             if (pr.object) {
                 myList.next = NULL;
                 myList.object = pr.object;
@@ -3708,7 +3709,7 @@ Boolean CExpr_OperatorMatch(short token, ENode* left, ENode* right, Conversion* 
                         matches = lalloc(sizeof(Match));
                         *matches = myMatch;
                         acc.tclass = (TypeClass*)pr.basePath;
-                        acc.path = pr.unk1C;
+                        acc.memberclass = pr.memberclass;
                     }
                 }
             }

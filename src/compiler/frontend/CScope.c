@@ -1160,7 +1160,7 @@ static Boolean CScope_FindClassMember(
         while ((scan = bcl->next)) {
             bcl = scan;
         }
-        result->unk1C = bcl->type;
+        result->memberclass = TYPE_CLASS(bcl->type);
         if (cscope_isambig) {
             result->isambig = TRUE;
         }
@@ -3130,7 +3130,7 @@ static Boolean CScope_FixMemberResult(TypeClass* tclass, NameResult* result) {
     TypeClass* found;
     NameSpace* nspace;
 
-    if (!(found = result->unk1C)) {
+    if (!(found = result->memberclass)) {
         return FALSE;
     }
     if (found == tclass || func_00501850(TYPE(found), TYPE(tclass))) {
