@@ -265,11 +265,7 @@ CW_CALLBACK UCBParserSetOutputFileDirectory(CWPluginContext context, const CWFil
 #endif
 
     gTarg->outputDirectory = fss.path;
-#if MWCCPSP
-    context->outputFileDirectory = fss;
-#else
     context->outputFileDirectory = *idefss;
-#endif
 
     return cwNoErr;
 }
@@ -380,7 +376,9 @@ static CWParserCallbacks parser_cb = {
     UCBParserAddOverlay1,
     UCBParserAddSegment,
     UCBParserSetSegment,
+#if !MWCCPSP
     NULL
+#endif
 };
 // clang-format on
 }

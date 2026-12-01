@@ -432,6 +432,8 @@ src/driver/ParserHelpers.c:
 # ToolHelpers x3
 src/driver/ToolHelpers.c:
 	.text start:0x004115B1 end:0x00411A88
+	.data start:0x005DD5F0 end:0x005DD634
+	.bss start:0x005FD868 end:0x005FD86C
 # ParserHelpers-cc x9, our own assertions name ParserHelpers-cc.c.
 # Owns its 0x1B8-byte string table in .data at 0x5DD634..0x5DD7EC ("1" through " off\n",
 # ending directly before ToolHelpers-cc.c at 0x5DD7EC).
@@ -568,12 +570,16 @@ src/driver/CLPrefs.c:
 src/driver/CLProj.c:
 	.text start:0x0041A840 end:0x0041A8A0
 	.data start:0x005DF328 end:0x005DF348
-# CLPluginRequests C++ source preserved; 17 original E8 called entries, unconfigured
+# CLPluginRequests C++ source preserved; 17 original E8 called entries. Its strings are
+# 0x5DF348..0x5DF3B0 in .data, after CLProj.c's.
 src/driver/CLPluginRequests.cpp:
 	.text start:0x0041A8A0 end:0x0041B920
-# CLParserCallbacks_v1: twelve original entries; source is C++ and remains unconfigured
+	.data start:0x005DF348 end:0x005DF3B0
+# CLParserCallbacks_v1: twelve original entries; its string and its callback table are
+# 0x5DF3B0..0x5DF3E4 in .data.
 src/driver/CLParserCallbacks_v1.cpp:
 	.text start:0x0041B920 end:0x0041C010
+	.data start:0x005DF3B0 end:0x005DF3E4
 # LowMem: LMGetTicks alone, 0x0041C010-0x0041C027 (next file starts 0x0041C030). The GameCube 2.7 compiler links
 # LowMem.c (LMGetTicks, LMGetMemErr) right after CLParserCallbacks, as here, and DateTimeUtils.c (TickCount) among
 # the COS file functions instead

@@ -3296,6 +3296,7 @@ UCBParserAddOverlay1Group = 0x0041BD40;
 UCBParserAddSegment = 0x0041BEB0;
 UCBParserSetFileOutputName = 0x0041BBF0;
 UCBParserSetNamedPreferences = 0x0041BB50;
+UCBParserSetOutputFileDirectory = 0x0041BCA0;
 UCBParserSetSegment = 0x0041BF20;
 UCBParserSwapAccessPaths = 0x0041BAC0;
 UCBPostDialog = 0x0042A350;

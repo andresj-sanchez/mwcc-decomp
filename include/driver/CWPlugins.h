@@ -478,7 +478,9 @@ struct CWParserCallbacks {
     CW_CALLBACK_PTR (*cbParserAddOverlay1)(CWPluginContext, const char*, SInt32, SInt32*);
     CW_CALLBACK_PTR (*cbParserAddSegment)(CWPluginContext, const char*, short, SInt32*);
     CW_CALLBACK_PTR (*cbParserSetSegment)(CWPluginContext, SInt32, const char*, short);
+#if !MWCCPSP
     void* reserved;
+#endif
 };
 
 typedef struct ParserPluginCallbacks {
