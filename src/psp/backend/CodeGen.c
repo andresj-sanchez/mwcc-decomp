@@ -4057,16 +4057,7 @@ void func_00437C90(Object* obj, SInt16 reg, Boolean isint) {
     if (!reg) {
         return;
     }
-    if (!data_00625EB6 && data_00625350) {
-        vi = Registers_GetVarInfo(obj);
-        if (is_volatile_object(obj) || IS_AGGREGATE(obj->type) || vi->noregister) {
-            list = lalloc(sizeof(ObjectList_));
-            memclrw(list, sizeof(ObjectList_));
-            list->object = obj;
-            list->next = data_005E8B90;
-            data_005E8B90 = list;
-        }
-    } else {
+    if (data_00625EB6 || !data_00625350) {
         align = CMach_GetTypeAlign(obj->type);
         data_00624FCC = ALIGN_UP(data_00624FCC, align);
         offset = data_00624FCC;
@@ -4074,7 +4065,17 @@ void func_00437C90(Object* obj, SInt16 reg, Boolean isint) {
         Registers_GetVarInfo(obj)->flags |= 1;
         OBJECT_FRAMEOFFSET(obj) = offset;
         data_00624FCC += ALIGN_UP(obj->type->size, 16);
+        return;
     }
+    vi = Registers_GetVarInfo(obj);
+    if (!is_volatile_object(obj) && !IS_AGGREGATE(obj->type) && !vi->noregister) {
+        return;
+    }
+    list = lalloc(sizeof(ObjectList_));
+    memclrw(list, sizeof(ObjectList_));
+    list->object = obj;
+    list->next = data_005E8B90;
+    data_005E8B90 = list;
 }
 
 // --- move_assigned_argument ---------------------------------------------
