@@ -989,6 +989,38 @@ void func_00478E30(int op, char* name, char* format, UInt16 real, UInt16 alt, UI
     data_00625B86[op - BE_NUM_OPCODES] = alt;
 }
 
+#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
+static inline int opcode_size(int op) {
+    int size;
+    UInt16 code;
+
+    code = op;
+    if (code >= 0x37E && code <= 0x3E5) {
+        if (data_006115F8[code].flags & 0x1000) {
+            switch (code) {
+                case 0x3CD:
+                case 0x3D6:
+                case 0x3D8:
+                case 0x3DB:
+                case 0x3DE:
+                    size = 4;
+                    break;
+                default:
+                    size = 2;
+                    break;
+            }
+        } else if (!(data_006115F8[code].unk10 & 0xFFFF0000)) {
+            size = 2;
+        } else {
+            size = 4;
+        }
+    } else {
+        size = 4;
+    }
+    return size;
+}
+#endif
+
 // Define a machine opcode. 0x37E..0x3E5 are the VFPU's.
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 void func_00478ED0(
@@ -1013,7 +1045,9 @@ void func_00478ED0(
     UInt16 unk2C
 ) {
 #endif
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     UInt8 size;
+#endif
 
     data_006115F8[op].name = name;
     data_006115F8[op].alias = 0;
@@ -1029,24 +1063,13 @@ void func_00478ED0(
     data_006115F8[op].flags = flags;
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     if ((UInt16)op >= OPC(0x37E) && (UInt16)op <= OPC(0x3E5)) {
-#else
-    if ((UInt16)op >= 0x37E && (UInt16)op <= 0x3E5) {
-#endif
         if (data_006115F8[(UInt16)op].flags & 0x1000) {
             switch ((UInt16)op) {
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
                 case OPC(0x3CD):
                 case OPC(0x3D6):
                 case OPC(0x3D8):
                 case OPC(0x3DB):
                 case OPC(0x3DE):
-#else
-                case 0x3CD:
-                case 0x3D6:
-                case 0x3D8:
-                case 0x3DB:
-                case 0x3DE:
-#endif
                     size = 4;
                     break;
                 default:
@@ -1061,6 +1084,9 @@ void func_00478ED0(
         size = 4;
     }
     data_006115F8[op].size = size;
+#else
+    data_006115F8[op].size = opcode_size(op);
+#endif
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     data_006115F8[op].nargs =
         (op >= OPC(0x37E) && op <= OPC(0x3E5)) ? func_00479220(format) : func_004792B0(format);
