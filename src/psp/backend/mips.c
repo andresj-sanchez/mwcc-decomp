@@ -1171,6 +1171,26 @@ static inline VOperand emit_binary_inline(UInt16 op, VOperand* a, VOperand* b, c
     return func_004C3B10(pc->args[0]);
 }
 
+//! @matching_workaround func_0047F740's text a third time, with its two returns, for func_0047ECC0, where the original has
+//! it inline (nothing in this unit calls it); tried: func_0047F740 inline (no function is left), func_0047F740 calling this
+static inline VOperand emit_binary_inline_returns(
+    UInt16 op, VOperand* a, VOperand* b, char rclass
+) {
+    MPCode* pc;
+
+    if (b->kind == 3) {
+        pc = make_binary_immediate(op, a, b->imm);
+        appendpcode(data_006246B4, pc);
+        return func_004C3B10(pc->args[0]);
+    }
+    pc = func_00480420(op, 3);
+    pc->args[0] = func_004C3DD0(rclass);
+    pc->args[1] = func_004C3C60(a);
+    pc->args[2] = func_004C3C60(b);
+    appendpcode(data_006246B4, pc);
+    return func_004C3B10(pc->args[0]);
+}
+
 // The constant as an integer register operand.
 VOperand func_0047F660(SInt32 value) {
     return func_004C3BA0(func_0047F680(value), 0);
@@ -1686,13 +1706,12 @@ VOperand func_0047EF00(VOperand* src, SInt32 value, Type* type);
 VOperand func_0047ECC0(VOperand* src, CInt64* value, Type* type) {
     VOperand v;
 
-    if (IS_TYPE_LL(type) && !CInt64_IsInRange(*value, 4)) {
+    if (IS_TYPE_LL(type)) {
+        if (CInt64_IsInRange(*value, 4)) {
+            return func_0047EF00(src, value->lo, type);
+        }
         v = func_0047F9F0(*value, type);
-#if MWCCPS2
-        return func_0047F740(0x79, src, &v, 0);
-#else
-        return func_0047F740(0x79, src, &v, 0);
-#endif
+        return emit_binary_inline_returns(0x79, src, &v, 0);
     }
     return func_0047EF00(src, value->lo, type);
 }
