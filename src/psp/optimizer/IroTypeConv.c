@@ -20,20 +20,21 @@ Boolean func_0055A3F0(IROLinear* conv) {
     Boolean fromunsigned;
     Boolean tounsigned;
 
-    if (IS_TYPE_INT(from) &&
-        TYPE_INTEGRAL(from)->integral < 0x11 &&
-        IS_TYPE_INT(to) &&
-        TYPE_INTEGRAL(to)->integral < 0x11) {
-        fromsize = from->size;
-        tosize = to->size;
-        fromunsigned = is_unsigned(from);
-        tounsigned = is_unsigned(to);
-        if (fromunsigned == tounsigned && tosize >= fromsize) {
-            return TRUE;
-        }
-        if (fromunsigned == TRUE && !tounsigned && tosize > fromsize) {
-            return TRUE;
-        }
+    if (!IS_TYPE_INT(from) ||
+        TYPE_INTEGRAL(from)->integral >= 0x11 ||
+        !IS_TYPE_INT(to) ||
+        TYPE_INTEGRAL(to)->integral >= 0x11) {
+        return FALSE;
+    }
+    fromsize = from->size;
+    tosize = to->size;
+    fromunsigned = is_unsigned(from);
+    tounsigned = is_unsigned(to);
+    if (fromunsigned == tounsigned && tosize >= fromsize) {
+        return TRUE;
+    }
+    if (fromunsigned == TRUE && !tounsigned && tosize > fromsize) {
+        return TRUE;
     }
     return FALSE;
 }
