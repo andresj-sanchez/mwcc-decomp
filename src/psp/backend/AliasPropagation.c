@@ -57,23 +57,26 @@ extern void add_alias_member(Alias* parent, Alias* child);
 extern void func_004AFF90(MPCode* pc); // listing
 extern void func_004AFFA0(MPCode* def, MPCode* pc); // listing
 
+static inline int precedes(MPCode* a, MPCode* b) {
+    MPCode* pcode;
+
+    for (pcode = a->next; pcode; pcode = pcode->next) {
+        if (pcode == b) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // 0x53BDF0: def (defID, writing reg) reaches use
 int func_0053BDF0(MPCode* candidate, int defID, int reg, MPCode* use, UInt32* defvec, char rclass) {
-    MPCodeBlock* block = use->block;
     MPCode* pcode;
     MOperand* op;
     int i;
-    Boolean precedes = FALSE;
+    MPCodeBlock* block;
 
-    if (candidate->block == block) {
-        for (pcode = candidate->next; pcode; pcode = pcode->next) {
-            if (pcode == use) {
-                precedes = TRUE;
-                break;
-            }
-        }
-    }
-    if (precedes) {
+    block = use->block;
+    if (candidate->block == block && precedes(candidate, use)) {
         for (pcode = candidate->next; pcode && pcode != use; pcode = pcode->next) {
             for (op = pcode->args, i = pcode->argcount; i--; op++) {
                 if (op->kind == 0 && op->rclass == rclass && (op->flags & 2) && op->reg == reg) {
@@ -85,7 +88,10 @@ int func_0053BDF0(MPCode* candidate, int defID, int reg, MPCode* use, UInt32* de
         if (!((defvec[defID >> 5] >> (defID & 31)) & 1)) {
             return FALSE;
         }
-        for (pcode = block->first; pcode && pcode != use; pcode = pcode->next) {
+        for (pcode = block->first; pcode; pcode = pcode->next) {
+            if (pcode == use) {
+                break;
+            }
             for (op = pcode->args, i = pcode->argcount; i--; op++) {
                 if (op->kind == 0 && op->rclass == rclass && (op->flags & 2) && op->reg == reg) {
                     return FALSE;
