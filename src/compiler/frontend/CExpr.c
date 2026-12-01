@@ -2777,26 +2777,26 @@ static SInt32 func_00516F40(Type* type) {
     switch (type->type) {
         case TYPEVOID:
             return 0;
+        case TYPEFUNC:
+            return 10;
+        case TYPEENUM:
+            return 3;
         case TYPEINT:
             return 1;
         case TYPEFLOAT:
             return 8;
-        case TYPEENUM:
-            return 3;
-        case TYPESTRUCT:
-            return 12;
-        case TYPECLASS:
-            return 12;
-        case TYPEFUNC:
-            return 10;
-        case TYPEMEMBERPOINTER:
         case TYPEPOINTER:
+        case TYPEMEMBERPOINTER:
             if (TPTR_TARGET(type)->type == TYPEFUNC) {
                 return 12;
             }
             return 5;
         case TYPEARRAY:
             return 14;
+        case TYPESTRUCT:
+            return 12;
+        case TYPECLASS:
+            return 12;
         case TYPEBITFIELD:
             return -1;
         case TYPETEMPLATE:
@@ -3505,22 +3505,21 @@ member:
 // 0x5183E0: the list without its types (a copy when there are any)
 static NameSpaceObjectList* CExpr_DropTypeObjects(NameSpaceObjectList* list) {
     NameSpaceObjectList* scan;
-    NameSpaceObjectList* copy;
     NameSpaceObjectList** link;
 
     for (scan = list; scan; scan = scan->next) {
         if (scan->object->otype == OT_TYPE || scan->object->otype == OT_TYPETAG) {
-            copy = CScope_CopyNameSpaceObjectList(list, FALSE);
-            link = &copy;
-            for (scan = copy; scan; scan = *link) {
-                if (scan->object->otype == OT_TYPE || scan->object->otype == OT_TYPETAG) {
-                    *link = scan->next;
+            scan = CScope_CopyNameSpaceObjectList(list, FALSE);
+            link = &scan;
+            while (*link) {
+                if ((*link)->object->otype == OT_TYPE || (*link)->object->otype == OT_TYPETAG) {
+                    *link = (*link)->next;
                 } else {
-                    link = &scan->next;
+                    link = &(*link)->next;
                 }
             }
-            if (copy) {
-                return copy;
+            if (scan) {
+                return scan;
             }
             return list;
         }
