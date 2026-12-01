@@ -1206,9 +1206,9 @@ static IRONaturalLoop* FindLoopHeaders(void) {
             loop = IRO_malloc(sizeof(IRONaturalLoop));
             memset(loop, 0, sizeof(IRONaturalLoop));
             loop->next = list;
+            list = loop;
             loop->header = fnode;
             loop->x10 = fnode;
-            list = loop;
         }
     }
     return list;
@@ -1271,12 +1271,15 @@ void func_005894E0(IRONaturalLoop* loop) {
         if (!Bv_IsBitSet(fnode->index, loop->nodes)) {
             continue;
         }
-        for (nd = fnode->first; nd; nd = nd->next) {
-            Bv_Clear(IRO_VarKills);
-            IRO_GetKills(nd);
-            Bv_Or(IRO_VarKills, loop->xC);
-            if (nd == fnode->last) {
-                break;
+        if ((nd = fnode->first)) {
+            while (1) {
+                Bv_Clear(IRO_VarKills);
+                IRO_GetKills(nd);
+                Bv_Or(IRO_VarKills, loop->xC);
+                if (nd == fnode->last) {
+                    break;
+                }
+                nd = nd->next;
             }
         }
     }
