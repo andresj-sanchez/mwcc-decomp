@@ -410,7 +410,11 @@ static void CError_BufferAppendFuncArgs(CErrorBuffer* eb, TypeFunc* tfunc, Boole
 
     qual = 0;
     CError_BufferAppendChar(eb, '(');
+#if MWCCPSP
+    if ((arg = tfunc->args) != NULL) {
+#else
     if ((arg = tfunc->args)) {
+#endif
         if (isMethod) {
             qual = arg->qual;
             arg = arg->next;
