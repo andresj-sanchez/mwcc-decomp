@@ -59,8 +59,13 @@ static Boolean VarIsUsedInOtherFNodes(VarRecord* var, IRONode* node) {
             }
         }
     } else {
+#if MWCCPSP && !MWCC_CORE
+        IRONode* scan;
+        IROLinear* linear;
+#else
         IROLinear* linear;
         IRONode* scan;
+#endif
         for (scan = IRO_FirstNode; scan; scan = scan->nextnode) {
             if (scan != node) {
                 linear = scan->first;
