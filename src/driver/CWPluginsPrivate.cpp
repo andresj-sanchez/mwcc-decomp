@@ -148,7 +148,7 @@ int func_00415710(CWPluginContext context, const OSSpec* spec, void* pluginspec)
 }
 
 // 0x415730: a plugin's spec for the shell
-int func_00415730(CWPluginContext context, const void* pluginspec, OSSpec* spec) {
+int func_00415730(CWPluginContext context, const CWFileSpec* pluginspec, OSSpec* spec) {
     return func_004246A0(func_00424690(context), pluginspec, spec);
 }
 
@@ -725,7 +725,7 @@ set:
 static void func_004163E0(
     CWPluginContext context, ShellMessageRef* out, const PluginMessageRef2* in
 ) {
-    func_00415730(context, in->sourcefile, &out->sourcefile);
+    func_00415730(context, reinterpret_cast<const CWFileSpec*>(in->sourcefile), &out->sourcefile);
     out->linenumber = in->linenumber;
     out->tokenoffset = in->tokenoffset;
     out->tokenlength = in->tokenlength;

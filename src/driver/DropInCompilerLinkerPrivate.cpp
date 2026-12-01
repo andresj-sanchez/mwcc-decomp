@@ -315,12 +315,15 @@ CW_CALLBACK CWStoreObjectData(CWPluginContext context, SInt32 whichfile, CWObjec
             shellobject.dependencies = (struct CWDependencyInfo*)deps;
             for (i = 0; i < object->dependencyCount; i++) {
                 deps[i].fileIndex = plugindeps[i].fileIndex;
-                func_00415730(cl, plugindeps[i].fileSpec, &deps[i].fileSpec);
+                func_00415730(
+                    cl,
+                    reinterpret_cast<const CWFileSpec*>(plugindeps[i].fileSpec),
+                    &deps[i].fileSpec
+                );
                 deps[i].dependencyType = plugindeps[i].dependencyType;
                 deps[i].dependencyTag = plugindeps[i].dependencyTag;
             }
         }
-        // the original reloads object->objectfile for the call
         if (context->apiVersion >= 10 && object->objectfile) {
             func_00415730(cl, object->objectfile, &objectfile);
             shellobject.objectfile = (CWFileSpec*)&objectfile;

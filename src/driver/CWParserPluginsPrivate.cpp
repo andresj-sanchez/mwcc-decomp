@@ -183,7 +183,7 @@ CW_CALLBACK CWParserAddAccessPath(CWPluginContext context, const CWNewAccessPath
     shellapi.recursive = API2->recursive;
     shellapi.type = API2->type;
     shellapi.position = API2->position;
-    func_00415730(context, API2->pathSpec, &shellapi.pathSpec);
+    func_00415730(context, reinterpret_cast<const CWFileSpec*>(API2->pathSpec), &shellapi.pathSpec);
     return pc->callbacks->cbParserAddAccessPath(
         pc, reinterpret_cast<CWNewAccessPathInfo*>(&shellapi)
     );
