@@ -2670,7 +2670,11 @@ static void CDecl_DataDeclarator(DeclInfo* declinfo, AccessType access, Boolean 
             isMember = TRUE;
         }
     } else {
+#if MWCCPSP
+        if (declinfo->nspace != NULL) {
+#else
         if (declinfo->nspace) {
+#endif
             CError_Error(ERR_NAME_NOT_BEEN_DECLARED_NAMESPACE_CLASS);
         }
         if (IS_TYPE_CLASS(declinfo->thetype) && TYPE_CLASS(declinfo->thetype)->sominfo) {
