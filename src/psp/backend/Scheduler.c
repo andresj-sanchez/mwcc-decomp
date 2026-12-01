@@ -745,7 +745,7 @@ static UInt16 func_004B5EA0(MPCode* instr) {
 // (lower is better)
 static int func_004B5F30(MPCode* instr) {
     MOperand* op;
-    int n;
+    UInt32 n;
     int count;
     int prio;
     SInt32 d;
@@ -771,9 +771,7 @@ static int func_004B5F30(MPCode* instr) {
 #endif
             d = live[op->rclass] - avail[op->rclass];
             prio--;
-            if (d <= 1) {
-                d = 1;
-            }
+            d = (d <= 1) ? 1 : d;
             prio -= d;
         }
     }
@@ -791,9 +789,7 @@ static int func_004B5F30(MPCode* instr) {
 #endif
             !(op->flags & 1)) {
             d = live[op->rclass] - avail[op->rclass];
-            if (d <= 1) {
-                d = 1;
-            }
+            d = (d <= 1) ? 1 : d;
             prio += d;
         }
     }
