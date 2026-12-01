@@ -349,7 +349,7 @@ Boolean func_00592FF0(IRONode* node, IROInvariantRec* rec, BitVector* kills) {
             } else {
                 func_00552EE0(nd, func_005930A0, NULL);
             }
-            if (Bv_BitsInCommon(IRO_VarKills, kills)) {
+            if (Bv_BitsInCommon(kills, IRO_VarKills)) {
                 return TRUE;
             }
         }
@@ -596,7 +596,11 @@ Boolean func_00592C10(IROInvariantRec* rec, IRONaturalLoop* loop) {
 Boolean func_00592BA0(IRONode* node, IROInvariantRec* rec) {
     IROLinear* nd;
 
-    nd = (node == rec->node) ? rec->linear : node->first;
+    if (node == rec->node) {
+        nd = rec->linear;
+    } else {
+        nd = node->first;
+    }
     for (; nd; nd = nd->next) {
         if (!(nd->flags & IROLF_Reffed) && !(nd->flags & IROLF_Unk200000) && nd != rec->linear) {
             if (nd->type == IROLinearAsm) {
