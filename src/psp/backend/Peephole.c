@@ -167,7 +167,7 @@ static void func_004AFEB0(MPCodeBlock* block) {
     for (pc = block->first; pc; pc = pc->next) {
         for (i = 0, op = pc->args; i < pc->argcount; i++, op++) {
             if (op->kind == 0 && (op->flags & 1)) {
-                MOP_SETOBJ(*op, data_005F0EF4[op->rclass][op->reg]);
+                MOP_SETOBJ(pc->args[i], data_005F0EF4[op->rclass][op->reg]);
             }
         }
         for (i = 0, op = pc->args; i < pc->argcount; i++, op++) {
