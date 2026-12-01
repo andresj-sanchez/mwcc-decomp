@@ -1782,12 +1782,12 @@ data_006242D4 = 0x006242D4;
 Assembler = 0x004F8630; // FuncLevelAsm (MIPS), called by CFunc_ParseFuncDef
 ScanStatements = 0x0052B660; // InlineAsm.c, global in 3.0.1 (FuncLevelAsm calls it)
 // plugin contexts (C++; SendInitOrTermRequest news/deletes them)
-??0CWPluginPrivateContext@@QAE@JJ@Z = 0x0042B280;
-??1CWPluginPrivateContext@@QAE@XZ = 0x0042B2D0;
-??0CWParserContext@@QAE@XZ = 0x0041BF80;
-??1CWParserContext@@QAE@XZ = 0x0041C000;
-??0CWCompilerLinkerContext@@QAE@XZ = 0x0042CBA0;
-??1CWCompilerLinkerContext@@QAE@XZ = 0x0042CD00;
+?init@CWPluginPrivateContext@@QAEXJJ@Z = 0x0042B280;
+?term@CWPluginPrivateContext@@QAEXXZ = 0x0042B2D0;
+?init@CWParserContext@@QAEXXZ = 0x0041BF80;
+?term@CWParserContext@@QAEXXZ = 0x0041C000;
+?init@CWCompilerLinkerContext@@QAEXXZ = 0x0042CBA0;
+?term@CWCompilerLinkerContext@@QAEXXZ = 0x0042CD00;
 CLDropinCallbacks_V10.cpp/sIDEInfo = 0x005C6DF4; // CWPluginPrivateContext ctor
 CLDropinCallbacks_V10.cpp/sBasePluginCallbacks = 0x005C7524;
 // compiler/linker callbacks, from the table at 0x5C7C44 (sCompilerLinkerCallbacks)

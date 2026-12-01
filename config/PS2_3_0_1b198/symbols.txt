@@ -923,8 +923,8 @@ _UCBParserAddOverlay1Group@16 = .text:0x0041BD40; // type:function size:0xB4
 _UCBParserAddOverlay1@16 = .text:0x0041BE00; // type:function size:0xAE
 _UCBParserAddSegment@16 = .text:0x0041BEB0; // type:function size:0x70
 _UCBParserSetSegment@16 = .text:0x0041BF20; // type:function size:0x5D
-??0CWParserContext@@QAE@XZ = .text:0x0041BF80; // type:function size:0x80
-??1CWParserContext@@QAE@XZ = .text:0x0041C000; // type:function
+?init@CWParserContext@@QAEXXZ = .text:0x0041BF80; // type:function size:0x80
+?term@CWParserContext@@QAEXXZ = .text:0x0041C000; // type:function
 _func_0041C200 = .text:0x0041C200; // type:function size:0x80
 _func_0041C280 = .text:0x0041C280; // type:function size:0x200
 _Target_New = .text:0x0041E7D0; // type:function size:0xB0
@@ -1090,7 +1090,7 @@ _Overlay_CountFiles = .text:0x00427E90; // type:function size:0x2C
 ??4OSTime@@QAEAAU0@ABU0@@Z = .text:0x004280E0; // type:function size:0x15
 ?strchr@std@@YAPADPADH@Z = .text:0x0042CB20; // type:function
 ?UCBGetFrameworkInfo@@YGJPAUCWPluginPrivateContext@@JPAUIDEFrameworkInfo@@@Z = .text:0x0042CB60; // type:function
-??1CWCompilerLinkerContext@@QAE@XZ = .text:0x0042CD00; // type:function
+?term@CWCompilerLinkerContext@@QAEXXZ = .text:0x0042CD00; // type:function
 _Path_Init = .text:0x0042CD90; // type:function size:0x61
 _Path_New = .text:0x0042CE00; // type:function size:0x16
 _Path_Free = .text:0x0042CE20; // type:function size:0x38
@@ -6189,15 +6189,15 @@ _fn_0042AEF0 = .text:0x0042AEF0; // type:function size:0x2DE
 
 _fn_0042B1D0 = .text:0x0042B1D0; // type:function size:0xAD
 
-??0CWPluginPrivateContext@@QAE@JJ@Z = .text:0x0042B280; // type:function size:0x50
+?init@CWPluginPrivateContext@@QAEXJJ@Z = .text:0x0042B280; // type:function size:0x50
 
-??1CWPluginPrivateContext@@QAE@XZ = .text:0x0042B2D0; // type:function size:0xB3
+?term@CWPluginPrivateContext@@QAEXXZ = .text:0x0042B2D0; // type:function size:0xB3
 
 _CWSetPluginOSError@8 = .text:0x00415890; // type:function size:0x54
 
 _fn_0042C900 = .text:0x0042C900; // type:function size:0x220
 
-??0CWCompilerLinkerContext@@QAE@XZ = .text:0x0042CBA0; // type:function size:0x160
+?init@CWCompilerLinkerContext@@QAEXXZ = .text:0x0042CBA0; // type:function size:0x160
 
 _COS_IsHandleRec = .text:0x00438E70; // type:function size:0x13 scope:local
 

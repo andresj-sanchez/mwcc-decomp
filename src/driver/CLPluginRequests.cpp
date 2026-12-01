@@ -774,18 +774,9 @@ Boolean SendDisassemblerRequest(Plugin* linker, File* file) {
 }
 
 #if MWCCPSP
-inline void* operator new(size_t, void* where) {
-    return where;
-}
-
-// 3.0.1: the context is allocated with xmalloc and constructed in place; at
-// termination it is destroyed and freed. A plugin of an unknown kind gets no
-// context (and the shell context is then stored through it, as in the
-// original).
 Boolean SendInitOrTermRequest(Plugin* plugin, Boolean reqIsInitialize) {
     CWResult result;
     OSType ty;
-    shellContextType* sc;
 
     result = cwErrRequestFailed;
     if (plugin) {
@@ -796,25 +787,25 @@ Boolean SendInitOrTermRequest(Plugin* plugin, Boolean reqIsInitialize) {
         ty = Plugin_GetDropInFlags(plugin)->dropintype;
         if (reqIsInitialize) {
             if (ty == CWDROPINDRIVERTYPE) {
-                plugin->context = new (xmalloc(NULL, sizeof(CWPluginPrivateContext)))
-                    CWPluginPrivateContext(ty, 0);
+                plugin->context = static_cast<CWPluginPrivateContext*>(
+                    xmalloc(NULL, sizeof(CWPluginPrivateContext))
+                );
+                plugin->context->init(ty, 0);
             } else if (ty == CWDROPINPARSERTYPE) {
-                plugin->context = new (xmalloc(NULL, sizeof(CWParserContext))) CWParserContext;
-            } else if (ty == CWDROPINCOMPILERTYPE || ty == CWDROPINLINKERTYPE) {
                 plugin->context =
-                    new (xmalloc(NULL, sizeof(CWCompilerLinkerContext))) CWCompilerLinkerContext;
+                    static_cast<CWParserContext*>(xmalloc(NULL, sizeof(CWParserContext)));
+                static_cast<CWParserContext*>(plugin->context)->init();
+            } else if (ty == CWDROPINCOMPILERTYPE || ty == CWDROPINLINKERTYPE) {
+                plugin->context = static_cast<CWCompilerLinkerContext*>(
+                    xmalloc(NULL, sizeof(CWCompilerLinkerContext))
+                );
+                static_cast<CWCompilerLinkerContext*>(plugin->context)->init();
             } else {
                 plugin->context = NULL;
             }
 
-            sc = static_cast<shellContextType*>(xmalloc(NULL, sizeof(shellContextType)));
-            plugin->context->shellContext = sc;
-            sc = static_cast<shellContextType*>(plugin->context->shellContext);
-            sc->plugin = NULL;
-            sc->pluginAPI = 0;
-            sc->userAccessPathsChanged = FALSE;
-            sc->systemAccessPathsChanged = FALSE;
-            sc->handles = NULL;
+            plugin->context->shellContext = xmalloc(NULL, sizeof(shellContextType));
+            memset(plugin->context->shellContext, 0, sizeof(shellContextType));
             static_cast<shellContextType*>(plugin->context->shellContext)->pluginAPI = 2;
         }
 
@@ -830,12 +821,11 @@ Boolean SendInitOrTermRequest(Plugin* plugin, Boolean reqIsInitialize) {
             License_AutoCheckin();
             if (plugin->context) {
                 if (ty == CWDROPINDRIVERTYPE) {
-                    plugin->context->~CWPluginPrivateContext();
+                    plugin->context->term();
                 } else if (ty == CWDROPINPARSERTYPE) {
-                    static_cast<CWParserContext*>(plugin->context)->~CWParserContext();
+                    static_cast<CWParserContext*>(plugin->context)->term();
                 } else if (ty == CWDROPINCOMPILERTYPE || ty == CWDROPINLINKERTYPE) {
-                    static_cast<CWCompilerLinkerContext*>(plugin->context)
-                        ->~CWCompilerLinkerContext();
+                    static_cast<CWCompilerLinkerContext*>(plugin->context)->term();
                 }
                 xfree(plugin->context);
             }

@@ -1085,8 +1085,13 @@ CWCompilerLinkerCallbacks sCompilerLinkerCallbacks = {
     NULL
 };
 
+#if MWCCPSP
+void CWCompilerLinkerContext::init() {
+    CWPluginPrivateContext::init(clState.plugintype, sizeof(CWCompilerLinkerContext));
+#else
 CWCompilerLinkerContext::CWCompilerLinkerContext()
     : CWPluginPrivateContext(clState.plugintype, sizeof(CWCompilerLinkerContext)) {
+#endif
 #if MWCCPSP
     targetinfo = static_cast<PluginTargetInfo*>(xmalloc("context", sizeof(PluginTargetInfo)));
     memset(targetinfo, 0, sizeof(PluginTargetInfo));
@@ -1122,7 +1127,11 @@ CWCompilerLinkerContext::CWCompilerLinkerContext()
     callbacks = &sCompilerLinkerCallbacks;
 }
 
+#if MWCCPSP
+void CWCompilerLinkerContext::term() {
+#else
 CWCompilerLinkerContext::~CWCompilerLinkerContext() {
+#endif
 #if MWCCPSP
     // 3.0.1 also frees what the linker request filled in
     SInt32 i;
@@ -1142,4 +1151,7 @@ CWCompilerLinkerContext::~CWCompilerLinkerContext() {
     }
 #endif
     xfree(targetinfo);
+#if MWCCPSP
+    CWPluginPrivateContext::term();
+#endif
 }

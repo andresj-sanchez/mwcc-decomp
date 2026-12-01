@@ -386,8 +386,8 @@ static CWParserCallbacks parser_cb = {
 }
 
 #if MWCCPSP
-CWParserContext::CWParserContext()
-    : CWPluginPrivateContext(CWDROPINPARSERTYPE, sizeof(CWParserContext)) {
+void CWParserContext::init() {
+    CWPluginPrivateContext::init(CWDROPINPARSERTYPE, sizeof(CWParserContext));
 #else
 #if MWCC_CORE == MWCC_CORE_B52
 CWParserContext::CWParserContext()
@@ -407,4 +407,10 @@ CWParserContext::CWParserContext() : CWPluginPrivateContext(CWDROPINPARSERTYPE, 
     callbacks = &parser_cb;
 }
 
+#if MWCCPSP
+void CWParserContext::term() {
+    CWPluginPrivateContext::term();
+}
+#else
 CWParserContext::~CWParserContext() {}
+#endif

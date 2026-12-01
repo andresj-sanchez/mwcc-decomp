@@ -2498,7 +2498,11 @@ static CWIDEInfo sIDEInfo = {4, 2, 0, 0, 13}; // b210 0x5DFE24
 static CWIDEInfo sIDEInfo = {3, 3, 0, 0, 10};
 #endif
 
+#if MWCCPSP
+void CWPluginPrivateContext::init(SInt32 thePluginType, SInt32 totalSize) {
+#else
 CWPluginPrivateContext::CWPluginPrivateContext(SInt32 thePluginType, SInt32 totalSize) {
+#endif
     if (totalSize <= 0) {
         totalSize = sizeof(CWPluginPrivateContext);
     }
@@ -2509,7 +2513,11 @@ CWPluginPrivateContext::CWPluginPrivateContext(SInt32 thePluginType, SInt32 tota
     callbacks = &sBasePluginCallbacks;
 }
 
+#if MWCCPSP
+void CWPluginPrivateContext::term() {
+#else
 CWPluginPrivateContext::~CWPluginPrivateContext() {
+#endif
     int x;
 
     if (accessPathList) {

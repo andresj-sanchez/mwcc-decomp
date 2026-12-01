@@ -1,11 +1,11 @@
 // PS2 3.0.1 b198 addresses of the names the sources use: generated from the
 // sotn-decomp tree's PS2 name map (MWCCPS2_BUILD=198 build_ps2.ps2_address_map)
-??0CWCompilerLinkerContext@@QAE@XZ = 0x0042CBA0;
-??0CWParserContext@@QAE@XZ = 0x0041BF80;
-??0CWPluginPrivateContext@@QAE@JJ@Z = 0x0042B280;
-??1CWCompilerLinkerContext@@QAE@XZ = 0x0042CD00;
-??1CWParserContext@@QAE@XZ = 0x0041C000;
-??1CWPluginPrivateContext@@QAE@XZ = 0x0042B2D0;
+?init@CWCompilerLinkerContext@@QAEXXZ = 0x0042CBA0;
+?init@CWParserContext@@QAEXXZ = 0x0041BF80;
+?init@CWPluginPrivateContext@@QAEXJJ@Z = 0x0042B280;
+?term@CWCompilerLinkerContext@@QAEXXZ = 0x0042CD00;
+?term@CWParserContext@@QAEXXZ = 0x0041C000;
+?term@CWPluginPrivateContext@@QAEXXZ = 0x0042B2D0;
 ??4CWBrowseOptions@@QAEAAU0@ABU0@@Z = 0x004462D0;
 ??4CWCommandLineArgs@@QAEAAU0@ABU0@@Z = 0x00420F40;
 ??4OSPathSpec@@QAEAAU0@ABU0@@Z = 0x0041BCF0;
