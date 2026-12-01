@@ -6032,8 +6032,8 @@ after_various_things:
 }
 
 static VClassList* AddVBaseToList(TypeClass* tclass, TypeClass* baseclass) {
-    VClassList* scan;
     VClassList* vbase;
+    VClassList* scan;
 
     for (vbase = tclass->vbases; vbase; vbase = vbase->next) {
         if (vbase->base == baseclass) {
