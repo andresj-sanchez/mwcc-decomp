@@ -3798,7 +3798,11 @@ static ENode* CExpr_GenericCall(
     ENode* callexpr;
 
     while (args) {
+#if MWCCPSP
+        if (args->dexpr != NULL) {
+#else
         if (args->dexpr) {
+#endif
             if (argexprs) {
                 list = argexprs;
                 while (list->next) {
