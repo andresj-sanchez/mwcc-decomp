@@ -50,6 +50,7 @@ extern Boolean func_0041C280(File* file);
 CW_CALLBACK UCBCachePrecompiledHeader(
     CWPluginContext context, const CWFileSpec* filespec, CWMemHandle pchhandle
 ) {
+    OSHandle* oh = reinterpret_cast<OSHandle*>(pchhandle);
     OSSpec spec;
 
     if (optsCmdLine.verbose > 3) {
@@ -57,13 +58,13 @@ CW_CALLBACK UCBCachePrecompiledHeader(
     }
 
 #if MWCCPS2
-    if (ShellHandles_Find(context, pchhandle, TRUE) != NULL) {
+    if (ShellHandles_Find(context, oh, TRUE) != NULL) {
 #else
-    if (ShellHandles_Find(context, pchhandle, TRUE)) {
+    if (ShellHandles_Find(context, oh, TRUE)) {
 #endif
         spec = *reinterpret_cast<const OSSpec*>(filespec);
-        CacheIncludeFile(&spec, reinterpret_cast<OSHandle*>(pchhandle), TRUE);
-        ShellHandles_Remove(context, pchhandle, TRUE);
+        CacheIncludeFile(&spec, oh, TRUE);
+        ShellHandles_Remove(context, oh, TRUE);
         return cwNoErr;
     }
     return cwErrInvalidParameter;

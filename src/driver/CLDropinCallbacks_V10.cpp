@@ -2333,8 +2333,9 @@ CW_CALLBACK UCBSecretDetachHandle(CWPluginContext context, CWMemHandle memHandle
 
     err = UCBSecretPeekHandle(context, memHandle, handle);
     if (!err) {
-        ShellHandles_Remove(context, memHandle, TRUE);
-        OS_FreeHandle(reinterpret_cast<OSHandle*>(memHandle));
+        OSHandle* oh = reinterpret_cast<OSHandle*>(memHandle);
+        ShellHandles_Remove(context, oh, TRUE);
+        OS_FreeHandle(oh);
     }
     return err;
 }
