@@ -58,6 +58,42 @@ extern SInt32 data_00624BA0;
     } while (0)
 #endif
 
+static void GlobalOptimize4(Object* func);
+static void GlobalOptimize3(Object* func);
+static void GlobalOptimize2(Object* func);
+
+// 0x4AF700
+void func_004AF700(Object* func) {
+#if MWCCPS2
+    char* name;
+
+    if (copts.optimizationlevel == 1) {
+        name = CMangler_GetLinkName(func)->name;
+        if (copts.peephole) {
+            gather_alias_info();
+            func_004AFBE0(func);
+            LISTING(name, "After peephole");
+        }
+#else
+    HashNameNode* name;
+
+    if (copts.optimizationlevel == 1) {
+        name = CMangler_GetLinkName(func);
+        if (copts.peephole) {
+            gather_alias_info();
+            func_004AFBE0(func);
+            LISTING(name->name, "After peephole");
+        }
+#endif
+    } else if (copts.optimizationlevel == 2 || (data_00624BA0 && copts.optimizationlevel > 2)) {
+        GlobalOptimize2(func);
+    } else if (copts.optimizationlevel == 3) {
+        GlobalOptimize3(func);
+    } else if (copts.optimizationlevel == 4) {
+        GlobalOptimize4(func);
+    }
+}
+
 // 0x4AF7A0 (level 4)
 static void GlobalOptimize4(Object* func) {
     char* name;
@@ -156,38 +192,6 @@ static void GlobalOptimize2(Object* func) {
         LISTING(name, "After peephole");
     }
     PIPELINE1(func, name);
-}
-
-// 0x4AF700
-void func_004AF700(Object* func) {
-#if MWCCPS2
-    char* name;
-
-    if (copts.optimizationlevel == 1) {
-        name = CMangler_GetLinkName(func)->name;
-        if (copts.peephole) {
-            gather_alias_info();
-            func_004AFBE0(func);
-            LISTING(name, "After peephole");
-        }
-#else
-    HashNameNode* name;
-
-    if (copts.optimizationlevel == 1) {
-        name = CMangler_GetLinkName(func);
-        if (copts.peephole) {
-            gather_alias_info();
-            func_004AFBE0(func);
-            LISTING(name->name, "After peephole");
-        }
-#endif
-    } else if (copts.optimizationlevel == 2 || (data_00624BA0 && copts.optimizationlevel > 2)) {
-        GlobalOptimize2(func);
-    } else if (copts.optimizationlevel == 3) {
-        GlobalOptimize3(func);
-    } else if (copts.optimizationlevel == 4) {
-        GlobalOptimize4(func);
-    }
 }
 
 extern MPCodeBlock* data_00624C18; // the function's first labelled block (stays)

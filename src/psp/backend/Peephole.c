@@ -21,6 +21,38 @@ extern MPCode* data_005F0EF0; // stands for "defined before the block"
 extern SInt16 func_004903F0(void); // the nop opcode
 void func_005469C0(void); // registers the patterns (MIPS_Peephole.c)
 
+static int func_004AFD50(MPCodeBlock* block);
+#if MWCCPS2
+void func_004AFEB0(MPCodeBlock* block);
+#else
+static void func_004AFEB0(MPCodeBlock* block);
+#endif
+
+// 0x4AFBE0: the peephole pass
+void func_004AFBE0(Object* func) {
+    RegClass301 rclass;
+    int i;
+    MPCodeBlock* block;
+
+    for (rclass = 0; rclass < 7; rclass++) {
+        data_005F0EF4[rclass] = oalloc(data_00625A98[rclass] * sizeof(MPCode*));
+    }
+    data_005F0EF0 = makepcode(func_004903F0());
+    for (i = 0; i < BE_NUM_OPDEFS; i++) {
+        data_005F0F10[i] = NULL;
+    }
+    func_005469C0();
+    func_004C34A0();
+    for (block = data_00624FD0; block; block = block->next) {
+        if (!(block->flags2E & 0x180) && block->pcodecount) {
+            do {
+                func_004AFEB0(block);
+            } while (func_004AFD50(block));
+        }
+    }
+    freeoheap();
+}
+
 // 0x4AFD20
 void func_004AFD20(UInt16 op, int (*func)(MPCode* pc)) {
     PeepholeFunc* p;
@@ -189,31 +221,6 @@ void ps2_peepinit_4BBC10(void) {
     data_005F0EF0 = makepcode(func_004903F0());
 }
 #endif
-
-// 0x4AFBE0: the peephole pass
-void func_004AFBE0(Object* func) {
-    RegClass301 rclass;
-    int i;
-    MPCodeBlock* block;
-
-    for (rclass = 0; rclass < 7; rclass++) {
-        data_005F0EF4[rclass] = oalloc(data_00625A98[rclass] * sizeof(MPCode*));
-    }
-    data_005F0EF0 = makepcode(func_004903F0());
-    for (i = 0; i < BE_NUM_OPDEFS; i++) {
-        data_005F0F10[i] = NULL;
-    }
-    func_005469C0();
-    func_004C34A0();
-    for (block = data_00624FD0; block; block = block->next) {
-        if (!(block->flags2E & 0x180) && block->pcodecount) {
-            do {
-                func_004AFEB0(block);
-            } while (func_004AFD50(block));
-        }
-    }
-    freeoheap();
-}
 
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 extern void gather_alias_info(void);

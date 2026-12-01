@@ -903,9 +903,14 @@ src/compiler/frontend/CTemplateTools.c:
 # listing functions.
 src/psp/backend/PCodeListing.c:
 	.text start:0x004BB060 end:0x004BB0E0
-# The PCode optimization pipeline and its helper calls 0x4BB0E0, 0x4BB180, 0x4BB2A0, 0x4BB370 and 0x4BB420.
+# The PCode optimization pipeline and its helper calls 0x4BB0E0, 0x4BB180, 0x4BB2A0, 0x4BB370 and 0x4BB420, with its
+# listing titles in .data from 0x5E8FA9 to InterferenceGraph.c's name.
+src/psp/backend/GlobalOptimizer.c:
+	.text start:0x004BB0E0 end:0x004BB600
+	.data start:0x005E8FA9 end:0x005E9051
+# The peephole pass, the first function after the pipeline's (0x4BB600), the def and use walk it runs and its start-up.
 src/psp/backend/Peephole.c:
-	.text start:0x004BB0E0 end:0x004BBA30
+	.text start:0x004BB600 end:0x004BBA30
 # Value numbering and alias tracking; provisional gap between Peephole and coalescing.
 src/compiler/optimizer/ValueNumbering.c:
 	.text start:0x004BBA30 end:0x004BE010

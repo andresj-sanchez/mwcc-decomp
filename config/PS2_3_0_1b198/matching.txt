@@ -103,3 +103,5 @@ src/driver/LowMem.c
 src/psp/backend/VReg.c
 src/psp/optimizer/IroLoopReversal.c
 src/psp/backend/PCodeListing.c
+src/psp/backend/GlobalOptimizer.c
+src/psp/backend/Peephole.c

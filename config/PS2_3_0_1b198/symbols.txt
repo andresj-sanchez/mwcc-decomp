@@ -2865,7 +2865,7 @@ _GetRegisterClassName = .text:0x004736C0; // type:function size:0x31
 _func_00533F30 = .text:0x00543520; // type:function size:0x1B7
 _func_005340F0 = .text:0x005436E0; // type:function size:0x1D9
 _addobjectusedef = .text:0x0054D120; // type:function size:0x70
-_computeusedefchains = .text:0x0054BC90; // type:function size:0x142
+_func_0053C140 = .text:0x0054BC90; // type:function size:0x142
 _precomputememoryusedefs = .text:0x0054CE80; // type:function size:0xE5
 _addaliasusedef = .text:0x0054CF70; // type:function size:0x1B0
 _gcc_copy_expression = .text:0x0054D190; // type:function size:0x147 scope:local
@@ -5357,7 +5357,7 @@ _func_004AFFA0 = .text:0x004BB070; // type:function size:0x3
 
 _func_004AFFC0 = .text:0x004BB090; // type:function size:0x1
 
-_fn_004BB0E0 = .text:0x004BB0E0; // type:function size:0x99
+_func_004AF700 = .text:0x004BB0E0; // type:function size:0x99
 
 _GlobalOptimize4 = .text:0x004BB180; // type:function size:0x11A scope:local
 
