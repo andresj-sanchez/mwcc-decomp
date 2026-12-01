@@ -2554,7 +2554,7 @@ void CPrep_NewFileOffsetInfo(FileOffsetInfo* foi, TStreamElement* ts) {
 
 SInt32 CPrep_GetFileOffsetInfo(FileOffsetInfo* foi) {
     SInt32 p;
-    SInt32 i;
+    int i;
     SInt32 off;
 
     if (ts_first < ts_current && ts_current[-1].tokenfile == foi->file) {
@@ -2615,7 +2615,7 @@ SInt32 CPrep_GetFileOffsetInfo(FileOffsetInfo* foi) {
 #endif
 void CPrep_GetFileOffsetInfo2(FileOffsetInfo* foi, SInt32* pLine, HashNameNode** pName) {
     SInt32 p;
-    SInt32 i;
+    int i;
     SInt32 off;
 
     if (ts_first < ts_current && ts_current[-1].tokenfile == foi->file) {
