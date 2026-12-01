@@ -869,8 +869,9 @@ CW_CALLBACK UCBStoreUnit(
 
 #if MWCCPSP
         // 3.0.1: the unit data is an OSHandle; the shell forgets it
-        ShellHandles_Remove(context, unitdata, TRUE);
-        err = OS_NewFileHandle(&sbmspec, (OSHandle*)unitdata, TRUE, &fhand);
+        OSHandle* oh = reinterpret_cast<OSHandle*>(unitdata);
+        ShellHandles_Remove(context, oh, TRUE);
+        err = OS_NewFileHandle(&sbmspec, oh, TRUE, &fhand);
 #else
         UCBSecretDetachHandle(context, unitdata, &h);
         OS_DestroyMacHandle(h, &unithand);

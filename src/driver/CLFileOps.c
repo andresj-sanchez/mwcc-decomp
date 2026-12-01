@@ -116,8 +116,7 @@ static int OutputTextData(File* file, SInt16 stage, OSType maccreator, OSType ma
                 );
             }
             OS_Delete(&file->outfss);
-            err = func_00409690(&file->tempfss, &file->outfss);
-            if (err) {
+            if ((err = func_00409690(&file->tempfss, &file->outfss))) {
                 CLReportOSError(
                     CLStr8, err, OS_SpecToString(&file->outfss, STSbuf, sizeof(STSbuf))
                 );
@@ -132,22 +131,16 @@ static int OutputTextData(File* file, SInt16 stage, OSType maccreator, OSType ma
         }
     } else {
         const char* doing;
-        switch (stage) {
-            case CmdLineStageMask_Pp:
-                doing = "preprocessing";
-                break;
-            case CmdLineStageMask_Ds:
-                doing = "disassembling";
-                break;
-            case CmdLineStageMask_Dp:
-                doing = "dependency-mapping";
-                break;
-            case CmdLineStageMask_Cg:
-                doing = "compiling";
-                break;
-            default:
-                doing = "processing";
-                break;
+        if (stage == CmdLineStageMask_Pp) {
+            doing = "preprocessing";
+        } else if (stage == CmdLineStageMask_Ds) {
+            doing = "disassembling";
+        } else if (stage == CmdLineStageMask_Dp) {
+            doing = "dependency-mapping";
+        } else if (stage == CmdLineStageMask_Cg) {
+            doing = "compiling";
+        } else {
+            doing = "processing";
         }
         CLReportError(CLStr96, doing, file->srcfilename);
         ret = 0;
