@@ -1451,6 +1451,14 @@ static Boolean oldstylecompatible(const FuncArg* arg) {
 #endif
 
 static Boolean is_arglistequal(FuncArg* a, FuncArg* b) {
+#if MWCCPSP || MWCC_CORE == MWCC_CORE_B52
+    if (a == &oldstyle) {
+        return oldstylecompatible(b);
+    }
+    if (b == &oldstyle) {
+        return oldstylecompatible(a);
+    }
+#else
     if (a == &oldstyle) {
         if (b == &oldstyle) {
             return TRUE;
@@ -1462,18 +1470,25 @@ static Boolean is_arglistequal(FuncArg* a, FuncArg* b) {
             return oldstylecompatible(a);
         }
     }
+#endif
 
     while (1) {
         if (a == &elipsis || b == &elipsis) {
             return TRUE;
         }
 
+#if MWCCPSP || MWCC_CORE == MWCC_CORE_B52
+        if (a == NULL) {
+            return b == NULL;
+        }
+#else
         if (!a) {
             if (!b) {
                 return TRUE;
             }
             return FALSE;
         }
+#endif
         if (!b) {
             return FALSE;
         }
