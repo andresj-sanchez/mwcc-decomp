@@ -536,23 +536,23 @@ static Boolean AllLoopDefUsesAreInSimpleLoopDefs301(IRODef301* def) {
     IRODef301* scan;
     IROUse301* use;
 
-    if (!(var = def->var)) {
-        return FALSE;
-    }
-    for (scan = VAR_DEFS(var); scan; scan = scan->varnext) {
-        if (scan->node && scan->node->loopdepth) {
-            for (use = VAR_USES(var); use; use = use->varnext) {
-                if (Bv_IsBitSet(scan->index, use->reachingDefs)) {
-                    if (!use->node ||
-                        !use->node->loopdepth ||
-                        !UseOfVarIsInsideASimpleDefOfVar301(use)) {
-                        return FALSE;
+    if ((var = def->var)) {
+        for (scan = VAR_DEFS(var); scan; scan = scan->varnext) {
+            if (scan->node && scan->node->loopdepth) {
+                for (use = VAR_USES(var); use; use = use->varnext) {
+                    if (Bv_IsBitSet(scan->index, use->reachingDefs)) {
+                        if (!use->node ||
+                            !use->node->loopdepth ||
+                            !UseOfVarIsInsideASimpleDefOfVar301(use)) {
+                            return FALSE;
+                        }
                     }
                 }
             }
         }
+        return TRUE;
     }
-    return TRUE;
+    return FALSE;
 }
 
 // 0x577DC0: a local's definitions in loops whose every use is in such a
