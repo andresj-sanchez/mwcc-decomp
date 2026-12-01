@@ -38,7 +38,6 @@
 
 // IroLoop.c (3.0.1)
 extern IRONaturalLoop* IRO_FindLoopHeaders301(void); // FindLoopHeaders, 0x589B20
-extern void IRO_AddLoopPreds(IRONode* fnode, BitVector* bv);
 extern IROLinear* func_00588A10(
     IRONaturalLoop* loop, IROLoopInd301* ind
 ); // the induction's start value
@@ -161,33 +160,6 @@ static IROLinear* AssignToNewTemp(
     ass->rtype = type;
     IRO_AddToList(ass, list);
     return ass->u.diadic.left;
-}
-
-// IroLoop.c's ComputeLoopBody (0x589940, static there): the nodes of the loop
-static void ComputeLoopBody(IRONaturalLoop* loop) {
-    IRONode* header;
-    IRONode* pred;
-    BitVector* bv;
-    UInt16 i;
-
-    if (loop->nodes) {
-        IRO_free(loop->nodes);
-        loop->nodes = NULL;
-    }
-    header = loop->header;
-    Bv_AllocVector(&bv, IRO_NumNodes + 1);
-    Bv_Clear(bv);
-    Bv_SetBit(header->index, bv);
-    for (i = 0; i < header->numpred; i++) {
-        pred = IRO_NodeTable[header->pred[i]];
-        if (Bv_IsBitSet(header->index, pred->dom)) {
-            Bv_SetBit(pred->index, bv);
-            if (pred != header) {
-                IRO_AddLoopPreds(pred, bv);
-            }
-        }
-    }
-    loop->nodes = bv;
 }
 
 // 0x561280

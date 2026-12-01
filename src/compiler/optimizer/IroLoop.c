@@ -1227,7 +1227,7 @@ void IRO_AddLoopPreds(IRONode* fnode, BitVector* bv) {
     }
 }
 
-static void ComputeLoopBody(IRONaturalLoop* loop) {
+void ComputeLoopBody(IRONaturalLoop* loop) {
     IRONode* header;
     IRONode* pred;
     BitVector* bv;

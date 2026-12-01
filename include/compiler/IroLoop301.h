@@ -90,6 +90,7 @@ typedef struct IROLoopInd301 {
     struct IROLoopInd301* next; // +0x40
 } IROLoopInd301;
 
+extern void ComputeLoopBody(IRONaturalLoop* loop);
 extern IROLoopInd301* func_00588C90(IRONaturalLoop* loop, VarRecord* var);
 extern CInt64 func_00583FD0(IROLoopInd301* ind, Type* type);
 extern void func_00587540(IRONaturalLoop* loop);
