@@ -5548,11 +5548,19 @@ ENode* CExpr_ConstructObject(
 ) {
     ENode* expr;
     NameSpaceObjectList* ctorlist;
+#if MWCCPS2
+    EObjAccess acc;
+#else
     BClassList path;
+#endif
     NameSpaceObjectList* scan;
     NameSpaceObjectList* copy;
 
+#if MWCCPS2
+    CError_ASSERT(5528, IS_TYPE_POINTER_ONLY(addr_expr->rtype));
+#else
     CError_ASSERT(4602, IS_TYPE_POINTER_ONLY(addr_expr->rtype));
+#endif
 
     addr_expr = makemonadicnode(addr_expr, EINDIRECT);
     addr_expr->rtype = TYPE(tclass);
@@ -5562,7 +5570,11 @@ ENode* CExpr_ConstructObject(
         !args->next &&
         (expr = args->node)->rtype == TYPE(tclass) &&
         !CClass_CopyConstructor(tclass)) {
+#if MWCCPS2
+        CError_ASSERT(5538, IS_TYPE_CLASS(addr_expr->rtype));
+#else
         CError_ASSERT(4612, IS_TYPE_CLASS(addr_expr->rtype));
+#endif
         addr_expr = makediadicnode(addr_expr, args->node, EASS);
         if (!asObject) {
             addr_expr = getnodeaddress(addr_expr, FALSE);
@@ -5596,6 +5608,22 @@ ENode* CExpr_ConstructObject(
             args = list;
             list->node = intconstnode(TYPE(&stsignedshort), mostDerived ? 1 : 0);
         }
+#if MWCCPS2
+        memclrw(&acc, sizeof(EObjAccess));
+        acc.list = ctorlist;
+        acc.expr = addr_expr;
+        acc.tclass = tclass;
+        acc.memberclass = tclass;
+        addr_expr = CExpr_GenericFuncCall301(&acc, NULL, args, !allowExplicit, checkAccess);
+        if (ENODE_IS2(addr_expr, EFUNCCALL, EFUNCCALLP)) {
+            addr_expr->rtype = CDecl_NewPointerType(TYPE(tclass));
+        }
+        if (asObject) {
+            addr_expr = makemonadicnode(addr_expr, EINDIRECT);
+            addr_expr->rtype = TYPE(tclass);
+        }
+        return addr_expr;
+#else
         path.next = NULL;
         path.type = TYPE(tclass);
         expr = CExpr_GenericFuncCall(
@@ -5609,9 +5637,14 @@ ENode* CExpr_ConstructObject(
             expr->rtype = TYPE(tclass);
         }
         return expr;
+#endif
     } else {
         if (args) {
+#if MWCCPS2
+            if (args->next == NULL && ENODE_IS(addr_expr, EINDIRECT)) {
+#else
             if (!args->next && ENODE_IS(addr_expr, EINDIRECT)) {
+#endif
                 return makediadicnode(
                     addr_expr, CExpr_AssignmentPromotion(args->node, TYPE(tclass), 0, TRUE), EASS
                 );
