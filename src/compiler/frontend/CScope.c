@@ -789,14 +789,13 @@ foundIt:
 }
 
 static Boolean CScope_IsInLookup(NameSpaceLookupList* list, NameSpace* nspace) {
-    NameSpaceLookupList* scan;
     NameSpaceList* iscan;
 
-    for (scan = list; scan; scan = scan->next) {
-        if (scan->nspace == nspace) {
+    for (; list; list = list->next) {
+        if (list->nspace == nspace) {
             return TRUE;
         }
-        for (iscan = scan->namespaces; iscan; iscan = iscan->next) {
+        for (iscan = list->namespaces; iscan; iscan = iscan->next) {
             if (iscan->nspace == nspace) {
                 return TRUE;
             }
