@@ -1306,7 +1306,7 @@ void func_00591FB0(IRONaturalLoop* loop) {
         for (;;) {
             if ((nd->flags & IROLF_Reffed) && nd->type != IROLinearNop) {
                 func_0056AB70(nd, FALSE, FALSE, TRUE);
-                if (!IRO_IsVolatile && !Bv_BitsInCommon(loop->xC, IRO_Depends)) {
+                if (!IRO_IsVolatile && !Bv_BitsInCommon(IRO_Depends, loop->xC)) {
                     nd->flags |= IROLF_LoopInvariant;
                 }
                 if (IRO_CouldError) {
@@ -2130,6 +2130,7 @@ Boolean func_005868D0(IROLinear* a, ENodeType op, IROLinear* b, IROList* list) {
     IROList tmp;
     IROLinear* nd;
     IROLinear* land;
+    Boolean result;
 
     if (IRO_IsIntConstant(a) && IRO_IsIntConstant(b)) {
         va = a->u.node->data.intval;
@@ -2157,39 +2158,40 @@ Boolean func_005868D0(IROLinear* a, ENodeType op, IROLinear* b, IROList* list) {
         }
     }
     if (cmp) {
-        return cmp(va, vb);
-    }
-    if (!list) {
-        return FALSE;
-    }
-    IRO_InitList(&tmp);
-    nd = IRO_NewLinear(IROLinearOp2Arg);
-    nd->index = ++IRO_NumLinear;
-    nd->nodetype = op;
-    IRO_DuplicateExpr(a, &tmp);
-    nd->u.diadic.left = tmp.tail;
-    IRO_DuplicateExpr(b, &tmp);
-    nd->u.diadic.right = tmp.tail;
+        result = cmp(va, vb);
+    } else if (list) {
+        IRO_InitList(&tmp);
+        nd = IRO_NewLinear(IROLinearOp2Arg);
+        nd->index = ++IRO_NumLinear;
+        nd->nodetype = op;
+        IRO_DuplicateExpr(a, &tmp);
+        nd->u.diadic.left = tmp.tail;
+        IRO_DuplicateExpr(b, &tmp);
+        nd->u.diadic.right = tmp.tail;
 #if MWCCPS2
-    nd->rtype = func_0055C960(); // 3.0.1 IroType.c twin of CParser_GetBoolType
+        nd->rtype = func_0055C960(); // 3.0.1 IroType.c twin of CParser_GetBoolType
 #else
-    nd->rtype = CParser_GetBoolType();
+        nd->rtype = CParser_GetBoolType();
 #endif
-    if (list && nd) {
-        if (!list->head) {
-            IRO_DuplicateExpr(nd, list);
-        } else {
-            land = IRO_NewLinear(IROLinearOp2Arg);
-            land->index = ++IRO_NumLinear;
-            land->nodetype = ELAND;
-            land->u.diadic.left = list->tail;
-            land->rtype = IRO_UnqualifiedType(list->tail->rtype);
-            IRO_DuplicateExpr(nd, list);
-            land->u.diadic.right = list->tail;
-            IRO_AddToList(land, list);
+        if (list && nd) {
+            if (!list->head) {
+                IRO_DuplicateExpr(nd, list);
+            } else {
+                land = IRO_NewLinear(IROLinearOp2Arg);
+                land->index = ++IRO_NumLinear;
+                land->nodetype = ELAND;
+                land->u.diadic.left = list->tail;
+                land->rtype = IRO_UnqualifiedType(list->tail->rtype);
+                IRO_DuplicateExpr(nd, list);
+                land->u.diadic.right = list->tail;
+                IRO_AddToList(land, list);
+            }
         }
+        result = TRUE;
+    } else {
+        result = FALSE;
     }
-    return TRUE;
+    return result;
 }
 
 extern Boolean data_00608C98; // set when a value the loop analysis builds may overflow
@@ -5034,32 +5036,33 @@ IROLinear* func_00591860(IROLinear* nd, IROList* list) {
     return result;
 }
 
-// the loop's *(a + b) linears
-#define FOR_LOOP_ADDRESS_SUMS(loop, node, nd) \
-    for (node = IRO_FirstNode; node; node = node->nextnode) \
-        if (Bv_IsBitSet(node->index, (loop)->nodes)) \
-            for (nd = node->first; nd; nd = (nd == node->last) ? NULL : nd->next) \
-                if (nd->type == IROLinearOp1Arg && \
-                    nd->nodetype == EINDIRECT && \
-                    nd->u.monadic->type == IROLinearOp2Arg && \
-                    nd->u.monadic->nodetype == EADD)
-
 // 0x591CF0: the invariant addends of the loop's address sums first (2.4.7's
 // MoveInvarianceInAddressExpr)
 void func_00591CF0(IRONaturalLoop* loop) {
-    IRONode* node;
     IROLinear* nd;
+    IRONode* node;
     IROLinear* start;
     IROList list;
 
-    IRO_LastExpr = NULL;
-    IRO_FirstExpr = IRO_LastExpr;
+    IRO_FirstExpr = IRO_LastExpr = NULL;
     IRO_NumExprs = 0;
-    FOR_LOOP_ADDRESS_SUMS(loop, node, nd) {
-        func_00591860(nd->u.monadic, &list);
-        start = IRO_FindStart(nd->u.monadic);
-        IRO_LocateFather_Cut_And_Paste(nd->u.monadic, list.tail);
-        IRO_Paste(list.head, list.tail, start);
+    for (node = IRO_FirstNode; node; node = node->nextnode) {
+        if (Bv_IsBitSet(node->index, loop->nodes)) {
+            for (nd = node->first; nd; nd = nd->next) {
+                if (nd->type == IROLinearOp1Arg &&
+                    nd->nodetype == EINDIRECT &&
+                    nd->u.monadic->type == IROLinearOp2Arg &&
+                    nd->u.monadic->nodetype == EADD) {
+                    func_00591860(nd->u.monadic, &list);
+                    start = IRO_FindStart(nd->u.monadic);
+                    IRO_LocateFather_Cut_And_Paste(nd->u.monadic, list.tail);
+                    IRO_Paste(list.head, list.tail, start);
+                }
+                if (nd == node->last) {
+                    break;
+                }
+            }
+        }
     }
     IRO_UpdateFlagsOnInts(IRO_FirstLinear);
     func_00591FB0(loop);
@@ -5237,16 +5240,27 @@ void func_00591310(IROLinear* nd) {
 
 // 0x5915E0: distribute invariant factors over the loop's address sums
 void func_005915E0(IRONaturalLoop* loop) {
-    IRONode* node;
     IROLinear* nd;
+    IRONode* node;
 
-    IRO_LastExpr = NULL;
-    IRO_FirstExpr = IRO_LastExpr;
+    IRO_FirstExpr = IRO_LastExpr = NULL;
     IRO_NumExprs = 0;
-    FOR_LOOP_ADDRESS_SUMS(loop, node, nd) {
-        if (!IRO_HasSideEffect(nd)) {
-            func_00591310(nd->u.monadic->u.diadic.left);
-            func_00591310(nd->u.monadic->u.diadic.right);
+    for (node = IRO_FirstNode; node; node = node->nextnode) {
+        if (Bv_IsBitSet(node->index, loop->nodes)) {
+            for (nd = node->first; nd; nd = nd->next) {
+                if (nd->type == IROLinearOp1Arg &&
+                    nd->nodetype == EINDIRECT &&
+                    nd->u.monadic->type == IROLinearOp2Arg &&
+                    nd->u.monadic->nodetype == EADD) {
+                    if (!IRO_HasSideEffect(nd)) {
+                        func_00591310(nd->u.monadic->u.diadic.left);
+                        func_00591310(nd->u.monadic->u.diadic.right);
+                    }
+                }
+                if (nd == node->last) {
+                    break;
+                }
+            }
         }
     }
     IRO_ConstantFolding();
