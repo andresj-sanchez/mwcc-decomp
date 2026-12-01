@@ -29,7 +29,7 @@ typedef struct IRONaturalLoop {
     IRONode* x20; // +0x20: the loop's one node among x10's successors
     IROLinear* cond; // +0x24: the loop's test
     IROElmList* x28; // +0x28: the linears of the loop test (0x587540)
-    void* induction; // +0x2C: the IROLoopInd301 that counts the loop
+    struct IROLoopInd301* induction; // +0x2C: the IROLoopInd301 that counts the loop
     IROElmList* x30; // +0x30: the linears of the induction updates (0x587540)
     Boolean hasCount; // +0x34: the trip count is known (0x584670)
     CInt64 count; // +0x38: the trip count when constant, else -1
