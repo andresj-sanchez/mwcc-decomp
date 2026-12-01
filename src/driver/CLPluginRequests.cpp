@@ -27,7 +27,6 @@
 
 extern "C" {
 #if MWCCPSP
-void func_0041AED0(Plugin* plugin); // after a plugin request
 #define SHELL_HANDLE_BUCKETS 0x101
 
 // these units build with -inline off; 3.0.1 has the hash written out
@@ -35,6 +34,34 @@ void func_0041AED0(Plugin* plugin); // after a plugin request
     ((((UInt32)(ptr) >> 24) ^ ((UInt32)(ptr) >> 16) ^ ((UInt32)(ptr) >> 8) ^ \
       ((UInt32)(ptr) + ((isHandle) != 0))) % \
      SHELL_HANDLE_BUCKETS)
+
+// 0x41A8A0: the plugin's target info back into the shell's
+static void TargetInfo_FromPlugin(Plugin* plugin, PluginTargetInfo* src, ShellTargetInfo* dst) {
+    dst->outputType = src->outputType;
+    dst->linkType = src->linkType;
+    dst->canRun = src->canRun;
+    dst->canDebug = src->canDebug;
+    dst->targetCPU = src->targetCPU;
+    dst->targetOS = src->targetOS;
+    dst->outfile = src->outfile;
+    dst->symfile = src->symfile;
+    dst->runfile = src->runfile;
+    dst->linkAgainstFile = src->linkAgainstFile;
+}
+
+// 0x41A9C0: the shell's target info into the plugin's
+static void TargetInfo_ToPlugin(Plugin* plugin, ShellTargetInfo* src, PluginTargetInfo* dst) {
+    dst->outputType = src->outputType;
+    dst->linkType = src->linkType;
+    dst->canRun = src->canRun;
+    dst->canDebug = src->canDebug;
+    dst->targetCPU = src->targetCPU;
+    dst->targetOS = src->targetOS;
+    dst->outfile = src->outfile;
+    dst->symfile = src->symfile;
+    dst->runfile = src->runfile;
+    dst->linkAgainstFile = src->linkAgainstFile;
+}
 
 // 0x41AA50
 ShellHandleEntry* ShellHandles_Add(
@@ -114,20 +141,6 @@ void ShellHandles_Remove(CWPluginContext context, void* ptr, Boolean isHandle) {
     }
 }
 
-// 0x41A8A0: the plugin's target info back into the shell's
-static void TargetInfo_FromPlugin(Plugin* plugin, PluginTargetInfo* src, ShellTargetInfo* dst) {
-    dst->outputType = src->outputType;
-    dst->linkType = src->linkType;
-    dst->canRun = src->canRun;
-    dst->canDebug = src->canDebug;
-    dst->targetCPU = src->targetCPU;
-    dst->targetOS = src->targetOS;
-    dst->outfile = src->outfile;
-    dst->symfile = src->symfile;
-    dst->runfile = src->runfile;
-    dst->linkAgainstFile = src->linkAgainstFile;
-}
-
 // 0x41AC00
 void ShellHandles_Init(CWPluginContext context) {
     shellContextType* sc = static_cast<shellContextType*>(context->shellContext);
@@ -170,17 +183,6 @@ void ShellHandles_Free(CWPluginContext context) {
         xfree(sc->handles);
     }
 }
-#endif
-#if MWCCPSP
-
-// 0x41AED0: after a request, what the plugin did not keep is freed
-void func_0041AED0(Plugin* plugin) {
-    if (!plugin->context) {
-        return;
-    }
-    ShellHandles_Free(plugin->context);
-}
-
 #endif
 static CW_CALLBACK CallPlugin(Plugin* plugin) {
     return Plugin_Call(plugin, plugin->context);
@@ -230,6 +232,14 @@ static void SetupPluginContext(Plugin* plugin, CWResult request) {
     plugin->context->callbackOSError = plugin->context->pluginOSError = noErr;
     plugin->context->accessPathList = NULL;
     plugin->context->targetDataDirectorySpec = (CWFileSpec*)&plugin->context->outputFileDirectory;
+}
+
+// 0x41AED0: after a request, what the plugin did not keep is freed
+void func_0041AED0(Plugin* plugin) {
+    if (!plugin->context) {
+        return;
+    }
+    ShellHandles_Free(plugin->context);
 }
 #else
 static void SetupPluginContext(Plugin* plugin, CWResult request) {
@@ -356,21 +366,6 @@ Boolean SendParserRequest(
 extern "C" {
 // 0x41C0E0: the object file is up to date (compile-and-link skips the compile)
 extern Boolean func_0041C0E0(File* file);
-// 0x41A9C0: copies the target info in the plugin's API version
-// 0x41A9C0: the shell's target info into the plugin's
-static void TargetInfo_ToPlugin(Plugin* plugin, ShellTargetInfo* src, PluginTargetInfo* dst) {
-    dst->outputType = src->outputType;
-    dst->linkType = src->linkType;
-    dst->canRun = src->canRun;
-    dst->canDebug = src->canDebug;
-    dst->targetCPU = src->targetCPU;
-    dst->targetOS = src->targetOS;
-    dst->outfile = src->outfile;
-    dst->symfile = src->symfile;
-    dst->runfile = src->runfile;
-    dst->linkAgainstFile = src->linkAgainstFile;
-}
-#define func_0041A9C0 TargetInfo_ToPlugin
 }
 
 // 0x41B080
@@ -431,7 +426,7 @@ Boolean SendCompilerRequest(Plugin* plugin, File* file, SInt16 stage) {
 
     SetupPluginContext(plugin, reqCompile);
     cc = static_cast<CWCompilerLinkerContext*>(plugin->context);
-    func_0041A9C0(plugin, gTarg->targetinfo, cc->targetinfo);
+    TargetInfo_ToPlugin(plugin, gTarg->targetinfo, cc->targetinfo);
 
     cc->sourcefile = file->srcfss;
     if (!OS_GetMacFileType(&file->srcfss, &mactype) && mactype == 'TEXT') {
