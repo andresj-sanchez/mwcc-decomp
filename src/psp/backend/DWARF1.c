@@ -676,13 +676,13 @@ void func_00535220(int kind) {
 // types it refers to) the first time it is asked for
 void* func_00535110(Type* type) {
     DwType* rec;
+    UInt32 hash;
     StructMember* member;
     ClassList* base;
     ObjMemberVar* ivar;
     FuncArg* arg;
-    int hash;
 
-    hash = ((PtrInt)type >> 2) & 0x3FF;
+    hash = ((UInt32)type >> 2) & 0x3FF;
     for (rec = dw_types[hash]; rec; rec = rec->next) {
         if (rec->unk04 == type) {
             return rec;
@@ -696,6 +696,12 @@ void* func_00535110(Type* type) {
     rec->unk08 = NULL;
     dw_changed = TRUE;
     switch (type->type) {
+        case TYPEARRAY:
+            func_00535110(TPTR_TARGET(type));
+            break;
+        case TYPEPOINTER:
+            func_00535110(TPTR_TARGET(type));
+            break;
         case TYPESTRUCT:
             for (member = TYPE_STRUCT(type)->members; member; member = member->next) {
                 func_00535110(member->type);
@@ -711,22 +717,20 @@ void* func_00535110(Type* type) {
             break;
         case TYPEFUNC:
             func_00535110(TYPE_FUNC(type)->functype);
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
-            for (arg = TYPE_FUNC(type)->args; arg && arg != &elipsis && arg != &oldstyle;
-                 arg = arg->next) {
-#else
-            for (arg = TYPE_FUNC(type)->args; arg && arg != &elipsis && arg != &oldstyle;
-                 arg = arg->next) {
-#endif
+            for (arg = TYPE_FUNC(type)->args; arg; arg = arg->next) {
+                if (arg == &elipsis || arg == &oldstyle) {
+                    break;
+                }
                 func_00535110(arg->type);
             }
             break;
         case TYPEBITFIELD:
             func_00535110(TYPE_BITFIELD(type)->bitfieldtype);
             break;
-        case TYPEPOINTER:
-        case TYPEARRAY:
-            func_00535110(TPTR_TARGET(type));
+        case TYPEVOID:
+        case TYPEINT:
+        case TYPEFLOAT:
+        case TYPEENUM:
             break;
         default:
             break;
@@ -1060,13 +1064,15 @@ static const UInt16 dw_fundtypes[20] = {3,   1,   2,   3,   8,      5,      6,
                                         8,   9,   0xB, 0xC, 0x8108, 0x8208, 0xE,
                                         0xF, 0xF, 0xF, 0xE, 0xA510, 0xA408};
 #else
-static const UInt16 dw_fundtypes[20] = {3,   1,   2,   3,   8,      5,      6,
-                                        8,   9,   0xB, 0xC, 0x8108, 0x8208, 0xE,
-                                        0xF, 0xF, 0xF, 0xE, 0xA510, 0xA408};
+enum {
+    MOD_pointer_to = 1,
+    MOD_reference_to = 2
+};
 #endif
 
 // 0x534F60: describe a type as an attribute: pointers and references become
 // modifiers of their target, a function's pointer refers to the function
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 void func_00534F60(DwType* rec, DwTypeDesc* desc) {
     Type* type;
     DwNode* ref;
@@ -1122,6 +1128,125 @@ void func_00534F60(DwType* rec, DwTypeDesc* desc) {
         desc->attr = desc->attr == 0x55 ? 0x63 : 0x83;
     }
 }
+#else
+void func_00534F60(DwType* rec, DwTypeDesc* desc) {
+    Type* type;
+    DwNode* ref;
+    int fund;
+
+    ref = NULL;
+    type = rec->unk04;
+    desc->count = 0;
+    for (;;) {
+        switch (type->type) {
+            case TYPEPOINTER:
+                desc->mods[desc->count++] =
+                    (TPTR_QUAL(type) & Q_REFERENCE) ? MOD_reference_to : MOD_pointer_to;
+                type = TPTR_TARGET(type);
+                if (type->type == TYPEFUNC) {
+                    ref = rec->unk08;
+                }
+                rec = func_00535110(type);
+                continue;
+            case TYPEVOID:
+            case TYPEMEMBERPOINTER:
+                desc->attr = 0x55;
+                desc->fundtype = 0x14;
+                desc->size = 4;
+                break;
+            case TYPEINT:
+            case TYPEFLOAT:
+                switch (TYPE_INTEGRAL(type)->integral) {
+                    case IT_BOOL:
+                        fund = 3;
+                        break;
+                    case IT_CHAR:
+                        fund = 1;
+                        break;
+                    case IT_SCHAR:
+                        fund = 2;
+                        break;
+                    case IT_UCHAR:
+                        fund = 3;
+                        break;
+                    case IT_WCHAR_T:
+                        fund = 6;
+                        break;
+                    case IT_SHORT:
+                        fund = 5;
+                        break;
+                    case IT_USHORT:
+                        fund = 6;
+                        break;
+                    case IT_INT:
+                        fund = 8;
+                        break;
+                    case IT_UINT:
+                        fund = 9;
+                        break;
+                    case IT_LONG:
+                        fund = 0xB;
+                        break;
+                    case IT_ULONG:
+                        fund = 0xC;
+                        break;
+                    case IT_LONGLONG:
+                        fund = 0x8108;
+                        break;
+                    case IT_ULONGLONG:
+                        fund = 0x8208;
+                        break;
+                    case IT_FLOAT:
+                        fund = 0xE;
+                        break;
+                    case IT_SHORTDOUBLE:
+                        fund = 0xF;
+                        break;
+                    case IT_DOUBLE:
+                        fund = 0xF;
+                        break;
+                    case IT_LONGDOUBLE:
+                        fund = 0xF;
+                        break;
+                    case IT_17:
+                        fund = 0xA408;
+                        break;
+                    case IT_18:
+                        fund = 0xA510;
+                        break;
+                    default:
+                        CError_FATAL(337);
+                        break;
+                }
+                desc->attr = 0x55;
+                desc->fundtype = fund;
+                desc->size = 4;
+                break;
+            case TYPEENUM:
+            case TYPESTRUCT:
+            case TYPECLASS:
+            case TYPEFUNC:
+            case TYPEARRAY:
+                desc->attr = 0x72;
+                if (ref) {
+                    desc->ref = ref;
+                } else {
+                    desc->ref = rec->unk08;
+                }
+                desc->size = 6;
+                break;
+            default:
+                CError_FATAL(362);
+                break;
+        }
+        break;
+    }
+    if (desc->count) {
+        desc->size += desc->count + 2;
+        desc->attr = desc->attr == 0x55 ? 0x63 : 0x83;
+    }
+}
+#endif
 
 // a location as the backend records it for the frame and each saved register
 // (BE_macro.c SavedReg): how, the register, an offset and the base register
