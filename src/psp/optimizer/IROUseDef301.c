@@ -864,7 +864,6 @@ Boolean IRO_PropagateSelfAssignments(void) {
 // --- IroLifetime.c (3.0.1): splitting a variable's independent live ranges ---
 
 extern IROLinear* IRO_FindAssignedObjRef(IROLinear* linear, Boolean* isBitfield); // IroVars.c
-extern int Bv_IsBitSet301(UInt32 bit, BitVector* bv); // IroAggregateAssignment.c
 
 BitVector* data_00608CCC; // the definitions not yet in a range
 BitVector* data_00608CC8; // the uses not yet in a range
@@ -919,8 +918,8 @@ void func_00594AF0(IRODef301* def, int depth) {
             Bv_SetBit(use->index, data_00608CC0);
             Bv_ClearBit(use->index, data_00608CC8);
             for (other = (IRODef301*)use->var->defs; other; other = other->varnext) {
-                if (Bv_IsBitSet301(other->index, data_00608CCC) &&
-                    (Bv_IsBitSet301(other->index, use->reachingDefs) ||
+                if (Bv_IsBitSet(other->index, data_00608CCC) &&
+                    (Bv_IsBitSet(other->index, use->reachingDefs) ||
                      func_00558810(other->linear, NULL) == use->linear)) {
                     func_00594AF0(other, depth + 2);
                 }

@@ -1206,15 +1206,6 @@ void func_0057D2A0(IROAggCand* cand) {
     IRO_Paste(list.head, list.tail, cand->start);
 }
 
-int Bv_IsBitSet301(UInt32 bit, BitVector* bv) {
-    int result = 0;
-
-    if ((bit >> 5) < bv->size && (bv->data[bit >> 5] & (1 << (bit & 31)))) {
-        result = 1;
-    }
-    return result;
-}
-
 // 0x57D220: the candidates, best first
 void func_0057D220(void) {
     IROAggCand** cands;

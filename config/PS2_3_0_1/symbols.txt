@@ -140,7 +140,6 @@ Bv_Clear = 0x005B37E0;
 Bv_ClearBit = 0x005B3AE0;
 Bv_Compare = 0x005B3910;
 Bv_Copy = 0x005B3800;
-Bv_IsBitSet301 = 0x00592EB0;
 Bv_IsBitSet = 0x00592EB0;
 Bv_IsEmpty = 0x005B3740;
 Bv_IsSubset = 0x005B3770;

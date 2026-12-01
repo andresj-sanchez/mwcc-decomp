@@ -34,17 +34,6 @@
 // IroUtil.c (3.0.1): the semantic expression compare
 extern Boolean func_00555190(IROLinear* a, IROLinear* b);
 
-// 3.0.1's BitVector.h tests a bit with an inline function (its out-of-line
-// copy is IroAggregateAssignment.c's Bv_IsBitSet301)
-HEADER_INLINE Boolean Bv_IsBitSet301(UInt32 bit, BitVector* bv) {
-    int result = 0;
-
-    if ((bit >> 5) < bv->size && (bv->data[bit >> 5] & (1 << (bit & 31)))) {
-        result = 1;
-    }
-    return result;
-}
-
 static inline void FreeVector(BitVector** bv) {
     if (*bv != NULL) {
         IRO_free(*bv);
@@ -358,7 +347,7 @@ static int OrderNodes(
         numsucc = node->numsucc;
         for (i = 0; i < numsucc; i++) {
             succ = IRO_NodeTable[node->succ[i]];
-            if (!succ->marked && Bv_IsBitSet301(node->index, succ->dom)) {
+            if (!succ->marked && Bv_IsBitSet(node->index, succ->dom)) {
                 only = succ;
                 numDominated++;
             }
@@ -716,7 +705,7 @@ static IRONode* StoreHeuristic(IRONode* node, RCTable* tbl, IRONode** other) {
     succ0 = IRO_NodeTable[node->succ[0]];
     succ1 = IRO_NodeTable[node->succ[1]];
     pdom = RC_INFO(tbl, node).pdom;
-    pdom0 = Bv_IsBitSet301(succ0->index, pdom);
+    pdom0 = Bv_IsBitSet(succ0->index, pdom);
     pdom1 = Bv_IsBitSet(succ1->index, pdom);
     store0 = NodeStores(succ0);
     store1 = NodeStores(succ1);
@@ -785,8 +774,8 @@ static IRONode* GuardHeuristic(IRONode* node, RCTable* tbl, IRONode** other) {
     succ0 = IRO_NodeTable[node->succ[0]];
     succ1 = IRO_NodeTable[node->succ[1]];
     pdom = RC_INFO(tbl, node).pdom;
-    pdom0 = Bv_IsBitSet301(succ0->index, pdom);
-    pdom1 = Bv_IsBitSet301(succ1->index, pdom);
+    pdom0 = Bv_IsBitSet(succ0->index, pdom);
+    pdom1 = Bv_IsBitSet(succ1->index, pdom);
 
     Bv_AllocVector(&used, IRO_NumVars + 1);
     saveKills = IRO_VarKills;
@@ -841,7 +830,7 @@ static void GuardCollectVars(IROLinear* linear, Boolean isEntry, BitVector* used
             Boolean _found = FALSE; \
             if ((node)->numsucc == 1 && \
                 (_succ = IRO_NodeTable[(node)->succ[0]]) && \
-                Bv_IsBitSet301((node)->index, _succ->dom)) { \
+                Bv_IsBitSet((node)->index, _succ->dom)) { \
                 _dom = TRUE; \
             } \
             if (_dom && RC_INFO(tbl, _succ).flag) { \
@@ -902,8 +891,8 @@ static IRONode* LoopHeuristic(IRONode* node, RCTable* tbl, IRONode** other) {
     succ0 = IRO_NodeTable[node->succ[0]];
     succ1 = IRO_NodeTable[node->succ[1]];
     pdom = RC_INFO(tbl, node).pdom;
-    pdom0 = Bv_IsBitSet301(succ0->index, pdom);
-    pdom1 = Bv_IsBitSet301(succ1->index, pdom);
+    pdom0 = Bv_IsBitSet(succ0->index, pdom);
+    pdom1 = Bv_IsBitSet(succ1->index, pdom);
     RC_LEADS_TO(tbl, succ0, isLoopHeader, head0);
     RC_LEADS_TO(tbl, succ1, isLoopHeader, head1);
 
@@ -1117,7 +1106,7 @@ static void MarkLoopBody(IRONaturalLoop* loop, RCTable* tbl, UInt16 loopnum) {
     Bv_SetBit(loopnum, RC_INFO(tbl, header).loops);
     for (i = 0; i < header->numpred; i++) {
         pred = IRO_NodeTable[header->pred[i]];
-        if (Bv_IsBitSet301(header->index, pred->dom)) {
+        if (Bv_IsBitSet(header->index, pred->dom)) {
             Bv_SetBit(pred->index, body);
             Bv_SetBit(loopnum, RC_INFO(tbl, pred).loops);
             if (pred != header) {
@@ -1135,7 +1124,7 @@ static void MarkLoopBodyPreds(IRONode* node, BitVector* body, RCTable* tbl, UInt
 
     for (i = 0; i < node->numpred; i++) {
         pred = IRO_NodeTable[node->pred[i]];
-        if (!Bv_IsBitSet301(pred->index, body)) {
+        if (!Bv_IsBitSet(pred->index, body)) {
             Bv_SetBit(pred->index, body);
             Bv_SetBit(loopnum, RC_INFO(tbl, pred).loops);
             MarkLoopBodyPreds(pred, body, tbl, loopnum);
