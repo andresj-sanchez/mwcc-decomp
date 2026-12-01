@@ -164,10 +164,10 @@ void func_00593C30(
 
     for (nd = node->first; nd; nd = nd->next) {
         if (!(nd->flags & IROLF_Reffed)) {
-            invariant = FALSE;
             if (IsPlainAssignment(nd)) {
                 right = (nd->type == IROLinearOp1Arg) ? NULL : nd->u.diadic.right;
                 left = nd->u.diadic.left;
+                invariant = FALSE;
                 if (right &&
                     left &&
                     (right->flags & IROLF_LoopInvariant) &&
@@ -176,6 +176,8 @@ void func_00593C30(
                     !IRO_HasSideEffect(left)) {
                     invariant = TRUE;
                 }
+            } else {
+                invariant = FALSE;
             }
             if (invariant || func_00593D60(nd, loop)) {
                 rec = IRO_malloc(sizeof(IROInvariantRec));
@@ -378,17 +380,15 @@ func_00592E80(IRONodeQueue* q, IROInvariantRec* rec, IRONaturalLoop* loop, BitVe
 
 // --- what the loop reads of what a candidate kills ---------------------------
 
-// the linear only writes its target (its value is not used)
-static inline Boolean WritesOnly(IROLinear* nd) {
-    return (IRO_IsAssignment(nd) && nd->u.monadic && !(nd->u.monadic->flags & IROLF_Used)) ||
-        ((nd->flags & IROLF_Assigned) && !(nd->flags & IROLF_Used));
-}
-
 void func_005938A0(IROLinear* nd, Boolean isFirst, void* arg);
 
 // the variables nd reads, added to used
-static inline void AddUses(IROLinear* nd, BitVector* used) {
-    if (WritesOnly(nd)) {
+static inline void AddUses(IROLinear* nd, void* arg) {
+    BitVector* used;
+
+    used = arg;
+    if ((IRO_IsAssignment(nd) && nd->u.monadic && !(nd->u.monadic->flags & IROLF_Used)) ||
+        ((nd->flags & IROLF_Assigned) && !(nd->flags & IROLF_Used))) {
         func_00552F00(nd, func_005938A0, used);
     } else {
         func_0056AB70(nd, FALSE, FALSE, TRUE);
@@ -410,7 +410,7 @@ static inline Boolean ReadsKills(IROLinear* nd, BitVector* kills, BitVector* use
     } else {
         func_00552EE0(nd, func_005938A0, used);
     }
-    return Bv_BitsInCommon(used, kills);
+    return Bv_BitsInCommon(kills, used);
 }
 
 // 0x593370: a statement of node other than the candidate reads what it kills
