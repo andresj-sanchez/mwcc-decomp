@@ -8104,7 +8104,11 @@ Boolean CInline_GenerateDeferredFuncs(void) {
     struct CInlineBackendOptions saveOptions;
 
     if (!anyerrors) {
-        if ((action = cinline_actionlist)) {
+#if MWCCPSP
+        if ((action = cinline_actionlist) != NULL) {
+#else
+            if ((action = cinline_actionlist)) {
+#endif
             cinline_actionlist = cinline_actionlist->next;
             cinline_gendeps = TRUE;
 
