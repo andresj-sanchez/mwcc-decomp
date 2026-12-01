@@ -2911,7 +2911,7 @@ Boolean CParser_HasInternalLinkage2(const Object* obj) {
     return FALSE;
 }
 
-Boolean CParser_IsVirtualFunction(Object* obj, TypeClass** tclass, SInt32* index) {
+Boolean CParser_IsVirtualFunction(const Object* obj, TypeClass** tclass, SInt32* index) {
     if (obj->datatype == DVFUNC) {
         *tclass = TYPE_METHOD(obj->type)->theclass;
         *index = TYPE_METHOD(obj->type)->vtbl_index;
