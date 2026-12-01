@@ -97,3 +97,4 @@ src/compiler/frontend/CPreprocess.c
 src/compiler/optimizer/IroDump.c
 src/driver/Help.c
 src/runtime/setupargs.c
+src/driver/CLLicenses.c

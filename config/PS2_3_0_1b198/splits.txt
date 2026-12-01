@@ -538,6 +538,8 @@ src/driver/CLIO.c:
 # CLLicenses x11, our own assertions name CLLicenses.c
 src/driver/CLLicenses.c:
 	.text start:0x00418500 end:0x00418B90
+	.data start:0x005DF0D4 end:0x005DF1A0
+	.bss start:0x005FECD8 end:0x005FEDE4
 # CLToolExec x9, our own assertions name CLToolExec.c
 src/driver/CLToolExec.c:
 	.text start:0x00418B90 end:0x00419640
