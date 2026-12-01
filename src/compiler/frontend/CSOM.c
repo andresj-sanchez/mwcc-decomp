@@ -732,7 +732,11 @@ static void CSOM_GenerateOverrideIntroLists(SOMGenerator* gen, TypeClass* tclass
                         ) != 0) {
 #endif
                         ancestor = CSOM_FindAddAncestor(gen, tclass, vbase->base, NULL);
+#if MWCCPSP
+                        if ((override = ancestor->overrides) != NULL) {
+#else
                         if ((override = ancestor->overrides)) {
+#endif
                             override = lalloc(sizeof(SOMOverride));
                             memclrw(override, sizeof(SOMOverride));
                             override->next = ancestor->overrides;
