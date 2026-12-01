@@ -260,15 +260,20 @@ __declspec(noinline) // b210 calls it (func_0055D090)
 #define CError_B145_SHIFT 2 // b145 asserts
 IROLinear* func_005888B0(IRONaturalLoop* loop) {
     IROLinear* cond = loop->cond;
+    IROLinear* nd;
 
     if (cond->type == IROLinearOp2Arg) {
-        return (loop->flags & LP301_INDUCTION_AT_LEFT) ? cond->u.diadic.left : cond->u.diadic.right;
+        if (loop->flags & LP301_INDUCTION_AT_LEFT) {
+            nd = cond->u.diadic.left;
+        } else {
+            nd = cond->u.diadic.right;
+        }
+    } else if (cond->type == IROLinearOp1Arg) {
+        nd = cond->u.monadic;
+    } else {
+        CError_Internal("IroLoop.c", CError_B145_LINE(0x870));
     }
-    if (cond->type == IROLinearOp1Arg) {
-        return cond->u.monadic;
-    }
-    CError_Internal("IroLoop.c", CError_B145_LINE(0x870));
-    return NULL;
+    return nd;
 }
 #undef CError_B145_SHIFT
 #define CError_B145_SHIFT 0
