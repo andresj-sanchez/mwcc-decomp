@@ -663,20 +663,20 @@ CW_CALLBACK UCBGetFileText(
     short* filedatatype
 ) {
     OSHandle* texthandle;
+    int err;
     Boolean precomp;
     OSSpec spec;
     VFile* vf;
-    char filename[260];
+    char filename[256];
 
     if (optsCmdLine.verbose > 3) {
         CLPrint("Callback: %s\n", "UCBGetFileText");
     }
 
     spec = *reinterpret_cast<const OSSpec*>(filespec);
-    if (LoadAndCacheFile(&spec, &texthandle, &precomp)) {
-        OS_NameSpecToString(
-            &reinterpret_cast<const OSSpec*>(filespec)->name, filename, sizeof(filename)
-        );
+    err = LoadAndCacheFile(&spec, &texthandle, &precomp);
+    if (err) {
+        OS_NameSpecToString(&reinterpret_cast<const OSSpec*>(filespec)->name, filename, 260);
         vf = VFiles_Find(gTarg->virtualFiles, filename);
         if (!vf) {
             return cwErrFileNotFound;
@@ -684,29 +684,28 @@ CW_CALLBACK UCBGetFileText(
         CopyFileText(&vf->data, const_cast<char**>(text), textLength);
         *filedatatype = cwFileTypeText;
         OS_MakeFileSpec(filename, &spec);
-        return cwNoErr;
-    }
-
-    if (texthandle) {
-        if (!precomp) {
-            CopyFileText(texthandle, const_cast<char**>(text), textLength);
-            FreeIncludeFile(texthandle);
-        } else {
-            *text = static_cast<char*>(OS_LockHandle(texthandle));
-            if (OS_GetHandleSize(texthandle, reinterpret_cast<UInt32*>(textLength))) {
-                return cwErrRequestFailed;
+    } else {
+        if (texthandle) {
+            if (!precomp) {
+                CopyFileText(texthandle, const_cast<char**>(text), textLength);
+                FreeIncludeFile(texthandle);
+            } else {
+                *text = static_cast<char*>(OS_LockHandle(texthandle));
+                if (OS_GetHandleSize(texthandle, reinterpret_cast<UInt32*>(textLength))) {
+                    return cwErrRequestFailed;
+                }
             }
         }
-    }
 
-    if (texthandle) {
-        if (!precomp) {
-            *filedatatype = cwFileTypeText;
+        if (texthandle) {
+            if (!precomp) {
+                *filedatatype = cwFileTypeText;
+            } else {
+                *filedatatype = cwFileTypePrecompiledHeader;
+            }
         } else {
-            *filedatatype = cwFileTypePrecompiledHeader;
+            *filedatatype = cwFileTypeUnknown;
         }
-    } else {
-        *filedatatype = cwFileTypeUnknown;
     }
     return cwNoErr;
 }
