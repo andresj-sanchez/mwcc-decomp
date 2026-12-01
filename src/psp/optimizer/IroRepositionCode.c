@@ -1006,35 +1006,32 @@ static IRONode* LoopBranchHeuristic(IRONode* node, RCTable* tbl, IRONode** other
     Boolean exits0;
     Boolean exits1;
 
-    if (node->numsucc != 2) {
-        return NULL;
+    if (node->numsucc == 2) {
+        loops = RC_INFO(tbl, node).loops;
+        if (loops && !Bv_IsEmpty(loops)) {
+            succ0 = IRO_NodeTable[node->succ[0]];
+            succ1 = IRO_NodeTable[node->succ[1]];
+            loops0 = RC_INFO(tbl, succ0).loops;
+            loops1 = RC_INFO(tbl, succ1).loops;
+            Bv_AllocVector(&bv, tbl->numloops);
+            Bv_Copy(loops, bv);
+            Bv_Minus(loops0, bv);
+            exits0 = !Bv_IsEmpty(bv);
+            Bv_Copy(loops, bv);
+            Bv_Minus(loops1, bv);
+            exits1 = !Bv_IsEmpty(bv);
+            FreeVector(&bv);
+            if (exits0 != exits1) {
+                if (exits0) {
+                    *other = succ0;
+                    return succ1;
+                }
+                *other = succ1;
+                return succ0;
+            }
+        }
     }
-    loops = RC_INFO(tbl, node).loops;
-    if (!loops || Bv_IsEmpty(loops)) {
-        return NULL;
-    }
-    succ0 = IRO_NodeTable[node->succ[0]];
-    succ1 = IRO_NodeTable[node->succ[1]];
-    loops0 = RC_INFO(tbl, succ0).loops;
-    loops1 = RC_INFO(tbl, succ1).loops;
-    Bv_AllocVector(&bv, tbl->numloops);
-    Bv_Copy(loops, bv);
-    Bv_Minus(loops0, bv);
-    exits0 = !Bv_IsEmpty(bv);
-    Bv_Copy(loops, bv);
-    Bv_Minus(loops1, bv);
-    exits1 = !Bv_IsEmpty(bv);
-    FreeVector(&bv);
-
-    if (exits0 == exits1) {
-        return NULL;
-    }
-    if (exits0) {
-        *other = succ0;
-        return succ1;
-    }
-    *other = succ1;
-    return succ0;
+    return NULL;
 }
 
 // b210 0x599180
