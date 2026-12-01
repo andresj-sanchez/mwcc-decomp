@@ -1223,7 +1223,7 @@ int CompileFilesInProject(void) {
         CLReport(CLStr24, (endTime - startTime) / 1000.0, "compile", "", "", "project");
     }
 
-    if (ignored > 0 && compiled == 0 && (gTarg->preLinker || gTarg->linker)) {
+    if (ignored > 0 && compiled == 0 && (gTarg->preLinker != NULL || gTarg->linker != NULL)) {
 #if MWCCPS2
         CLReportWarning(CLStr29); // b210 (0x41DF50 +0x1BB): a warning
 #else
