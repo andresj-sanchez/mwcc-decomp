@@ -227,20 +227,22 @@ void func_005939A0(IRONaturalLoop* loop, IROInvariantRec** head, IROInvariantRec
 void func_00593920(
     IROInvariantRec* list, int* invEvery, int* invSome, int* otherEvery, int* otherSome
 ) {
+    IROInvariantRec* rec;
     int a = 0;
     int b = 0;
     int c = 0;
     int d = 0;
 
-    for (; list; list = list->next) {
-        if (!list->done) {
-            if (list->invariant) {
-                if (list->node->unk3F) {
+    for (rec = list; rec; rec = rec->next) {
+        if (!rec->done) {
+            Boolean every = rec->node->unk3F;
+            if (rec->invariant) {
+                if (every) {
                     a++;
                 } else {
                     b++;
                 }
-            } else if (list->node->unk3F) {
+            } else if (every) {
                 c++;
             } else {
                 d++;
