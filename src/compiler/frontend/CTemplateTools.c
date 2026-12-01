@@ -589,8 +589,8 @@ static FuncArg* CTemplTool_GetFirstRealArg(TypeFunc* tfunc) {
 #define CError_B52_SHIFT (333)
 #endif
 void CTemplTool_MergeArgNames(TypeFunc* src, TypeFunc* dest) {
-    FuncArg* destArg;
     FuncArg* srcArg;
+    FuncArg* destArg;
 
 #if MWCCPSP
     CError_ASSERT(857, IS_TYPE_FUNC(dest) && IS_TYPE_FUNC(src));
@@ -2338,10 +2338,15 @@ static Type* CTemplTool_DeduceTemplDepType(
 }
 
 static Type* CTemplTool_DeduceTypeQualCopy(TypeDeduce* deduce, Type* type, UInt32* resultQual) {
+#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
     Type* innerType;
+#endif
     UInt32 qual;
     UInt32 innerQual;
     TypePointer* newPtr;
+#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
+    Type* innerType;
+#endif
 
     qual = *resultQual;
 
