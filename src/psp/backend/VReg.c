@@ -15,11 +15,6 @@
 // a CLabel's pclabel is at +0x10
 
 extern SInt32 data_00625A98[7]; // next virtual register, per class
-extern void* data_00603F88; // the registers live at function exit (Liveness.c)
-
-void func_004C3B00(void* value) {
-    data_00603F88 = value;
-}
 
 // The VOperand for a register operand.
 #if MWCC_CORE == MWCC_CORE_B52

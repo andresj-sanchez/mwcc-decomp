@@ -959,8 +959,11 @@ src/compiler/frontend/CDecl.c:
 src/compiler/backend/LiveRegisters.c:
 	.text start:0x004CF550 end:0x004CFED0
 # The VReg.c operand wrappers begin at 0x4CFED0 (Ghidra assertion at +0x75).
+# Owns its two switch tables in .rdata at 0x5BFC20..0x5BFC50 and its name in .data at 0x5E918A.
 src/psp/backend/VReg.c:
 	.text start:0x004CFED0 end:0x004D0330
+	.rdata start:0x005BFC20 end:0x005BFC50
+	.data start:0x005E918A end:0x005E9192
 # IroLoopVector: PE base relocations establish two callback starts; E8 calls establish three helpers.
 # Wii 0x4D0900/0x4D0A30 are interior branches. Optimizer flag setup starts at 0x4D0C80.
 # The start is provisional and rests on the call graph: func_004C3EC0 (0x4D0330),

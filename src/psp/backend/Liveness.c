@@ -376,4 +376,8 @@ void func_004C3190(char rclass) {
     func_004C3650();
 }
 
+void func_004C3B00(void* value) {
+    data_00603F88 = value;
+}
+
 // computedepthfirstordering (0x46F750) is in PCode.c.
