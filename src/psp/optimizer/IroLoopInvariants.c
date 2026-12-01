@@ -362,11 +362,9 @@ Boolean func_00592FF0(IRONode* node, IROInvariantRec* rec, BitVector* kills) {
 }
 
 // 0x592E80
-#if MWCCPS2
-__declspec(noinline) // b210 calls it from func_00592C10
-#endif
-Boolean
-func_00592E80(IRONodeQueue* q, IROInvariantRec* rec, IRONaturalLoop* loop, BitVector* kills) {
+Boolean func_00592E80(
+    IRONodeQueue* q, IROInvariantRec* rec, IRONaturalLoop* loop, BitVector* kills
+) {
     IRONode* node;
     Boolean found = FALSE;
 
@@ -414,9 +412,6 @@ static inline Boolean ReadsKills(IROLinear* nd, BitVector* kills, BitVector* use
 }
 
 // 0x593370: a statement of node other than the candidate reads what it kills
-#if MWCCPS2
-__declspec(noinline) // b210 calls it (func_005931F0)
-#endif
 Boolean func_00593370(IRONode* node, IROInvariantRec* rec, BitVector* kills, BitVector* used) {
     IROLinear* nd;
 
@@ -447,9 +442,6 @@ Boolean func_005931F0(
 }
 
 // 0x5930C0: the loop reads what the (not invariant) candidate kills
-#if MWCCPS2
-__declspec(noinline) // b210 calls it from func_00592C10
-#endif
 Boolean func_005930C0(IROInvariantRec* rec, IRONaturalLoop* loop, BitVector* kills) {
     BitVector* used;
     IRONodeQueue q;
@@ -518,9 +510,6 @@ Boolean func_005935A0(
 }
 
 // 0x593470: the loop reads what the invariant candidate kills before it
-#if MWCCPS2
-__declspec(noinline) // b210 calls it from func_00592C10
-#endif
 Boolean func_00593470(IROInvariantRec* rec, IRONaturalLoop* loop, BitVector* kills) {
     BitVector* used;
     IRONodeQueue q;

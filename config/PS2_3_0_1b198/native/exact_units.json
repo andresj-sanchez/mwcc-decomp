@@ -5099,7 +5099,7 @@
   "args": [
    "-O4,p",
    "-inline",
-   "auto,deferred",
+   "noauto,deferred",
    "-sym",
    "on",
    "-Cpp_exceptions",
