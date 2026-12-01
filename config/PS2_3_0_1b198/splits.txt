@@ -656,27 +656,13 @@ src/driver/CCompilerPS2.c:
 	.text start:0x004233A0 end:0x00423E90
 	.data start:0x005DF9F6 end:0x005DFA5E
 	.bss start:0x005FFF08 end:0x006001C8
-# ELF Importer reporter and file-to-CW-memory reader; original calls
-# and ELF context at 0x6001FC establish these two real starts.
-src/driver/ELFImportFileIO.c:
-	.text start:0x00423E90 end:0x00423FC0
-# Utils x8
-# Provisional ELF/archive reader immediately before the ELFImport plugin descriptors.
-# Real E8-called starts 0x423FC0–0x424400 and end at descriptor 0x424540.
-src/driver/ELFImportReader.c:
-	.text start:0x00423FC0 end:0x00424540
-	.data start:0x005DFA5E end:0x005DFA72
+# The ELF importer plugin, one unit: the static context and the static data encoding (.bss) are shared by all of it, and
+# the .data block is the file's in its order (the archive reader's strings, then the plugin's records).
+src/psp/driver/ELFImportGlue.c:
+	.text start:0x00423E90 end:0x00424690
+	.rdata start:0x005BB7E0 end:0x005BB7EC
+	.data start:0x005DFA5E end:0x005DFBB2
 	.bss start:0x006001C8 end:0x00600200
-# PS2 ELF library-importer plugin descriptor wrappers at 0x424540-0x4245CC.
-# Link-time callback table references name all six as ELFImport_Get*; the
-# following 0x4245D0 is an independent request dispatcher.
-src/driver/libimp-ps2.c:
-    .text start:0x00424540 end:0x004245D0
-    .data start:0x005DFA72 end:0x005DFBB2
-# ELF importer entry point: original exported E8-called dispatcher.
-src/driver/ELF_Lib_Import.c:
-    .text start:0x004245D0 end:0x00424690
-    .rdata start:0x005BB7E0 end:0x005BB7EC
 # CLPluginAPI: five consecutive plugin filesystem/time adapters paired with
 # GameCube CLPluginAPI, 0x424690-0x424833. The next Utils.c entry is 0x424834.
 src/psp/driver/CLPluginAPI.c:
