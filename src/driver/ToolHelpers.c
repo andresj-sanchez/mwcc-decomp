@@ -24,7 +24,7 @@
 #include <string.h>
 
 static Boolean setStage;
-char linkerOutputFilename[264];
+char linkerOutputFilename[256];
 Boolean setLinkerOutputFilename;
 Boolean setOutputDirectory;
 SInt16 outputOrdering;
