@@ -18,6 +18,7 @@
 #include "driver/oslib.h"
 #include "driver/TextUtils.h"
 #if MWCCPSP
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 #endif
@@ -443,6 +444,47 @@ OSErr COS_FileClose(SInt16 refNum) {
 
 #endif
 #if MWCCPSP
+int COS_CanonPath(const char* path, char* buffer) {
+    const char* src;
+    char* dst;
+    char drive;
+    char c;
+
+    if (strlen(path) > 260) {
+        return ERROR_BUFFER_OVERFLOW;
+    }
+    if (buffer == NULL) {
+        buffer = (char*)path;
+    }
+    c = path[0];
+    src = path;
+    dst = buffer;
+    if (c == '/' &&
+        path[1] == '/' &&
+        isalpha(drive = path[2]) &&
+        (path[3] == '/' || path[3] == 0)) {
+        buffer[0] = drive;
+        dst += 2;
+        buffer[1] = ':';
+        src += 3;
+    } else if (isalpha(c) && path[1] == ':') {
+        buffer[0] = c & 0xDF;
+        dst += 2;
+        src += 2;
+        buffer[1] = ':';
+    }
+    while (*src) {
+        if (*src == '/') {
+            *dst++ = '\\';
+        } else {
+            *dst++ = *src;
+        }
+        src++;
+    }
+    *dst = 0;
+    return 0;
+}
+
 // 0x439A70: a directory's path gets its trailing backslash; the Win32 error
 // if the path does not exist
 int func_00439A70(char* path) {
