@@ -1307,10 +1307,11 @@ CSE_NOINLINE void func_0058E790(void) {
     UInt16 i;
     Boolean changed;
 
+    node = IRO_FirstNode;
     Bv_AllocVector(&IRO_VarKills, IRO_NumVars + 1);
     Bv_AllocVector(&data_0062509C, IRO_NumExprs + 1);
     Bv_AllocVector(&data_006258C4, data_00608CA8);
-    for (node = IRO_FirstNode; node; node = node->nextnode) {
+    for (; node; node = node->nextnode) {
         Bv_AllocVector(&node->in, data_00608CA8);
         if (node->numpred && node != IRO_FirstNode) {
             Bv_Set(node->in);
