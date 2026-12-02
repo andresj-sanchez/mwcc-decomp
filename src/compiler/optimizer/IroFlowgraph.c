@@ -740,15 +740,15 @@ void IRO_FindAsmBarriers(void) {
 }
 
 void IRO_BuildFlowgraph(IROLinear* linear) {
-    IROLinear* scan;
-    IROLinear* nw;
-    CLabel* label;
-    ExceptionAction* action;
     IRONode* node;
     IRONode* next;
+    IROLinear* scan;
+    IROLinear* nw;
+    ExceptionAction* action;
     Boolean endsNode;
-    int count;
+    SInt16 count;
     SInt32 i;
+    CLabel* label;
 
     if (IRO_FirstNode) {
         for (node = IRO_FirstNode; node; node = next) {
@@ -774,13 +774,11 @@ void IRO_BuildFlowgraph(IROLinear* linear) {
         while (!endsNode && scan->next && !(scan->next->flags & IROLF_StartsNode)) {
             if (IRO_FunctionCallMightThrowException(scan)) {
                 count = 0;
-#if MWCC_CORE == MWCC_CORE_B52
-                for (action = scan->stmt ? scan->stmt->dobjstack : NULL; action;
-                     action = action->prev) {
-#else
-                for (action = scan->stmt ? scan->stmt->dobjstack : NULL; action;
-                     action = action->prev) {
-#endif
+                action = NULL;
+                if (scan->stmt) {
+                    action = scan->stmt->dobjstack;
+                }
+                for (; action; action = action->prev) {
                     if (action->type == EAT_CATCHBLOCK || action->type == EAT_SPECIFICATION) {
                         count++;
                     }
@@ -790,11 +788,6 @@ void IRO_BuildFlowgraph(IROLinear* linear) {
                 }
             }
             switch (scan->type) {
-                case IROLinearFunccall:
-                    if (endsNode) {
-                        goto split;
-                    }
-                    break;
                 case IROLinearGoto:
                 case IROLinearGotoExpr:
                 case IROLinearReturn:
@@ -813,6 +806,11 @@ split:
                         nw->index = ++IRO_NumLinear;
                         nw->next = scan->next;
                         scan->next = nw;
+                    }
+                    break;
+                case IROLinearFunccall:
+                    if (endsNode) {
+                        goto split;
                     }
                     break;
                 case IROLinearAsm:
