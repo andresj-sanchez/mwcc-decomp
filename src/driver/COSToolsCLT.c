@@ -463,6 +463,43 @@ int func_00439A70(char* path) {
     return 0;
 }
 
+int COS_FileGetModDate(const COSFileSpec* spec, FILETIME* mdDat) {
+    FILETIME writeTime;
+    FILETIME creationTime;
+    COSFileRef refNum;
+    int err;
+
+    if ((err = COS_FileOpen(spec, &refNum))) {
+        return err;
+    }
+    if (GetFileTime(refNum, &creationTime, NULL, &writeTime)) {
+        err = 0;
+    } else {
+        err = GetLastError();
+    }
+    COS_FileClose(refNum);
+    *mdDat = writeTime;
+    return err;
+}
+
+const char* COS_GetErrorText(int err) {
+    static char text[256];
+    int len;
+    int i;
+
+    FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, NULL, err, 0, text, sizeof(text), NULL);
+    len = strlen(text) - 2;
+    if (len > 0 && text[len] == '\r' && text[len + 1] == '\n') {
+        text[len] = 0;
+    }
+    for (i = 0; text[i]; i++) {
+        if (text[i] == '\r' && text[i + 1] == '\n') {
+            text[i] = ' ';
+        }
+    }
+    return text;
+}
+
 // 0x439CF0: the current time as a FILETIME
 unsigned long long func_00439CF0(void) {
     SYSTEMTIME st;
