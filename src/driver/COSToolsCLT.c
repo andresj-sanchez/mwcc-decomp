@@ -484,17 +484,17 @@ int COS_FileGetModDate(const COSFileSpec* spec, FILETIME* mdDat) {
 
 const char* COS_GetErrorText(int err) {
     static char text[256];
-    int len;
-    int i;
+    char* p;
 
     FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM, NULL, err, 0, text, sizeof(text), NULL);
-    len = strlen(text) - 2;
-    if (len > 0 && text[len] == '\r' && text[len + 1] == '\n') {
-        text[len] = 0;
+    p = &text[strlen(text) - 2];
+    if (p > text && p[0] == '\r' && p[1] == '\n') {
+        *p = 0;
     }
-    for (i = 0; text[i]; i++) {
-        if (text[i] == '\r' && text[i + 1] == '\n') {
-            text[i] = ' ';
+    //! @matching_workaround the line breaks are walked with a pointer; tried: an index into text
+    for (p = text; *p; p++) {
+        if (p[0] == '\r' && p[1] == '\n') {
+            *p = ' ';
         }
     }
     return text;
