@@ -485,6 +485,69 @@ int COS_CanonPath(const char* path, char* buffer) {
     return 0;
 }
 
+int COS_FileMakeSpec(COSFileSpec* spec, const char* path) {
+    char canon[260];
+    char full[260];
+    char* filePart;
+    const char* name;
+    char* end;
+    DWORD attr;
+    int err;
+    int dirlen;
+    int namelen;
+
+    spec->path[0] = 0;
+    if ((err = COS_CanonPath(path, canon))) {
+        return err;
+    }
+    if (!GetFullPathNameA(canon, sizeof(full), full, &filePart)) {
+        return GetLastError();
+    }
+    end = full + strlen(full) - 1;
+    name = strrchr(path, '\\');
+    if (name != NULL) {
+        name++;
+    } else {
+        name = path;
+    }
+    if (strcmp(name, "..") && strcmp(name, ".") && name[strlen(name) - 1] == '.' && *end != '.') {
+        *++end = '.';
+        end[1] = 0;
+    }
+    attr = GetFileAttributesA(full);
+    if (attr == (DWORD)-1) {
+        attr = GetLastError();
+        if (attr && attr != ERROR_FILE_NOT_FOUND && attr != ERROR_PATH_NOT_FOUND) {
+            return attr;
+        }
+    } else if (attr & FILE_ATTRIBUTE_DIRECTORY) {
+        filePart = NULL;
+    }
+    if (filePart == NULL) {
+        filePart = end + 1;
+        if (filePart[-1] == '.') {
+            filePart--;
+        }
+        if (filePart[-1] != '\\') {
+            *filePart++ = '\\';
+            *filePart = 0;
+        }
+    }
+    dirlen = filePart - full;
+    if (dirlen >= sizeof(spec->path)) {
+        spec->path[0] = 0;
+        return ERROR_BUFFER_OVERFLOW;
+    }
+    memcpy(spec->path, full, dirlen);
+    spec->path[dirlen] = 0;
+    namelen = strlen(filePart);
+    if (namelen >= 256) {
+        return ERROR_BUFFER_OVERFLOW;
+    }
+    memcpy(&spec->path[dirlen], filePart, namelen + 1);
+    return 0;
+}
+
 // 0x439A70: a directory's path gets its trailing backslash; the Win32 error
 // if the path does not exist
 int func_00439A70(char* path) {
