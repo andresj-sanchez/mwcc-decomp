@@ -8615,6 +8615,10 @@ ENode* CExpr_NewDyadicNode(ENode* left, ENodeType nt, ENode* right) {
         default:
 #if MWCCPSP
             CError_FATAL(7035);
+        case EPOINTERSTAR:
+            return func_005127B0(left, right, TRUE);
+        case EDOTSTAR:
+            return func_005127B0(left, right, FALSE);
 #else
             CError_FATAL(5649);
 #endif
@@ -8661,10 +8665,6 @@ ENode* CExpr_NewDyadicNode(ENode* left, ENodeType nt, ENode* right) {
             return CExpr_New_EMIN_Node(left, right);
         case EMAX:
             return CExpr_New_EMAX_Node(left, right);
-        case EPOINTERSTAR:
-            return func_005127B0(left, right, TRUE);
-        case EDOTSTAR:
-            return func_005127B0(left, right, FALSE);
 #endif
         case ELAND:
             return CExpr_New_ELAND_Node(left, right);
