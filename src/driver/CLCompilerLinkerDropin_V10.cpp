@@ -32,19 +32,6 @@
 extern "C" {
 
 #if MWCCPSP
-extern "C" {
-extern ShellHandleEntry* ShellHandles_Add(
-    CWPluginContext context,
-    void* ptr,
-    Boolean keep2,
-    Boolean isHandle,
-    Boolean keep,
-    Boolean hasMacHandle
-);
-extern ShellHandleEntry* ShellHandles_Find(CWPluginContext context, void* ptr, Boolean isHandle);
-extern void ShellHandles_Remove(CWPluginContext context, void* ptr, Boolean isHandle);
-}
-
 // 0x42B390: the shell's spec; the handle goes to the include cache
 CW_CALLBACK UCBCachePrecompiledHeader(
     CWPluginContext context, const CWFileSpec* filespec, CWMemHandle pchhandle
@@ -148,15 +135,10 @@ CW_CALLBACK UCBLoadObjectData(CWPluginContext context, SInt32 whichfile, CWMemHa
 #define CError_B69_SHIFT (25)
 #endif
 #if MWCCPSP
-// 0x428470: UCBFindAndLoadFile with the shell's file info
-extern "C" CW_CALLBACK func_00428470(
-    CWPluginContext context, const char* filename, ShellFileInfo* fileinfo
-);
-
 // 0x42B510
 CW_CALLBACK UCBStoreObjectData(CWPluginContext context, SInt32 whichfile, CWObjectData* object) {
     File* filedata;
-    ShellFileInfo fi;
+    CWFileInfo fi;
 
     if (optsCmdLine.verbose > 3) {
         CLPrint("Callback: %s\n", "UCBStoreObjectData");
@@ -225,7 +207,7 @@ CW_CALLBACK UCBStoreObjectData(CWPluginContext context, SInt32 whichfile, CWObje
             fi.dependencyType = cwNoDependency;
             fi.isdependentoffile = -1;
             fi.suppressload = TRUE;
-            if (func_00428470(context, newname, &fi) == cwNoErr) {
+            if (UCBFindAndLoadFile(context, newname, &fi) == cwNoErr) {
                 filedata->srcfss = fi.filespec;
             } else {
                 char* fnptr = OS_GetFileNamePtr(newname);
@@ -234,7 +216,7 @@ CW_CALLBACK UCBStoreObjectData(CWPluginContext context, SInt32 whichfile, CWObje
                     fi.dependencyType = cwNoDependency;
                     fi.isdependentoffile = -1;
                     fi.suppressload = TRUE;
-                    if (func_00428470(context, fnptr, &fi) == cwNoErr) {
+                    if (UCBFindAndLoadFile(context, fnptr, &fi) == cwNoErr) {
                         filedata->srcfss = fi.filespec;
                     }
                 }
