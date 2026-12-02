@@ -36,7 +36,6 @@ extern "C" {
       ((UInt32)(ptr) + ((isHandle) != 0))) % \
      SHELL_HANDLE_BUCKETS)
 
-// 0x41A8A0: the plugin's target info back into the shell's
 static void TargetInfo_FromPlugin(Plugin* plugin, PluginTargetInfo* src, ShellTargetInfo* dst) {
     dst->outputType = src->outputType;
     dst->linkType = src->linkType;
@@ -50,7 +49,6 @@ static void TargetInfo_FromPlugin(Plugin* plugin, PluginTargetInfo* src, ShellTa
     dst->linkAgainstFile = src->linkAgainstFile;
 }
 
-// 0x41A9C0: the shell's target info into the plugin's
 static void TargetInfo_ToPlugin(Plugin* plugin, ShellTargetInfo* src, PluginTargetInfo* dst) {
     dst->outputType = src->outputType;
     dst->linkType = src->linkType;
@@ -235,7 +233,6 @@ static void SetupPluginContext(Plugin* plugin, CWResult request) {
     plugin->context->targetDataDirectorySpec = (CWFileSpec*)&plugin->context->outputFileDirectory;
 }
 
-// 0x41AED0: after a request, what the plugin did not keep is freed
 void func_0041AED0(Plugin* plugin) {
     if (!plugin->context) {
         return;
