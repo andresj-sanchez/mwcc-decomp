@@ -126,6 +126,12 @@ extern CW_CALLBACK UCBSecretAttachHandle(
 extern CW_CALLBACK UCBSecretDetachHandle(
     CWPluginContext context, CWMemHandle memHandle, Handle* handle
 );
+#if MWCCPSP
+extern CW_CALLBACK UCBFindLogicalDirectory(
+    CWPluginContext context, SInt32 selector, CWFileSpec* dirSpec
+);
+extern CW_CALLBACK UCBOpenFileInEditor(CWPluginContext context, const CWFileSpec* fileSpec);
+#endif
 
 #if MWCCPSP
 enum {
@@ -143,6 +149,21 @@ enum {
     kStationeryDirectorySelector,
     kRADStationeryDirectorySelector,
     kLocalizedResourcesDirectorySelector
+};
+
+enum {
+    format_Generic = 0,
+    format_Mac,
+    format_Win,
+    format_Unix
+};
+
+enum {
+    type_Absolute = 0,
+    type_Project,
+    type_Compiler,
+    type_System,
+    type_UserDefined
 };
 #endif
 

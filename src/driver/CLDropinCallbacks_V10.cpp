@@ -2432,6 +2432,73 @@ CW_CALLBACK UCBCheckinLicense(CWPluginContext context, SInt32 cookie) {
     return cwNoErr;
 }
 
+#if MWCCPSP
+CW_CALLBACK UCBResolveRelativePath(
+    CWPluginContext context,
+    const CWRelativePath* relativePath,
+    CWFileSpec* fileSpec,
+    Boolean create
+) {
+    OSPathSpec cwd;
+    char path[260];
+    OSSpec spec;
+    SInt32 err;
+
+    if (optsCmdLine.verbose > 3) {
+        CLPrint("Callback: %s\n", "UCBResolveRelativePath");
+    }
+
+    if (relativePath->version > 1) {
+        DO_INTERNAL_ERROR(2461, "Unknown CWRelativePath version");
+        return cwErrInvalidParameter;
+    }
+
+    if (relativePath->pathFormat == format_Win) {
+        strncpy(path, relativePath->pathString, sizeof(path));
+    } else {
+        err = OS_CanonPath(relativePath->pathString, path) != 0;
+        if (err) {
+            CWSetPluginOSError(context, err);
+            return cwErrRequestFailed;
+        }
+    }
+
+    switch (relativePath->pathType) {
+        case type_Absolute:
+            if (!path[0]) {
+                err = OS_GetCWD(&spec.path);
+                OS_MakeNameSpec("", &spec.name);
+            } else {
+                err = OS_MakeSpec(path, &spec, NULL);
+            }
+            break;
+        case type_Project:
+            OS_GetCWD(&cwd);
+            err = OS_MakeSpecWithPath(&cwd, path, FALSE, &spec);
+            break;
+        case type_Compiler:
+            if (UCBFindLogicalDirectory(context, kCodeWarriorDirectorySelector, &spec)) {
+                CWGetCallbackOSError(context, &err);
+            }
+            break;
+        case type_System:
+            if (UCBFindLogicalDirectory(context, kSystemDirectorySelector, &spec)) {
+                CWGetCallbackOSError(context, &err);
+            }
+            break;
+        case type_UserDefined:
+            DO_INTERNAL_ERROR(2514, "Unhandled CWRelativePath pathType");
+            return cwErrInvalidParameter;
+    }
+
+    if (create) {
+        OS_Mkdir(&spec);
+    }
+    *fileSpec = spec;
+    CWSetPluginOSError(context, err);
+    return err == 0 ? cwNoErr : cwErrRequestFailed;
+}
+#else
 CW_CALLBACK UCBResolveRelativePath(
     CWPluginContext context,
     const CWRelativePath* relativePath,
@@ -2441,6 +2508,7 @@ CW_CALLBACK UCBResolveRelativePath(
     DO_INTERNAL_ERROR(2255, "UCBResolveRelativePath not implemented");
     return cwErrRequestFailed;
 }
+#endif
 
 #if MWCCPSP
 static char* sCodeWarriorVersions[] = {"4.3", "4.2", "4.1", "4.0", "3.3", "3.2", NULL};
@@ -2648,7 +2716,13 @@ CW_BasePluginCallbacks sBasePluginCallbacks = {
     UCBPostFileAction,
     UCBCheckoutLicense,
     UCBCheckinLicense,
+#if MWCCPSP
+    UCBResolveRelativePath,
+    UCBFindLogicalDirectory,
+    UCBOpenFileInEditor
+#else
     UCBResolveRelativePath
+#endif
 };
 // clang-format on
 

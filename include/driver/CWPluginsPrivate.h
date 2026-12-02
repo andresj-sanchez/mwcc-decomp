@@ -265,10 +265,17 @@ typedef struct CW_BasePluginCallbacks {
     CW_CALLBACK_PTR (*cbResolveRelativePath)(
         CWPluginContext, const CWRelativePath*, CWFileSpec*, Boolean
     );
+#if MWCCPSP
+    CW_CALLBACK_PTR (*cbFindLogicalDirectory)(CWPluginContext, SInt32, CWFileSpec*);
+    CW_CALLBACK_PTR (*cbOpenFileInEditor)(CWPluginContext, const CWFileSpec*);
+#endif
 } CW_BasePluginCallbacks;
 
 extern CW_CALLBACK CWGetPluginRequest(CWPluginContext context, SInt32* request);
 extern CW_CALLBACK CWGetAPIVersion(CWPluginContext context, SInt32* version);
+#if MWCCPSP
+extern CW_CALLBACK CWGetCallbackOSError(CWPluginContext context, SInt32* error);
+#endif
 extern CW_CALLBACK CWGetProjectFile(CWPluginContext context, CWFileSpec* projectSpec);
 extern CW_CALLBACK CWGetOutputFileDirectory(
     CWPluginContext context, CWFileSpec* outputFileDirectory

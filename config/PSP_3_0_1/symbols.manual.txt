@@ -1096,6 +1096,7 @@ UCBParserAddAccessPath = 0x0041B920;
 UCBDisplayLines = 0x0042B860;
 UCBCheckoutLicense = 0x0042A960;
 UCBReportMessage = 0x00428B30;
+UCBResolveRelativePath = 0x0042AA80;
 CLDropinCallbacks_V10.cpp/fmts = 0x005C6F2C;
 UCBAddProjectEntry = 0x004292F0;
 CWParserAddAccessPath = 0x00421020;
