@@ -1277,8 +1277,13 @@ LocationSets_Overlap(LocationSet* ls1, Type* rtype1, LocationSet* ls2, Type* rty
         CInt64 work;
         CInt64 longgcd;
 
+#if MWCCPS2 && !MWCC_CORE
+        size1 = rtype1 ? IRO_TypeSize(rtype1) : (UInt32)-1;
+        size2 = rtype2 ? IRO_TypeSize(rtype2) : (UInt32)-1;
+#else
         size1 = rtype1 ? rtype1->size : (UInt32)-1;
         size2 = rtype2 ? rtype2->size : (UInt32)-1;
+#endif
 
         if (ls1->u.known.stride == ls2->u.known.stride) {
             CInt64 longsize1;
