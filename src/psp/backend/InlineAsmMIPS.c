@@ -2823,6 +2823,19 @@ extern Boolean func_0050CCC0(Object** obj, CInt64* offset); // a variable operan
 // from the name, checked against the instruction's mask), %N takes one too
 #endif
 void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
+#if MWCCPS2 && MWCCPS2_BUILD >= 198 && MWCCPS2_BUILD < 210
+    Boolean fields;
+    SInt32 n;
+    CInt64 c2;
+    CInt64 offset;
+    CInt64 c;
+    Object* obj;
+    CInt64 c3;
+    AsmRegRec* reg;
+    char* p;
+    char name[0x100];
+    Boolean numeric;
+#else
     CInt64 c;
 #if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
     CInt64 c2;
@@ -2839,14 +2852,17 @@ void func_004890B0(MAsmOperand* op, char rclass, SInt32 sub, SInt16 mode) {
     SInt32 n;
     Boolean numeric;
     Boolean fields;
+#endif
 
-#if !MWCC_CORE || MWCC_CORE > MWCC_CORE_B52
+#if !(MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52) && \
+    !(MWCCPS2 && MWCCPS2_BUILD >= 198 && MWCCPS2_BUILD < 210)
     offset = cint64_zero;
 #endif
     numeric = FALSE;
     fields = FALSE;
     obj = NULL;
-#if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
+#if (MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52) || \
+    (MWCCPS2 && MWCCPS2_BUILD >= 198 && MWCCPS2_BUILD < 210)
     offset = cint64_zero;
 #endif
     if (sub == -2) {
