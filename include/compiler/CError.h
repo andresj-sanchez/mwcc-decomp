@@ -767,6 +767,7 @@ enum {
     ERR_NOT_MEMBER_OF_CLASS = 294, // "'%u' is not a member of class '%t'"
     ERR_NOT_MEMBER_OF_NAMESPACE = 306, // "'%u' is not a member of namespace '%u'"
     ERR_ILLEGAL_ACCESS_FROM_TO_QUALIFIED_MEMBER = 313, // "illegal access from '%t' to protected/private member '%t::%u'"
+    ERR_OVERRIDE_WITHOUT_VIRTUAL = 317, // "override '%o' is declared without 'virtual' keyword"
     ERR_MAX = 336 // 3.0.1 has more messages (CError_GetErrorString's bound)
 #else
     ERR_ILLEGAL_CHARACTER_CONSTANT = 100,

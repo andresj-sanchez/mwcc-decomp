@@ -6635,6 +6635,10 @@ static void CDecl_AddDefaultDestructor(ClassLayout* decle, TypeClass* tclass) {
     }
 }
 
+#if MWCCPS2
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 160
+#endif
 static void CDecl_SetupClassLayout(ClassLayout* decle, TypeClass* tclass, ObjBase** objbuf) {
     SInt32 index;
     SInt32 i;
@@ -6673,13 +6677,31 @@ static void CDecl_SetupClassLayout(ClassLayout* decle, TypeClass* tclass, ObjBas
         if ((i = TYPE_METHOD(obj->type)->vtbl_index) > 0) {
             --i;
             CError_ASSERT(6432, i < decle->lex_order_count && !objbuf[i]);
+#if MWCCPS2
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 170
+#endif
             objbuf[i] = OBJ_BASE(obj);
             index++;
+#if MWCCPS2
+            if (obj->datatype != DVFUNC) {
+                if (!TYPE_METHOD(obj->type)->is_static &&
+                    CClass_OverridesBaseMember(tclass, obj->name, obj)) {
+                    if (copts.warn_no_explicit_virtual) {
+                        CError_Warning(ERR_OVERRIDE_WITHOUT_VIRTUAL, obj);
+                    }
+                    CDecl_MakeFunctionVirtual(tclass, obj);
+                }
+            } else {
+                CClass_OverridesBaseMember(tclass, obj->name, obj);
+            }
+#else
             if (obj->datatype != DVFUNC &&
                 !TYPE_METHOD(obj->type)->is_static &&
                 CClass_OverridesBaseMember(tclass, obj->name, obj)) {
                 CDecl_MakeFunctionVirtual(tclass, obj);
             }
+#endif
 
             if (obj->datatype == DVFUNC) {
                 decle->has_vtable = TRUE;
@@ -6704,7 +6726,11 @@ static void CDecl_SetupClassLayout(ClassLayout* decle, TypeClass* tclass, ObjBas
         }
     }
 
+#if MWCCPS2
+    if (tclass->action == CLASS_ACTION_NONE) {
+#else
     if (!tclass->action) {
+#endif
         for (i = 0; i < decle->lex_order_count; i++) {
             Object* method = OBJECT(objbuf[i]);
             if (method &&
@@ -6718,9 +6744,15 @@ static void CDecl_SetupClassLayout(ClassLayout* decle, TypeClass* tclass, ObjBas
         }
     }
 
+#if MWCCPS2
+    if (tclass->sominfo == NULL) {
+        for (i = 0, ivar = tclass->ivars; i < decle->lex_order_count; i++) {
+            if (objbuf[i] == NULL) {
+#else
     if (!tclass->sominfo) {
         for (i = 0, ivar = tclass->ivars; i < decle->lex_order_count; i++) {
             if (!objbuf[i]) {
+#endif
                 CError_ASSERT(6518, ivar);
                 objbuf[i] = OBJ_BASE(ivar);
                 ivar = ivar->next;
@@ -6732,19 +6764,32 @@ static void CDecl_SetupClassLayout(ClassLayout* decle, TypeClass* tclass, ObjBas
 
     CError_ASSERT(6527, index == decle->lex_order_count);
 }
+#if MWCCPS2
+#undef CError_PS2_SHIFT
+#define CError_PS2_SHIFT 0
+#endif
 
 void CDecl_CompleteClass(ClassLayout* decle, TypeClass* tclass) {
+#if MWCCPS2
+    TypeClass* baseclass;
+    ClassList* base;
+#else
     ClassList* base;
     TypeClass* baseclass;
+#endif
     ObjBase* buf[32];
 
     for (base = tclass->bases; base; base = base->next) {
+#if MWCCPS2
+        if ((baseclass = base->base)->vtable != NULL) {
+#else
         if ((baseclass = base->base)->vtable) {
+#endif
             decle->has_vtable = TRUE;
         }
     }
 
-    if (!tclass->sominfo) {
+    if (tclass->sominfo == NULL) {
         CDecl_AddDefaultDestructor(decle, tclass);
         CDecl_AddDefaultAssignmentOperator(decle, tclass);
         CDecl_AddDefaultConstructor(decle, tclass);
@@ -6760,11 +6805,22 @@ void CDecl_CompleteClass(ClassLayout* decle, TypeClass* tclass) {
         CSOM_ClassComplete(tclass);
     }
 
+#if MWCCPS2
+    if ((tclass->flags & CLASS_IS_TEMPL_INST) &&
+        !CTemplTool_GetTemplClassInst(tclass)->is_specialized) {
+        CTemplTool_GetTemplClassInst(tclass)->theclass.action = CLASS_ACTION_NONE;
+    }
+#else
     if ((tclass->flags & CLASS_IS_TEMPL_INST) && !TEMPL_CLASS_INST(tclass)->is_specialized) {
         tclass->action = CLASS_ACTION_NONE;
     }
+#endif
 
+#if MWCCPS2
+    if (tclass->action == CLASS_ACTION_NONE) {
+#else
     if (!tclass->action) {
+#endif
         CClass_MakeStaticActionClass(tclass);
     }
     CClass_ClassDefaultFuncAction(tclass);
