@@ -366,7 +366,7 @@ struct Object {
             VarInfo* info;
             SInt32 uid;
 #if MWCCPS2
-            SInt32 offset;          // +0x30
+            SInt32 offset; // +0x30
             struct Object* realObj; // +0x34
 #elif MWCCPSP
             union {
