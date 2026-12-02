@@ -7996,17 +7996,21 @@ static void CInline_GenerateInlineFunc(CI_Action* action) {
             );
         } else {
             memclrw(&di, sizeof(di));
-            if (!action->u.inlinefunc.tclass) {
-                CFunc_ParseFuncDef(object, &di, NULL, FALSE, FALSE, NULL);
-            } else if ((inst = CInline_FindNestedTemplInst(action->u.inlinefunc.tclass))) {
-                func_004E4E60(
-                    object,
-                    CTemplTool_GetTemplClassInst(TYPE_CLASS(inst)),
-                    action->unk8,
-                    action->u.inlinefunc.tclass
-                );
+            if (action->u.inlinefunc.tclass) {
+                if ((inst = CInline_FindNestedTemplInst(action->u.inlinefunc.tclass))) {
+                    func_004E4E60(
+                        object,
+                        CTemplTool_GetTemplClassInst(TYPE_CLASS(inst)),
+                        action->unk8,
+                        action->u.inlinefunc.tclass
+                    );
+                } else {
+                    CFunc_ParseFuncDef(
+                        object, &di, action->u.inlinefunc.tclass, FALSE, FALSE, NULL
+                    );
+                }
             } else {
-                CFunc_ParseFuncDef(object, &di, action->u.inlinefunc.tclass, FALSE, FALSE, NULL);
+                CFunc_ParseFuncDef(object, &di, NULL, FALSE, FALSE, NULL);
             }
         }
     }

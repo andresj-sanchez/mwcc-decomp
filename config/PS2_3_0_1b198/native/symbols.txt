@@ -1493,6 +1493,7 @@ CPrep_SkipNewCommentChar = 0x00637375;
 CPrep_StreamGetBlock = 0x004440E0;
 CPrep_StreamGetSemicolon = 0x00444000;
 CPrep_StreamGetTemplate = 0x00443F30;
+CPrep_StreamInsert = 0x00443E10;
 CPrep_StreamRemove = 0x00443DA0;
 CPrep_TSBufferGrow = 0x004447A0;
 CPrep_TokenStreamFlush = 0x00443D80;
