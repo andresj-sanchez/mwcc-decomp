@@ -44,6 +44,83 @@ static UInt32 TEXTDATA_SIZE(OSHandle* h) {
 #endif
 
 #if MWCCPSP
+static Boolean fn_0041C030(int ref, OSHandle* hand, UInt32 size) {
+    Boolean same;
+    UInt32 expected;
+    void* data;
+    void* buffer;
+
+    same = FALSE;
+    expected = size;
+    data = OS_LockHandle(hand);
+    if (data != NULL) {
+        buffer = malloc(size);
+        if (buffer != NULL &&
+            !OS_Read(ref, buffer, &size) &&
+            size == expected &&
+            !memcmp(data, buffer, size)) {
+            same = TRUE;
+        }
+    }
+    if (buffer != NULL) {
+        free(buffer);
+    }
+    if (data != NULL) {
+        OS_UnlockHandle(hand);
+    }
+    OS_Seek(ref, OSSeekAbs, 0);
+    return same;
+}
+
+Boolean func_0041C0E0(File* file) {
+    const CWObjectFlags* cof;
+    Boolean same;
+    int ref;
+    UInt32 disksize;
+    UInt32 memsize;
+
+    cof = Plugin_CL_GetObjectFlags(file->compiler);
+    same = FALSE;
+    if (optsCmdLine.state == OptsCmdLineState_CompileAndLink &&
+        (file->dropinflags & kGeneratescode) &&
+        !(cof->flags & kPrecompile)) {
+        if (!file->outfilename[0]) {
+            if (OS_MakeFileSpec(file->srcfilename, &file->outfss) || OS_Status(&file->outfss)) {
+                return FALSE;
+            }
+        }
+        if ((cof->flags & kLaunchable) || file->objectdata == NULL) {
+            same = TRUE;
+        } else {
+            if (OS_Open(&file->outfss, OSReadOnly, &ref)) {
+                return FALSE;
+            }
+            if (!OS_GetSize(ref, &disksize) &&
+                !OS_GetHandleSize(file->objectdata, &memsize) &&
+                disksize == memsize &&
+                fn_0041C030(ref, file->objectdata, memsize)) {
+                same = TRUE;
+            }
+            OS_Close(ref);
+        }
+    }
+    return same;
+}
+
+void func_0041C200(File* file) {
+    if (!file->objectOnDisk && file->objectdata != NULL && func_0041C0E0(file)) {
+        if (optsCmdLine.verbose > 2) {
+            CLReport(CLStr107, OS_SpecToString(&file->outfss, STSbuf, sizeof(STSbuf)));
+        }
+        OS_FreeHandle(file->objectdata);
+        xfree(file->objectdata);
+        file->objectdata = NULL;
+        file->objectOnDisk = TRUE;
+    }
+}
+#endif
+
+#if MWCCPSP
 extern int __stdcall func_00409690(const OSSpec* from, const OSSpec* to); // rename
 extern Boolean func_00416B10(const OSSpec* spec, Boolean decorate); // show a text file
 
@@ -690,7 +767,6 @@ int StoreObjectFile(File* file) {
 }
 
 #if MWCCPSP
-extern void func_0041C200(File* file); // frees the object data
 #endif
 #if MWCCPSP
 

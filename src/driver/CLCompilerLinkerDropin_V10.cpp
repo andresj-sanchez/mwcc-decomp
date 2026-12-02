@@ -328,9 +328,6 @@ CW_CALLBACK UCBStoreObjectData(CWPluginContext context, SInt32 whichfile, CWObje
 #endif
 
 #if MWCCPSP
-// 0x41C200: releases a file's object data
-extern "C" void func_0041C200(File* file);
-
 // 0x42B7D0
 CW_CALLBACK UCBFreeObjectData(CWPluginContext context, SInt32 whichfile, CWMemHandle objectdata) {
     File* file;

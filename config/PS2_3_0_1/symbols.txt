@@ -928,6 +928,7 @@ CLFileOps.c/PreprocessFile = 0x0041CE80;
 CLFileOps.c/RecordBrowseInfo = 0x0041D010;
 CLFileOps.c/RecordObjectData = 0x0041D0E0;
 CLFileOps.c/SyntaxCheckFile = 0x0041CE50;
+CLFileOps.c/fn_0041C030 = 0x0041C030;
 CLFileOps.c/set_bytes = 0x0041DAF0;
 CLIO.c/Arrows = 0x00417530;
 CLIO.c/CLIO_GetFileInfo = 0x00417400;

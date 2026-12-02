@@ -2,6 +2,7 @@
 #include "driver/CLPluginRequests.h"
 #include "driver/CLDropinCallbacks_V10.h"
 #include "driver/CLErrors.h"
+#include "driver/CLFileOps.h"
 #include "driver/CLFiles.h"
 #include "driver/CLLicenses.h"
 #include "driver/CLMain.h"
@@ -363,11 +364,6 @@ Boolean SendParserRequest(
 }
 
 #if MWCCPSP
-extern "C" {
-// 0x41C0E0: the object file is up to date (compile-and-link skips the compile)
-extern Boolean func_0041C0E0(File* file);
-}
-
 // 0x41B080
 Boolean SendCompilerRequest(Plugin* plugin, File* file, SInt16 stage) {
     CWResult result;
