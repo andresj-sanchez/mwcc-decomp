@@ -29,4 +29,10 @@ char* strpbrk(const char* str, const char* set);
 }
 #endif
 
+#if defined(__cplusplus) && MWCCPSP
+inline char* strstr(char* str, const char* pat) {
+    return strstr(static_cast<const char*>(str), pat);
+}
+#endif
+
 #endif

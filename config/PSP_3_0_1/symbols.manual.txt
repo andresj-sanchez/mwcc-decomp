@@ -4,6 +4,7 @@
 // CompilerTools.c heaps: HeapInfo is 0x14 bytes, curfreep at +0xc,
 // curfree at +0x10. aheap and lheap/gheap are proven in symbols.txt;
 // releaseheaps (exact match) passes &oheap = 0x5E9714 and &bheap = 0x5E9700.
+?strstr@@YAPADPADPBD@Z = 0x0042AEE0;
 CompilerTools.c/oheap = 0x005E9714; // releaseheaps
 CompilerTools.c/bheap = 0x005E9700; // releaseheaps
 oalloc = 0x00446D20; // uses oheap.curfree/curfreep (0x5E9724/0x5E9720)
@@ -484,6 +485,9 @@ imp__RemoveDirectoryA = 0x005E3294;
 imp__lp_checkin = 0x005E32F0;
 _imp__DeleteFileA = 0x005E3274;
 _imp__GetTickCount = 0x005E3270;
+_imp__RegCloseKey = 0x005E31D0;
+_imp__RegOpenKeyExA = 0x005E31C8;
+_imp__RegQueryValueExA = 0x005E31CC;
 _imp__RemoveDirectoryA = 0x005E3294;
 _imp__lp_checkin = 0x005E32F0;
 ResourceStrings.c/err$106 = 0x005E4AF8;
@@ -957,6 +961,7 @@ ShellHandles_Init = 0x0041AC00;
 ShellHandles_Free = 0x0041AC20;
 CWSetPluginOSError = 0x00415890;             // UCBAllocMemHandle (stdcall)
 UCBAllocateMemory = 0x00429F40;
+UCBFindLogicalDirectory = 0x0042AEF0;
 UCBFreeMemory = 0x00429FC0;
 UCBAllocMemHandle = 0x0042A020;
 UCBFreeMemHandle = 0x0042A0B0;
@@ -1790,6 +1795,8 @@ ScanStatements = 0x0052B660; // InlineAsm.c, global in 3.0.1 (FuncLevelAsm calls
 ?term@CWParserContext@@QAEXXZ = 0x0041C000;
 ?init@CWCompilerLinkerContext@@QAEXXZ = 0x0042CBA0;
 ?term@CWCompilerLinkerContext@@QAEXXZ = 0x0042CD00;
+CLDropinCallbacks_V10.cpp/fn_0042ACD0 = 0x0042ACD0;
+CLDropinCallbacks_V10.cpp/sCodeWarriorVersions = 0x005C7458;
 CLDropinCallbacks_V10.cpp/sIDEInfo = 0x005C6DF4; // CWPluginPrivateContext ctor
 CLDropinCallbacks_V10.cpp/sBasePluginCallbacks = 0x005C7524;
 // compiler/linker callbacks, from the table at 0x5C7C44 (sCompilerLinkerCallbacks)

@@ -6186,9 +6186,9 @@ _GetToolVersionInfo = .text:0x0040DC30; // type:function size:0x2C1 scope:local
 
 _fn_0042ACD0 = .text:0x0042ACD0; // type:function size:0x202
 
-_fn_0042AEE0 = .text:0x0042AEE0; // type:function size:0x10
+?strstr@@YAPADPADPBD@Z = .text:0x0042AEE0; // type:function size:0x10
 
-_fn_0042AEF0 = .text:0x0042AEF0; // type:function size:0x2DE
+_UCBFindLogicalDirectory@12 = .text:0x0042AEF0; // type:function size:0x2DE
 
 _UCBOpenFileInEditor@8 = .text:0x0042B1D0; // type:function size:0xAD
 

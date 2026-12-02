@@ -127,6 +127,25 @@ extern CW_CALLBACK UCBSecretDetachHandle(
     CWPluginContext context, CWMemHandle memHandle, Handle* handle
 );
 
+#if MWCCPSP
+enum {
+    kIDEDirectorySelector = 1,
+    kCodeWarriorDirectorySelector,
+    kSystemDirectorySelector,
+    kProjectDirectorySelector,
+    kProjectDataDirectorySelector,
+    kTargetDataDirectorySelector,
+    kTargetObjectCodeDirectorySelector,
+    kDebuggerCacheDirectorySelector,
+    kHelperAppsDirectorySelector,
+    kPluginsDirectorySelector,
+    kPluginParentDirectorySelector,
+    kStationeryDirectorySelector,
+    kRADStationeryDirectorySelector,
+    kLocalizedResourcesDirectorySelector
+};
+#endif
+
 #ifdef __cplusplus
 }
 #endif

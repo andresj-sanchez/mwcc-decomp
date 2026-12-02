@@ -1,4 +1,5 @@
 #include "compiler/mwcc_core.h"
+#include "compiler/winreg.h"
 #include "driver/CLDropinCallbacks_V10.h"
 #include "driver/CLAccessPaths.h"
 #include "driver/CLBrowser.h"
@@ -2442,6 +2443,142 @@ CW_CALLBACK UCBResolveRelativePath(
 }
 
 #if MWCCPSP
+static char* sCodeWarriorVersions[] = {"4.3", "4.2", "4.1", "4.0", "3.3", "3.2", NULL};
+
+static Boolean fn_0042ACD0(OSPathSpec* path) {
+    char dirname[256];
+    OSSpec spec;
+    int i;
+
+    *path = clState.programSpec.path;
+    while (strstr(OS_GetDirName(path, dirname, sizeof(dirname)), "Tools") != NULL) {
+        if (OS_MakeSpecWithPath(path, "..\\", FALSE, &spec)) {
+            return FALSE;
+        }
+        *path = spec.path;
+    }
+
+    if (!OS_MakeSpecWithPath(path, "Bin", FALSE, &spec)) {
+        *path = spec.path;
+        if (OS_IsDir(&spec)) {
+            return TRUE;
+        }
+    }
+
+    for (i = 0; sCodeWarriorVersions[i] != NULL; i++) {
+        HKEY key;
+        char value[260];
+        DWORD size;
+        DWORD type;
+
+        sprintf(value, "Software\\Metrowerks\\Codewarrior\\%s", sCodeWarriorVersions[i]);
+        key = NULL;
+        if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, value, 0, KEY_READ, &key) == ERROR_SUCCESS) {
+            size = sizeof(value);
+            if (RegQueryValueExA(key, "Path", NULL, &type, (LPBYTE)value, &size) == ERROR_SUCCESS) {
+                value[size] = 0;
+                RegCloseKey(key);
+                if (!OS_MakeSpec(value, &spec, NULL) && OS_IsDir(&spec)) {
+                    *path = spec.path;
+                    return TRUE;
+                }
+            }
+            RegCloseKey(key);
+        }
+    }
+
+    return FALSE;
+}
+
+CW_CALLBACK UCBFindLogicalDirectory(CWPluginContext context, SInt32 selector, CWFileSpec* dirSpec) {
+    char sysdir[260];
+    OSSpec spec;
+    int err;
+
+    err = 0;
+    if (optsCmdLine.verbose > 3) {
+        CLPrint("Callback: %s\n", "UCBFindLogicalDirectory");
+    }
+
+    switch (selector) {
+        case kIDEDirectorySelector:
+            fn_0042ACD0(&spec.path);
+            err = OS_MakeSpecWithPath(&spec.path, "Bin", FALSE, &spec);
+            break;
+        case kCodeWarriorDirectorySelector:
+            if (!fn_0042ACD0(&spec.path)) {
+                err = cwErrInvalidParameter;
+            }
+            break;
+        case kSystemDirectorySelector:
+            GetWindowsDirectoryA(sysdir, sizeof(sysdir));
+            err = OS_MakePathSpec(NULL, sysdir, &spec.path);
+            break;
+        case kProjectDirectorySelector:
+            err = OS_GetCWD(&spec.path);
+            break;
+        case kProjectDataDirectorySelector:
+            err = OS_GetCWD(&spec.path);
+            break;
+        case kTargetDataDirectorySelector:
+            spec.path = gTarg->outputDirectory;
+            break;
+        case kTargetObjectCodeDirectorySelector:
+            spec.path = gTarg->outputDirectory;
+            break;
+        case kDebuggerCacheDirectorySelector:
+            err = OS_GetCWD(&spec.path);
+            break;
+        case kPluginParentDirectorySelector:
+            spec.path = clState.programSpec.path;
+            break;
+        case kHelperAppsDirectorySelector:
+            if (fn_0042ACD0(&spec.path)) {
+                err = OS_MakeSpecWithPath(&spec.path, "(Helper Apps)", FALSE, &spec);
+            } else {
+                err = cwErrInvalidParameter;
+            }
+            break;
+        case kPluginsDirectorySelector:
+            if (fn_0042ACD0(&spec.path)) {
+                err = OS_MakeSpecWithPath(&spec.path, "Bin\\Plugins", FALSE, &spec);
+            } else {
+                err = cwErrInvalidParameter;
+            }
+            break;
+        case kStationeryDirectorySelector:
+            if (fn_0042ACD0(&spec.path)) {
+                err = OS_MakeSpecWithPath(&spec.path, "Stationery", FALSE, &spec);
+            } else {
+                err = cwErrInvalidParameter;
+            }
+            break;
+        case kRADStationeryDirectorySelector:
+            if (fn_0042ACD0(&spec.path)) {
+                err = OS_MakeSpecWithPath(&spec.path, "RAD_Stationery", FALSE, &spec);
+            } else {
+                err = cwErrInvalidParameter;
+            }
+            break;
+        case kLocalizedResourcesDirectorySelector:
+            if (fn_0042ACD0(&spec.path)) {
+                err = OS_MakeSpecWithPath(&spec.path, "Bin\\resource", FALSE, &spec);
+            } else {
+                err = cwErrInvalidParameter;
+            }
+            break;
+        default:
+            return cwErrInvalidParameter;
+    }
+
+    OS_MakeNameSpec("", &spec.name);
+    *dirSpec = spec;
+    CWSetPluginOSError(context, err);
+    return err == 0 ? cwNoErr : cwErrRequestFailed;
+}
+#endif
+
+#if MWCCPSP
 CW_CALLBACK UCBOpenFileInEditor(CWPluginContext context, const CWFileSpec* fileSpec) {
     if (optsCmdLine.verbose > 3) {
         CLPrint("Callback: %s\n", "UCBOpenFileInEditor");
@@ -2449,7 +2586,8 @@ CW_CALLBACK UCBOpenFileInEditor(CWPluginContext context, const CWFileSpec* fileS
 
     if (context->pluginType == CWDROPINCOMPILERTYPE || context->pluginType == CWDROPINLINKERTYPE) {
         CWCompilerLinkerContext* clcontext = static_cast<CWCompilerLinkerContext*>(context);
-        if ((context->request == reqCompile && clcontext->preprocess) || context->request == reqMakeParse ||
+        if ((context->request == reqCompile && clcontext->preprocess) ||
+            context->request == reqMakeParse ||
             context->request == reqCompDisassemble) {
             File* file = Files_GetFile(&gTarg->files, clcontext->whichfile);
             if (file != NULL) {
