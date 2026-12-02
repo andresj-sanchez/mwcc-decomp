@@ -2639,6 +2639,7 @@ LocationSet_restriction = 0x004D8FB0;
 LocationSet_stride = 0x004E1290;
 LocationSets_Equal = 0x004D57D0;
 LocationSets_LookupCompatible = 0x004E12A0;
+LocationSets_Overlap = 0x004E0A20;
 LockGList = 0x00447AB0;
 LoopDetection301.c/addblockleaves = 0x004C4EF0;
 LoopDetection301.c/addlooptolist = 0x004C5210;
