@@ -12,6 +12,9 @@
 #endif
 #include "compiler/common.h"
 #include "compiler/CInt64.h"
+#if MWCCPS2 && !MWCC_CORE
+#include "compiler/types.h"
+#endif
 #if MWCC_CORE == MWCC_CORE_B52
 #pragma pack(push, 2)
 #endif
@@ -59,6 +62,15 @@ extern Boolean IRO_IsIntConstant(IROLinear* linear);
 extern Boolean IRO_IsFloatConstant(IROLinear* linear);
 extern Boolean IRO_IsAssignment(IROLinear* linear);
 extern Boolean IRO_TypesEqual(Type* a, Type* b);
+#if MWCCPS2 && !MWCC_CORE
+HEADER_INLINE UInt32 IRO_TypeSize(Type* type) {
+    return type->size;
+}
+
+HEADER_INLINE Boolean IRO_TypesEqual2(Type* first, Type* second) {
+    return first == second || IRO_TypesEqual(first, second);
+}
+#endif
 extern Type* IRO_UnsignedType(Type* type);
 extern Type* IRO_SignedType(Type* type);
 extern Boolean IRO_is_CPtypeequal(Type* a, Type* b);

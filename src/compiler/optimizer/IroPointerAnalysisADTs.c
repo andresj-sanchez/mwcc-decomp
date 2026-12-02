@@ -1346,6 +1346,27 @@ HEADER_INLINE Boolean LocationSets_Equal(LocationSet* ls1, LocationSet* ls2) {
     IRO_ASSERT(2080, ls1 != NULL);
     IRO_ASSERT(2081, ls2 != NULL);
 
+#if MWCCPS2 && !MWCC_CORE
+    return (ls1 == ls2) ||
+        ((LocationSet_IsUnknown(ls1) && LocationSet_IsUnknown(ls2)) &&
+         (MemoryBlocks_Equal(ls1->u.unknown.restriction, ls2->u.unknown.restriction)) &&
+         ((ls1->u.unknown.bitfieldOf == ls2->u.unknown.bitfieldOf) ||
+          (ls1->u.unknown.bitfieldOf != NULL &&
+           ls2->u.unknown.bitfieldOf != NULL &&
+           LocationSets_Equal(ls1->u.unknown.bitfieldOf, ls2->u.unknown.bitfieldOf))) &&
+         (IRO_TypesEqual2(ls1->rtype, ls2->rtype) ||
+          (ls1->rtype != NULL &&
+           ls2->rtype != NULL &&
+           IRO_TypeSize(ls1->rtype) == IRO_TypeSize(ls2->rtype)))) ||
+        ((!LocationSet_IsUnknown(ls1) && !LocationSet_IsUnknown(ls2)) &&
+         (ls1->u.known.stride == ls2->u.known.stride) &&
+         (IRO_TypesEqual2(ls1->rtype, ls2->rtype) ||
+          (ls1->rtype != NULL &&
+           ls2->rtype != NULL &&
+           IRO_TypeSize(ls1->rtype) == IRO_TypeSize(ls2->rtype))) &&
+         CInt64_Equal(ls1->u.known.field, ls2->u.known.field) &&
+         MemoryBlocks_Equal(ls1->block, ls2->block));
+#else
     return (ls1 == ls2) ||
         ((LocationSet_IsUnknown(ls1) && LocationSet_IsUnknown(ls2)) &&
          (MemoryBlocks_Equal(ls1->u.unknown.restriction, ls2->u.unknown.restriction)) &&
@@ -1361,6 +1382,7 @@ HEADER_INLINE Boolean LocationSets_Equal(LocationSet* ls1, LocationSet* ls2) {
           (ls1->rtype != NULL && ls2->rtype != NULL && ls1->rtype->size == ls2->rtype->size)) &&
          CInt64_Equal(ls1->u.known.field, ls2->u.known.field) &&
          MemoryBlocks_Equal(ls1->block, ls2->block));
+#endif
 }
 
 HEADER_INLINE Boolean LocationSets_LookupCompatible(LocationSet* ls1, LocationSet* ls2) {
@@ -2948,14 +2970,6 @@ HEADER_INLINE void PTFList_RemoveAll(PTFList* ptfList) {
 }
 #if MWCCPS2 && !MWCC_CORE
 // b210 0x4D6350, 0x4D6360: type helpers (the PS2 b198 decompilation's)
-UInt32 IRO_TypeSize(Type* type) {
-    return type->size;
-}
-
-Boolean IRO_TypesEqual2(Type* first, Type* second) {
-    return first == second || IRO_TypesEqual(first, second);
-}
-
 // b210 0x4DDFA0..0x4DE610: region sets, kept ordered by kind (the PS2 b198 decompilation's
 // PARegion functions, taken as hints)
 typedef struct PARegion {
