@@ -568,8 +568,8 @@ int func_00439A70(char* path) {
     return 0;
 }
 
-int COS_FileGetModDate(const COSFileSpec* spec, FILETIME* mdDat) {
-    FILETIME writeTime;
+int COS_FileGetModDate(const COSFileSpec* spec, COSFileTime* mdDat) {
+    COSFileTime writeTime;
     FILETIME creationTime;
     COSFileRef refNum;
     int err;
@@ -577,7 +577,7 @@ int COS_FileGetModDate(const COSFileSpec* spec, FILETIME* mdDat) {
     if ((err = COS_FileOpen(spec, &refNum))) {
         return err;
     }
-    if (GetFileTime(refNum, &creationTime, NULL, &writeTime)) {
+    if (GetFileTime(refNum, &creationTime, NULL, (FILETIME*)&writeTime)) {
         err = 0;
     } else {
         err = GetLastError();

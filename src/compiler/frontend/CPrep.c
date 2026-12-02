@@ -6778,8 +6778,6 @@ all_done:
     }
 
 #if MWCCPSP
-    extern void COS_FileMakeSpec(CWFileSpec * spec, const char* path); // 0x439800
-
     // 3.0.1: a #line file name only renames the current file
     static void prepline(void) {
         short t;
