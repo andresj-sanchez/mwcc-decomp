@@ -1684,7 +1684,7 @@ HEADER_INLINE void LocationSetSet_SimpleAdd(LocationSetSet* lss, LocationSet* ls
             LocationSet_Copy(ls2, ls);
         }
 
-        if (lss->loc) {
+        if (lss->loc != NULL) {
             LocationSetSet* lss2 = LocationSetSet_New();
             LocationSetSet_Init(lss2);
             lss2->loc = lss->loc;
