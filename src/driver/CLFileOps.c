@@ -122,7 +122,6 @@ void func_0041C200(File* file) {
 
 #if MWCCPSP
 extern int __stdcall func_00409690(const OSSpec* from, const OSSpec* to); // rename
-extern Boolean func_00416B10(const OSSpec* spec, Boolean decorate); // show a text file
 
 // 0x41C480: text output comes in a handle or in the temporary file
 // file->tempfss. Make-style dependency output (-M without writing to disk)

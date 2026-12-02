@@ -424,6 +424,7 @@ CInt64_ConvertToLongDouble = 0x00456550;
 // called from CPrec_GetVTablePatch (matching bytes; aligned operand)
 CPrec.c/CPrec_GetObjectPatch = 0x004F1330;
 initpcode = 0x0046FEC0;
+func_00416B10 = 0x00416B10;
 func_0046FD50 = 0x0046FD50;
 func_0046F5F0 = 0x0046F5F0;
 func_0046F400 = 0x0046F400;

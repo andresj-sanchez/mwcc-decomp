@@ -305,6 +305,44 @@ Boolean ShowHandle(OSHandle* text, Boolean decorate) {
     return ret;
 }
 
+Boolean func_00416B10(const OSSpec* spec, Boolean decorate) {
+    static const char* const separator = "===============\n";
+    char buffer[1024];
+    UInt32 size;
+    int ref;
+    int err;
+    Boolean ret;
+
+    ret = TRUE;
+    if (decorate) {
+        fprintf(stdout, separator);
+    }
+    if (!(err = OS_Open(spec, OSReadOnly, &ref))) {
+        do {
+            size = sizeof(buffer);
+            err = OS_Read(ref, buffer, &size);
+            if (!size) {
+                break;
+            }
+            if (err) {
+                ret = FALSE;
+            } else {
+                ret = SendTextToFile(stdout, buffer, size);
+            }
+        } while (ret);
+        OS_Close(ref);
+    } else {
+        CLReportOSError(CLStr93, err, OS_SpecToString(spec, STSbuf, sizeof(STSbuf)));
+        ret = FALSE;
+    }
+    if (decorate) {
+        fprintf(stdout, separator);
+    }
+    fflush(stdout);
+
+    return ret;
+}
+
 Boolean WriteHandleToFile(OSSpec* spec, OSHandle* text, OSType creator, OSType type) {
     FILE* file;
     char path[256];

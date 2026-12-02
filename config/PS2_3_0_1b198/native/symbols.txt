@@ -957,6 +957,7 @@ CLIO.c/msgnames_gcc = 0x005DEFF0;
 CLIO.c/newErr = 0x005FE8BD;
 CLIO.c/newSrc = 0x005FE8BE;
 CLIO.c/printedAnything = 0x005FE7BC;
+CLIO.c/separator = 0x005DEE28;
 CLIO.c/srcIsErr = 0x005FE8BF;
 CLIO.c/srcSpec = 0x005FEAC4;
 CLIO.c/styledMessage_Default = 0x00417890;
