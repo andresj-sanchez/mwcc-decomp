@@ -3581,38 +3581,31 @@ Statement* CInit_ConstructClassArray(
             NULL,
             (ENode * (*)(ENode*, ENode*)) CInit_ClassInitLoopCallBack
         );
-        return stmt;
-    }
+    } else
 #endif
-#if MWCCPSP
+    {
+        if (stmt) {
+            stmt = CFunc_InsertStatement(ST_EXPRESSION, stmt);
+        } else {
+            stmt = CFunc_AppendStatement(ST_EXPRESSION);
+        }
 
-#endif
-    if (stmt) {
-        stmt = CFunc_InsertStatement(ST_EXPRESSION, stmt);
-    } else {
-        stmt = CFunc_AppendStatement(ST_EXPRESSION);
+        if (dtor) {
+            dtor_expr = create_objectrefnode(CABI_GetDestructorObject(dtor, CABIDestroyComplete));
+        } else {
+            dtor_expr = nullnode();
+        }
+
+        stmt->expr = CExpr_FuncCallSix(
+            carr_func,
+            firstarg,
+            create_objectrefnode(ctor),
+            dtor_expr,
+            intconstnode(TYPE(&stunsignedlong), tclass->size),
+            intconstnode(TYPE(&stunsignedlong), count),
+            NULL
+        );
     }
-
-    if (dtor) {
-        dtor_expr = create_objectrefnode(CABI_GetDestructorObject(dtor, CABIDestroyComplete));
-    } else {
-        dtor_expr = nullnode();
-    }
-
-    stmt->expr = CExpr_FuncCallSix(
-        carr_func,
-        firstarg,
-        create_objectrefnode(ctor),
-        dtor_expr,
-#if MWCCPSP
-        intconstnode(TYPE(&stunsignedlong), tclass->size),
-        intconstnode(TYPE(&stunsignedlong), count),
-#else
-        intconstnode(TYPE(&stunsignedlong), tclass->size),
-        intconstnode(TYPE(&stunsignedlong), count),
-#endif
-        NULL
-    );
 
     return stmt;
 }
