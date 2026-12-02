@@ -759,10 +759,16 @@ Boolean SendDisassemblerRequest(Plugin* linker, File* file) {
         SetupPluginContext(plugin, reqCompDisassemble);
         static_cast<CWCompilerLinkerContext*>(plugin->context)->whichfile = file->filenum;
         result = CallPlugin(plugin);
+#if MWCCPSP
+        func_0041AED0(plugin);
+#endif
     } else {
         SetupPluginContext(plugin, reqDisassemble);
         static_cast<CWCompilerLinkerContext*>(plugin->context)->whichfile = file->filenum;
         result = CallPlugin(plugin);
+#if MWCCPSP
+        func_0041AED0(plugin);
+#endif
     }
 
     return (result == cwNoErr);

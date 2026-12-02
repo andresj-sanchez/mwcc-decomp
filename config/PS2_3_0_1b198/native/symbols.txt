@@ -3191,6 +3191,7 @@ Segments_GetSegment = 0x0042D7C0;
 Segments_Initialize = 0x0042D5C0;
 Segments_Terminate = 0x0042D690;
 SendCompilerRequest = 0x0041B080;
+SendDisassemblerRequest = 0x0041B690;
 SendInitOrTermRequest = 0x0041B750;
 SendLinkerRequest = 0x0041B5C0;
 SendParserRequest = 0x0041AEF0;
