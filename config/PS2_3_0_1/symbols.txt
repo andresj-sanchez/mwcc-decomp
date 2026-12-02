@@ -3051,6 +3051,7 @@ PointerAnalysis_ParseFunctionModifiesSpecifier = 0x004D5370;
 PointerAnalysis_PragmaMode = 0x004DAE20;
 PointerAnalysis_Setup = 0x004DCA80;
 PointerToMemberCast = 0x00521DD0;
+PointsToEntries_Equal = 0x004DFD60;
 PointsToEntry_Copy = 0x004E09C0;
 PointsToEntry_Delete = 0x004D8710;
 PointsToEntry_Init = 0x004D77B0;
