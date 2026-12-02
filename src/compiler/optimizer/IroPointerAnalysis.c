@@ -5694,7 +5694,6 @@ static inline int NoPTF(Object* proc, PartialTransferFunction** ptf) {
 // b210/b198 keep these two with the ADTs (their lists come from the global heap's pools)
 #define IRO_malloc IRO_gmalloc
 #endif
-extern Boolean IRO_IsFunctionObject(Object* obj);
 
 void PointerAnalysis_GetFunctionKills(Object* proc, IROLinear* funccall, ObjectList** list) {
     Boolean fail;

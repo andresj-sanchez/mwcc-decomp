@@ -52,6 +52,7 @@ extern Boolean DisableDueToAsm;
 extern Boolean LoopOptimizerRun;
 
 extern Object* IRO_IsVariable(IROLinear* linear);
+extern Boolean IRO_IsFunctionObject(Object* obj);
 extern Boolean IRO_IsConstant(IROLinear* linear);
 extern Boolean IRO_IsPow2(IROLinear* linear, int* powvalue);
 extern Boolean IRO_IsIntConstant(IROLinear* linear);

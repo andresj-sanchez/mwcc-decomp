@@ -2059,7 +2059,6 @@ typedef struct IROStdFunc {
     Boolean (*evaluate)(IROLinear* call, IROList* result);
 } IROStdFunc;
 extern IROStdFunc IRO_StdFuncs[480];
-extern Boolean IRO_IsFunctionObject(Object* obj);
 extern void IRO_ResetList(IROList* list);
 extern Boolean CScope_IsStdNameSpace(NameSpace* nspace);
 
