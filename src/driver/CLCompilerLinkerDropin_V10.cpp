@@ -1051,6 +1051,68 @@ CW_CALLBACK UCBGetStoredObjectFileSpec(
         return cwNoErr;
     }
 }
+
+#if MWCCPSP
+CW_CALLBACK UCBGetRuntimeSettings(CWPluginContext context) {
+    CWCompilerLinkerContext* clcontext = static_cast<CWCompilerLinkerContext*>(context);
+    char** envp;
+    char* value;
+    char* args;
+    int count;
+    int length;
+    int i;
+
+    if (optsCmdLine.verbose > 3) {
+        CLPrint("Callback: %s\n", "UCBGetRuntimeSettings");
+    }
+
+    if (!clcontext->commandLineArgs) {
+        length = 0;
+        for (i = 0; i < clState.argc; i++) {
+            length += strlen(clState.argv[i]) + 1;
+        }
+        args = static_cast<char*>(xmalloc(NULL, length));
+        clcontext->commandLineArgs = args;
+        args[0] = 0;
+        count = 0;
+        for (i = 0; i < clState.argc; i++) {
+            length = strlen(clState.argv[i]);
+            strncpy(&args[count], clState.argv[i], length);
+            count += length;
+            args[count++] = ' ';
+        }
+        if (count > 0) {
+            args[count - 1] = 0;
+        }
+    }
+
+    if (!clcontext->workingDirectorySpec) {
+        clcontext->workingDirectorySpec =
+            static_cast<CWFileSpec*>(xmalloc(NULL, sizeof(CWFileSpec)));
+        OS_GetCWD(&clcontext->workingDirectorySpec->path);
+        OS_MakeNameSpec("", &clcontext->workingDirectorySpec->name);
+    }
+
+    if (!clcontext->environmentVariables) {
+        envp = clState.envp;
+        for (count = 0; envp[count]; count++) {}
+        clcontext->environmentVariables =
+            static_cast<CWEnvVarInfo*>(xmalloc(NULL, count * sizeof(CWEnvVarInfo)));
+        for (i = 0; i < count; i++) {
+            value = strchr(envp[i], '=');
+            if (value == NULL) {
+                value = &envp[i][strlen(envp[i])];
+            }
+            *value = 0;
+            clcontext->environmentVariables[i].name = xstrdup(envp[i]);
+            clcontext->environmentVariables[i].value = xstrdup(value);
+        }
+        clcontext->numEnvironmentVariables = count;
+    }
+
+    return cwNoErr;
+}
+#endif
 #if MWCC_CORE && MWCC_CORE <= MWCC_CORE_B52
 #undef CError_B69_SHIFT
 #define CError_B69_SHIFT 0
@@ -1078,7 +1140,11 @@ CWCompilerLinkerCallbacks sCompilerLinkerCallbacks = {
     UCBGetModifiedFiles,
     UCBGetSuggestedObjectFileSpec,
     UCBGetStoredObjectFileSpec,
+#if MWCCPSP
+    UCBGetRuntimeSettings
+#else
     NULL
+#endif
 };
 
 #if MWCCPSP

@@ -6198,7 +6198,7 @@ _UCBOpenFileInEditor@8 = .text:0x0042B1D0; // type:function size:0xAD
 
 _CWSetPluginOSError@8 = .text:0x00415890; // type:function size:0x54
 
-_fn_0042C900 = .text:0x0042C900; // type:function size:0x220
+_UCBGetRuntimeSettings@4 = .text:0x0042C900; // type:function size:0x220
 
 ?init@CWCompilerLinkerContext@@QAEXXZ = .text:0x0042CBA0; // type:function size:0x160
 
