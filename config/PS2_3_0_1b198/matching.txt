@@ -105,3 +105,4 @@ src/psp/optimizer/IroLoopReversal.c
 src/psp/backend/PCodeListing.c
 src/psp/backend/GlobalOptimizer.c
 src/psp/backend/Peephole.c
+src/psp/backend/DIVbyCnst.c

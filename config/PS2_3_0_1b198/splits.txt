@@ -1147,12 +1147,17 @@ src/compiler/optimizer/UseDefChains.c:
 src/compiler/backend/GCCInlineAsm.c:
 	.text start:0x0054D190 end:0x0054EC70
 # DIVbyCnst.c original assertions at 0x54ED94 and 0x54EE85.
-# Its unsigned magic helper starts at 0x54EC70, the signed twin at
-# 0x54EDC0, and multiply-by-constant begins at 0x54EEA0. The last
+# Its unsigned magic helper starts at 0x54EC70 and the signed twin at
+# 0x54EDC0. Its name is in writable data at 0x5EA32F.
+src/psp/backend/DIVbyCnst.c:
+	.text start:0x0054EC70 end:0x0054EEA0
+	.data start:0x005EA32F end:0x005EA33B
+# Multiply-by-constant begins at 0x54EEA0 (MultiplyByConstant, then
+# InitMultTable, MultCost, EmitMult and SearchMult). The last
 # independently called helper ends at 0x550820, where E8 calls and
 # CTemplateClass.c assertions identify the next object.
-src/psp/backend/DIVbyCnst.c:
-	.text start:0x0054EC70 end:0x00550820
+src/psp/backend/MultByConst.c:
+	.text start:0x0054EEA0 end:0x00550820
 # CTemplateClass x30, our own assertions name CTemplateClass.c
 # Ghidra and E8 evidence: 0x550820, 0x552CB0, 0x5534A0, 0x553650,
 # 0x5536D0 and 0x553760 own their interior conditional-label blocks.
