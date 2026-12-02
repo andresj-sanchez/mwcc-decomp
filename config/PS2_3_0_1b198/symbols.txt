@@ -6190,7 +6190,7 @@ _fn_0042AEE0 = .text:0x0042AEE0; // type:function size:0x10
 
 _fn_0042AEF0 = .text:0x0042AEF0; // type:function size:0x2DE
 
-_fn_0042B1D0 = .text:0x0042B1D0; // type:function size:0xAD
+_UCBOpenFileInEditor@8 = .text:0x0042B1D0; // type:function size:0xAD
 
 ?init@CWPluginPrivateContext@@QAEXJJ@Z = .text:0x0042B280; // type:function size:0x50
 

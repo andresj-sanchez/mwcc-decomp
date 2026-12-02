@@ -3279,6 +3279,7 @@ UCBLockMemHandle = 0x0042A210;
 UCBLookUpUnit = 0x0042BD20;
 UCBOSAlert = 0x0042C650;
 UCBOSErrorMessage = 0x0042C6F0;
+UCBOpenFileInEditor = 0x0042B1D0;
 UCBParserAddAccessPath = 0x0041B920;
 UCBParserAddOverlay1 = 0x0041BE00;
 UCBParserAddOverlay1Group = 0x0041BD40;

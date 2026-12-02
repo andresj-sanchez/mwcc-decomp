@@ -939,6 +939,7 @@ CABI_GetStructResultArgumentIndex = 0x0051F220;                 // callpin pass 
 CExpr_IsTempConstruction = 0x00528AD0;                 // callpin pass 8 (size checked)
 IRO_UpdateVars = 0x005588D0;                 // callpin pass 8 (size checked)
 CLPluginRequests.cpp/SetupPluginContext = 0x0041AD00;                 // callpin pass 8 (size checked)
+UCBOpenFileInEditor = 0x0042b1d0;
 UCBGetFileText = 0x00428720;                 // callpin pass 8 (size checked)
 gcd = 0x004CBB60;                 // callpin pass 8 (size checked)
 lp_checkout = 0x00427354;                 // callpin pass 8 (size checked)

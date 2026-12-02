@@ -2441,6 +2441,29 @@ CW_CALLBACK UCBResolveRelativePath(
     return cwErrRequestFailed;
 }
 
+#if MWCCPSP
+CW_CALLBACK UCBOpenFileInEditor(CWPluginContext context, const CWFileSpec* fileSpec) {
+    if (optsCmdLine.verbose > 3) {
+        CLPrint("Callback: %s\n", "UCBOpenFileInEditor");
+    }
+
+    if (context->pluginType == CWDROPINCOMPILERTYPE || context->pluginType == CWDROPINLINKERTYPE) {
+        CWCompilerLinkerContext* clcontext = static_cast<CWCompilerLinkerContext*>(context);
+        if ((context->request == reqCompile && clcontext->preprocess) || context->request == reqMakeParse ||
+            context->request == reqCompDisassemble) {
+            File* file = Files_GetFile(&gTarg->files, clcontext->whichfile);
+            if (file != NULL) {
+                file->tempfss = *fileSpec;
+                return cwNoErr;
+            }
+        }
+    }
+
+    CLReportWarning(CLStr110, OS_SpecToString(fileSpec, STSbuf, sizeof(STSbuf)));
+    return cwNoErr;
+}
+#endif
+
 CW_CALLBACK UCBMacOSErrToCWResult(CWPluginContext context, OSErr err) {
     if (optsCmdLine.verbose > 4) {
         CLPrint("Callback: %s\n", "UCBMacOSErrToCWResult");
