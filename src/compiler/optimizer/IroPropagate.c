@@ -423,6 +423,8 @@ static Boolean func_00569690(IROLinear* linear) {
         (obj = IRO_IsVariable(linear->u.diadic.left)) &&
 #if MWCC_CORE == MWCC_CORE_B52
         obj->type == linear->rtype &&
+#elif MWCCPS2 && !MWCC_CORE
+        IRO_TypesEqual2(obj->type, linear->rtype) &&
 #else
         (obj->type == linear->rtype || IRO_TypesEqual(obj->type, linear->rtype)) &&
 #endif
@@ -433,7 +435,10 @@ static Boolean func_00569690(IROLinear* linear) {
         }
         if (func_00555C60(linear->u.diadic.right)) {
 #else
-            return IRO_IsConstant(linear->u.diadic.right) ? TRUE : FALSE;
+            if (!IRO_IsConstant(linear->u.diadic.right)) {
+                return FALSE;
+            }
+            return TRUE;
         }
         if (IRO_IsConstant(linear->u.diadic.right)) {
 #endif
