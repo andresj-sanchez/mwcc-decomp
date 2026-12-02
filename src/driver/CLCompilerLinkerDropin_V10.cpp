@@ -1,4 +1,5 @@
 #include "compiler/mwcc_core.h"
+#include "driver/CLCompilerLinkerDropin_V10.h"
 #include "driver/CLDependencies.h"
 #include "driver/CLDropinCallbacks_V10.h"
 #include "driver/CLErrors.h"

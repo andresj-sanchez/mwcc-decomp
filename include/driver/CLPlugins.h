@@ -81,6 +81,9 @@ extern Plugin* Plugins_GetPluginForFile(
 extern Plugin* Plugins_GetLinker(Plugin* list, OSType cpu, OSType os);
 extern Plugin* Plugins_GetPreLinker(Plugin* list, OSType cpu, OSType os);
 extern Plugin* Plugins_GetPostLinker(Plugin* list, OSType cpu, OSType os);
+#if MWCCPSP
+extern Plugin* Plugins_GetDisassembler(Plugin* list, OSType cpu, OSType os);
+#endif
 extern Plugin* Plugins_GetParserForPlugin(
     Plugin* list,
     OSType style,
