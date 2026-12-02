@@ -1573,17 +1573,6 @@ static void KillExceptionObject(Object* obj, void* arg) {
 #line 1404 "IroVars.c"
 #endif
 
-static inline Boolean ListHasObject(IROListNode* scan) {
-    IROLinear* nd;
-
-    for (nd = scan->list.head; nd != scan->list.tail->next; nd = nd->next) {
-        if (nd->type == IROLinearOperand && nd->u.node->type == EOBJREF) {
-            return TRUE;
-        }
-    }
-    return FALSE;
-}
-
 // 0x56A900
 static void GetKillsByIndirectAssignment(IROLinear* linear) {
     IROListNode* resultList;
@@ -1593,6 +1582,7 @@ static void GetKillsByIndirectAssignment(IROLinear* linear) {
     IROLinear* inner;
     IROLinear* ptr;
     Boolean result;
+    Boolean foundLinear;
     Object* obj;
     VarRecord* var;
     int index;
@@ -1620,7 +1610,18 @@ static void GetKillsByIndirectAssignment(IROLinear* linear) {
         PointerAnalysis_LookupLinearNodePointerExpr(FunctionName, ptr, &resultList);
         if (resultList) {
             for (scan = resultList; scan; scan = scan->nextList) {
-                if (!scan->list.head || !scan->list.tail || !ListHasObject(scan)) {
+                if (!scan->list.head || !scan->list.tail) {
+                    result = TRUE;
+                    break;
+                }
+                foundLinear = FALSE;
+                for (nd = scan->list.head; nd != scan->list.tail->next; nd = nd->next) {
+                    if (nd->type == IROLinearOperand && nd->u.node->type == EOBJREF) {
+                        foundLinear = TRUE;
+                        break;
+                    }
+                }
+                if (!foundLinear) {
                     result = TRUE;
                     break;
                 }
