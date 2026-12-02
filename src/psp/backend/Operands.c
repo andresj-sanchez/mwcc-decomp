@@ -261,12 +261,14 @@ void func_004A4890(VOperand* op, Type* type, int n) {
     SInt32 size;
 
     if (type->type == TYPEFLOAT && IS_SOFTFLOAT(type)) {
-        reg = 4 + (n - 1);
         count = 1;
+        reg = 4;
+        reg += n - 1;
         emitpcode((SInt16)data_00625E48, reg, op->reg);
         data_005F0E68[0] |= BIT32(reg);
     } else {
-        reg = 12 + (n - 1) * 2;
+        reg = 12;
+        reg += (n - 1) * 2;
         if (pair) {
             count = 2;
             emitpcode(MACRO_OP(0x9A), reg, op->reg);
@@ -278,9 +280,10 @@ void func_004A4890(VOperand* op, Type* type, int n) {
         }
     }
     if (!copts.mips_long64) {
-        size = count * ps2_argarea_635B78;
-        if (data_006242B4 > size) {
+        if (data_006242B4 > count * ps2_argarea_635B78) {
             size = data_006242B4;
+        } else {
+            size = count * ps2_argarea_635B78;
         }
         data_006242B4 = (size + 7) & ~7;
     }
