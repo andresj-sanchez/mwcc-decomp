@@ -2384,7 +2384,11 @@ ShouldAddNewPointsToEntryToFunction(PointsToFunction* pointsToFunc, PointsToEntr
 
         loc2 = pointsToFunc->pte->loc;
 
+#if MWCCPS2 && !MWCC_CORE
+        otherNotPlainUnknown = (unknown = LocationSetSet_FindFirst(pointsToFunc->pte->locs)) == NULL ||
+#else
         otherNotPlainUnknown = (unknown = LocationSetSet_FindFirst(locs2)) == NULL ||
+#endif
             !LocationSet_IsUnknown(unknown) ||
             LocationSet_bitfieldOf(unknown) ||
             LocationSet_restriction(unknown);
