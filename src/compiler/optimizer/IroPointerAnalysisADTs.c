@@ -298,6 +298,9 @@ HEADER_INLINE void ObjectSet_RemoveAll(ObjectSet* procList);
 HEADER_INLINE void ExtendedParamSet_RemoveAll(ExtendedParamSet* epList);
 HEADER_INLINE void LocationSet_Copy(LocationSet* dest, LocationSet* src);
 HEADER_INLINE Boolean LocationSet_IsUnknown(LocationSet* ls);
+HEADER_INLINE void LocationSet_InitUnknown(
+    LocationSet* ls, Type* rtype, PAMemoryBlock* restriction, LocationSet* bitfieldOf
+);
 HEADER_INLINE void LocationSetSet_RemoveAll(LocationSetSet* lss);
 HEADER_INLINE void LocationSetSet_AddSet(LocationSetSet* dest, LocationSetSet* src);
 HEADER_INLINE void ParamMappingFunction_RemoveAll(ParamMappingFunction* pmf);
@@ -1160,10 +1163,25 @@ HEADER_INLINE void LocationSet_InitKnown(
     IRO_ASSERT(1797, ls != stUnknownLs);
     IRO_ASSERT(1798, block != NULL);
     IRO_ASSERT(1799, rtype == NULL || rtype != NULL);
+#if MWCCPS2 && !MWCC_CORE
+    if (block->kind == PAMEMORYBLOCKKIND_INT) {
+        LocationSet_InitUnknown(ls, rtype, NULL, NULL);
+    } else {
+        ls->block = block;
+        ls->rtype = rtype;
+        ls->u.known.field = cint64_zero;
+        if (CInt64_IsZero(&field)) {
+            ls->u.known.stride = stride;
+        } else {
+            ls->u.known.stride = 1;
+        }
+    }
+#else
     ls->block = block;
     ls->rtype = rtype;
     ls->u.known.field = field;
     ls->u.known.stride = stride;
+#endif
 }
 
 HEADER_INLINE void LocationSet_InitUnknown(
