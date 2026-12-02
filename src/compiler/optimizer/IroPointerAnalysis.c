@@ -451,9 +451,9 @@ static Boolean LocationSetRepresentsSingleLocation(
 ) {
     Boolean result;
     PAMemoryBlock* mb;
-    PAMemoryBlockKind kind;
     ExtendedParam* ep;
     ObjectSet* objSet;
+    PAMemoryBlockKind kind;
 
     IRO_ASSERT(1072, ls != NULL);
     IRO_ASSERT(1073, proc == NULL || proc != NULL);
@@ -481,8 +481,6 @@ static Boolean LocationSetRepresentsSingleLocation(
                     if (!obj) {
                         LocationSetSet* lss;
                         LocationSet* first;
-                        ExtendedParam* ep;
-                        ObjectSet* objSet;
 
                         lss = LocationSetSet_New();
                         LocationSetSet_Init(lss);
