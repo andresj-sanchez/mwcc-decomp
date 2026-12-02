@@ -15,6 +15,7 @@ extern int LinkProject(void);
 #if MWCCPSP
 extern Boolean func_0041C0E0(File* file);
 extern void func_0041C200(File* file);
+extern Boolean func_0041C280(File* file);
 #endif
 
 #ifdef __cplusplus

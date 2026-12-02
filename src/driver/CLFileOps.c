@@ -118,6 +118,56 @@ void func_0041C200(File* file) {
         file->objectOnDisk = TRUE;
     }
 }
+
+Boolean func_0041C280(File* file) {
+    Boolean ok;
+    char header[8];
+    UInt32 headersize;
+    UInt32 expected;
+    UInt32 size;
+    int ref;
+    int err;
+    OSHandle* hand;
+    void* data;
+
+    ok = FALSE;
+    if (file->objectOnDisk) {
+        if (optsCmdLine.verbose > 2) {
+            CLReport(CLStr108, OS_SpecToString(&file->outfss, STSbuf, sizeof(STSbuf)));
+        }
+        if ((err = OS_Open(&file->outfss, OSReadOnly, &ref)) || (err = OS_GetSize(ref, &size))) {
+            CLReportOSError(CLStr109, err, OS_SpecToString(&file->outfss, STSbuf, sizeof(STSbuf)));
+            return FALSE;
+        }
+        if (optsCmdLine.state == OptsCmdLineState_CompileAndLink &&
+            ((file->mappingflags & kRsrcfile) ||
+             (Plugin_CL_GetObjectFlags(file->compiler)->flags & kLaunchable))) {
+            headersize = sizeof(header);
+            if (size >= sizeof(header) &&
+                !OS_Read(ref, header, &headersize) &&
+                !strncmp(header, "!<arch>\n", sizeof(header))) {
+                size = sizeof(header);
+            }
+            OS_Seek(ref, OSSeekAbs, 0);
+        }
+        expected = size;
+        hand = xmalloc(NULL, sizeof(OSHandle));
+        if (OS_NewHandle(size, hand) || (data = OS_LockHandle(hand)) == NULL) {
+            CLReportError(CLStr95);
+        } else if ((err = OS_Read(ref, data, &size)) || size != expected) {
+            CLReportOSError(CLStr109, err, OS_SpecToString(&file->outfss, STSbuf, sizeof(STSbuf)));
+            OS_FreeHandle(hand);
+            xfree(hand);
+        } else {
+            OS_UnlockHandle(hand);
+            file->objectdata = hand;
+            file->objectOnDisk = FALSE;
+            ok = TRUE;
+        }
+        OS_Close(ref);
+    }
+    return ok;
+}
 #endif
 
 #if MWCCPSP

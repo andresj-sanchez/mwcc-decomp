@@ -42,8 +42,6 @@ extern ShellHandleEntry* ShellHandles_Add(
 );
 extern ShellHandleEntry* ShellHandles_Find(CWPluginContext context, void* ptr, Boolean isHandle);
 extern void ShellHandles_Remove(CWPluginContext context, void* ptr, Boolean isHandle);
-// 0x41C280: reads an object file the plugin wrote back into memory
-extern Boolean func_0041C280(File* file);
 }
 
 // 0x42B390: the shell's spec; the handle goes to the include cache
