@@ -1214,6 +1214,31 @@ Plugin* Plugins_GetPostLinker(Plugin* list, OSType cpu, OSType os) {
     return pick;
 }
 
+#if MWCCPSP
+Plugin* Plugins_GetDisassembler(Plugin* list, OSType cpu, OSType os) {
+    Plugin* scan;
+    Plugin* pick;
+
+    scan = list ? list : pluginlist;
+    pick = NULL;
+    while (scan) {
+        if (Plugin_MatchesType(scan, CWDROPINLINKERTYPE, Lang_Any, TRUE)) {
+            if (!(Plugin_GetDropInFlags(scan)->dropinflags & cantDisassemble)) {
+                if (Plugin_CL_MatchesTarget(scan, cpu, os, FALSE)) {
+                    pick = scan;
+                    if (Plugin_CL_MatchesTarget(scan, cpu, os, TRUE)) {
+                        break;
+                    }
+                }
+            }
+        }
+        scan = scan->next;
+    }
+
+    return pick;
+}
+#endif
+
 Plugin* Plugins_GetParserForPlugin(
     Plugin* list,
     OSType style,

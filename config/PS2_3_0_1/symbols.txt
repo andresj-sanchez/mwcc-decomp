@@ -3026,6 +3026,7 @@ Plugin_VerifyPanels = 0x0040EC60;
 Plugins_Add = 0x0040ED30;
 Plugins_AddFileTypeMappingsForTarget = 0x0040FC40;
 Plugins_CL_MatchTarget = 0x0040F480;
+Plugins_GetDisassembler = 0x0040F770;
 Plugins_GetLinker = 0x0040F5C0;
 Plugins_GetParserForPlugin = 0x0040F800;
 Plugins_GetPluginForFile = 0x0040F510;

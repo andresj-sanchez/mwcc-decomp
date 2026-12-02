@@ -169,6 +169,7 @@ OS_FindProgram = 0x0041a3d0;
 OS_GetRsrcOSSpec = 0x0041f1b0;
 Path_Init = 0x0042cd90;
 Plugin_GetFileTypeMappingList = 0x0040e300;
+Plugins_GetDisassembler = 0x0040f770;
 Plugins_GetPrefPanelUnion = 0x0040fab0;
 CLFileOps.c/RecordBrowseInfo = 0x0041d010;
 TypedefDeclInfo = 0x0044a1d0;
