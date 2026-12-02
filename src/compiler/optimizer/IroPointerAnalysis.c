@@ -1770,7 +1770,11 @@ static void FindCallTargetsAction2(Object* obj, void* refcon) {
 
     procList = refcon;
 
+#if MWCCPS2
+    if (obj == &stUnknown || IRO_IsFunctionObject(obj)) {
+#else
     if (obj == &stUnknown || ObjectIsAFunction(obj)) {
+#endif
         ObjectSet_Add(procList, obj);
     }
 }
