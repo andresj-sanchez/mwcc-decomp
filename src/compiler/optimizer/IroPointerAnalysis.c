@@ -3100,6 +3100,10 @@ static Object* FindMainEntryPoint(Object* function) {
     return function;
 }
 
+#if MWCCPS2 && !MWCC_CORE
+#define IRO_malloc IRO_gmalloc
+#endif
+
 static ObjectList* FunctionArguments(Object* proc) {
     ObjectList* prev;
     Object* search;
@@ -3205,6 +3209,10 @@ static ObjectList* FunctionArguments(Object* proc) {
 
     return proc->u.func.argList;
 }
+
+#if MWCCPS2 && !MWCC_CORE
+#undef IRO_malloc
+#endif
 
 static IRONode** FunctionNodeTable(Object* proc) {
     IRO_ASSERT(4384, proc != NULL);
@@ -5546,7 +5554,11 @@ static void GetFunctionDepsOrKillsAction(LocationSet* ls, void* refcon) {
     IRO_ASSERT(7203, params->map == NULL || params->map != NULL);
     IRO_ASSERT(7204, params->list != NULL);
 
+#if MWCCPS2 && !MWCC_CORE
+    list = *params->list = IRO_gmalloc(sizeof(ObjectList));
+#else
     list = *params->list = IRO_malloc(sizeof(ObjectList));
+#endif
     list->object = NULL;
     list->next = NULL;
 
