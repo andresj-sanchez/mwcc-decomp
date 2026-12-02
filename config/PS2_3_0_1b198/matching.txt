@@ -109,3 +109,4 @@ src/psp/backend/DIVbyCnst.c
 src/driver/DropInCompilerLinkerPrivate.cpp
 src/driver/CLParserCallbacks_v1.cpp
 src/driver/CLPluginRequests.cpp
+src/psp/backend/RegClasses.c

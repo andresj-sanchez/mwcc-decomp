@@ -832,7 +832,7 @@ src/psp/backend/Intrinsics.c:
 src/compiler/frontend/CPrepTokenizer.c:
 	.text start:0x004680B0 end:0x0046D200
 
-# RegClasses: fourteen functions from 0x46D290 to 0x46D7C0 compile exactly
+# RegClasses: fifteen functions from 0x46D200 to 0x46D7C0 compile exactly
 # from RegClasses.c.
 src/psp/backend/RegClasses.c:
 	.text start:0x0046D200 end:0x0046D7D0
