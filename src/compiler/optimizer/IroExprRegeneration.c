@@ -2459,7 +2459,7 @@ static Boolean GeneratePossibleCondAss(IRONode* fnode) {
     return TRUE;
 }
 
-//! @matching_workaround the original calls this function and it is below the host's inlining limit in its 2.4.7 form; tried: the 2.4.7 text, for and while loops, a local for the next node, a test of the fields without the helper, five empty statements (which also match)
+//! @matching_workaround written so the host does not inline it, as the original calls it
 static void GenerateCondAssignments(void) {
     IRONode* fnode;
 

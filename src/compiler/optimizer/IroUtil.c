@@ -1060,7 +1060,7 @@ void IRO_WalkTree(IROLinear* linear, IROWalkTreeFunc func) {
 
 // 0x5531A0: 3.0.1's tree walk with an argument: the node before its
 // operands when pre is set, and after them
-//! @matching_workaround a copy of the walk stands for its recursion inlined once; tried: plain recursion, the same with Operand and Scope cases, inline (also expands in IRO_WalkTree and func_005530D0)
+//! @matching_workaround a copy of the walk stands for its recursion inlined once
 static inline void WalkTreeChild(
     IROLinear* linear, IROWalkTreeArgFunc func, Boolean pre, void* arg
 ) {

@@ -3033,7 +3033,7 @@ static Match* CExpr_MatchBuiltin(
     return matches;
 }
 
-//! @matching_workaround the original compares the token as an int; tried: nested test, operands swapped, int or SInt16 parameter, difference with 0
+//! @matching_workaround the original compares the token as an int
 static Match* CExpr_CheckIncDecBuiltin(Match* matches, short token, ENode* expr1, ENode* expr2) {
     Object* object;
     Type* type;

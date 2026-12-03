@@ -841,7 +841,7 @@ static inline VarRecord* FindVar(Object* object, Boolean allowRegister) {
     return var;
 }
 
-//! @matching_workaround locals for the node and for the test choose the registers; tried: the test in place, an inline function for it, the result of that function in a local, no local for the node
+//! @matching_workaround locals for the node and the test give the original's registers
 void IRO_FindAllVars(void) {
     IROLinear* linear;
     Object* obj;

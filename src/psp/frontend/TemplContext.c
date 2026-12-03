@@ -5,7 +5,7 @@
 #include "compiler/objects.h"
 #include "compiler/types.h"
 
-//! @matching_workaround the result of each flag test is converted; tried: plain tests, locals, inline helpers, conditional expressions, signed flags fields
+//! @matching_workaround each flag test's result is converted, as in the original
 Boolean func_004AF320(void) {
     return (cscope_currentfunc &&
             (SInt32)(TYPE_FUNC(cscope_currentfunc->type)->flags & FUNC_IS_TEMPL)) ||

@@ -1350,8 +1350,7 @@ void InlineAsm_Assemble(void) {
 }
 
 #if !(MWCCPS2 && MWCCPS2_BUILD < 198)
-//! @matching_workaround the const parameter keeps the test's load of the object apart from the call's; tried: the test
-//! written in place, as nested ifs, negated, through a local, through helpers without const
+//! @matching_workaround the const parameter keeps the two loads apart
 static inline Boolean InlineAsm_IsLocalObject(const Object* obj) {
     return obj && obj->datatype == DLOCAL;
 }

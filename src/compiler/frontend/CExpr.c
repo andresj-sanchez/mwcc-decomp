@@ -492,7 +492,7 @@ static ENode* addconst(ENode* expr, SInt32 value) {
 }
 
 #if MWCCPSP
-//! @matching_workaround an inline function keeps the node in a second register; tried: the code in place, the same with the result returned from the if
+//! @matching_workaround an inline function keeps the node in a second register
 static inline ENode* CExpr_PromoteTo(ENode* expr, Type* type) {
     if (ENODE_IS(expr, EINTCONST)) {
         expr->data.intval = CExpr_IntConstConvert(type, expr->rtype, expr->data.intval);

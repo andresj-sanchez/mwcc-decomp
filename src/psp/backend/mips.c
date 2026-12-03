@@ -1222,8 +1222,7 @@ VOperand func_0047F740(UInt16 op, VOperand* a, VOperand* b, char rclass) {
     return func_004C3B10(pc->args[0]);
 }
 
-//! @matching_workaround func_0047F740's text again, with one append and return, for func_0047CF50, where the original
-//! has it inline; tried: func_0047F740 itself inline, an inline with a return in each case, func_0047F740 calling this
+//! @matching_workaround func_0047F740's text, which the original has inline in func_0047CF50
 static inline VOperand emit_binary_inline(UInt16 op, VOperand* a, VOperand* b, char rclass) {
     MPCode* pc;
 
@@ -1239,9 +1238,7 @@ static inline VOperand emit_binary_inline(UInt16 op, VOperand* a, VOperand* b, c
     return func_004C3B10(pc->args[0]);
 }
 
-//! @matching_workaround func_0047F740's text a third time, with its two returns, for func_0047ECC0, func_0047D9F0,
-//! func_0047DFC0 and func_0047D480, where the original has it inline (nothing in this unit calls it); tried:
-//! func_0047F740 inline (no function is left), func_0047F740 calling this
+//! @matching_workaround func_0047F740's text, which the original has inline in four callers
 static inline VOperand emit_binary_inline_returns(
     UInt16 op, VOperand* a, VOperand* b, char rclass
 ) {

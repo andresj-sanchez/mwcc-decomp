@@ -203,7 +203,7 @@ int Opt_IncreaseVerbosity(const char* opt, void* var, const char* arg, int flags
     return TRUE;
 }
 
-//! @matching_workaround no ^ FALSE reads no as an integer; tried: no, !!no, (int)no, no & TRUE, int and char locals
+//! @matching_workaround no ^ FALSE reads no as an integer, as the original does
 int Opt_SetStage(const char* opt, void* str, const char* arg, int flags) {
     unsigned char* ptr;
     Boolean set;

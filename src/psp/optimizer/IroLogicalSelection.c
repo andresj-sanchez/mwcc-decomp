@@ -1047,7 +1047,7 @@ ENode* func_0056D990(
 
 // 0x56D720: the tests for all the windows, joined with the chain's operator
 #if MWCCPS2 && !MWCC_CORE
-//! @matching_workaround span is assigned inside the call to keep its stack slot; tried: no span, span set before the call, an inline helper, limit reused
+//! @matching_workaround span is assigned inside the call to keep its stack slot
 ENode* func_0056D720(BitTestSet* set, Boolean uselonglong) {
     Type* utype;
     SInt32 width;

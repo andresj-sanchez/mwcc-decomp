@@ -97,7 +97,7 @@ static void ComputePostDominators(RCTable* tbl);
 static void QueueInsert(RCQueue* queue, IRONode* node);
 
 // b210 0x58BD40 (mwccpsp 0x5760B0): is b a successor of a?
-//! @matching_workaround the index read into a local before the loop gives its register; tried: the field in the loop, both orders of the comparison
+//! @matching_workaround the index is read into a local before the loop for its register
 __declspec(noinline) Boolean IsSucc(IRONode* a, IRONode* b) {
     UInt16 i;
     UInt16 index = b->index;

@@ -596,7 +596,7 @@ const char* COS_GetErrorText(int err) {
     if (p > text && p[0] == '\r' && p[1] == '\n') {
         *p = 0;
     }
-    //! @matching_workaround the line breaks are walked with a pointer; tried: an index into text
+    //! @matching_workaround the original walks the text with a pointer
     for (p = text; *p; p++) {
         if (p[0] == '\r' && p[1] == '\n') {
             *p = ' ';
