@@ -74,7 +74,7 @@ names through `config/PS2_3_0_1/symbols.txt` and `config/PS2_3_0_1/addrmap.csv` 
 Every unit of the Persona 4 decompilation (1,008 C files, RenderWare at `-O4,p`) gives identical objects except
 `g_data.c`, which the original itself doesn't reproduce from its captured inputs.
 
-## mwccps2 build 198 (PS2 3.0.1 build 198, 2005-10-11)
+## mwccps2 build 198 (PS2 3.0.1 build 198, 2005-10-11: Sonic Riders: Zero Gravity)
 
 ```sh
 python3 tools/mwccps2/b198/get_orig.py      # orig/PS2_3_0_1_b198/, from decomp.me's public image, checked by digest
@@ -85,7 +85,7 @@ or `docker build -f tools/mwccps2/b198/Dockerfile -t mwccps2-b198 .`. The same s
 `-DMWCCPS2_BUILD=198`; `native_b198.py --gen` regenerates its data tables in `src/native/ps2/b198/`, and the build maps
 names through `config/PS2_3_0_1b198/native/` (generated from the research tree's b198 name map).
 
-Its corpus is every PS2 corpus above replayed through the original b198 (7,499 cases: Persona 4, Persona 3 FES,
+Sonic Riders: Zero Gravity (PS2) was built with b198. Its corpus is every PS2 corpus above replayed through the original b198 (7,499 cases: Persona 4, Persona 3 FES,
 Yakuza, Monster Hunter, Silent Hill 3, Yu-Gi-Oh! Duelists of the Roses). The native gives identical objects for 6,614.
 The other 885 depend on b198 reading memory it never initialised: 40 the original itself doesn't reproduce from one work
 directory to another, and 845 follow an operand's rclass/flags left over on the stack (`func_004C3C60` never writes
