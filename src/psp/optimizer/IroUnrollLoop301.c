@@ -254,6 +254,8 @@ __declspec(noinline) // b210 calls it (func_0055D090)
 #endif
 #undef CError_B145_SHIFT
 #define CError_B145_SHIFT 2 // b145 asserts
+#undef CError_B119_SHIFT
+#define CError_B119_SHIFT -6 // b119 asserts
 IROLinear* func_005888B0(IRONaturalLoop* loop) {
     IROLinear* cond = loop->cond;
     IROLinear* nd;
@@ -271,6 +273,8 @@ IROLinear* func_005888B0(IRONaturalLoop* loop) {
     }
     return nd;
 }
+#undef CError_B119_SHIFT
+#define CError_B119_SHIFT 0
 #undef CError_B145_SHIFT
 #define CError_B145_SHIFT 0
 

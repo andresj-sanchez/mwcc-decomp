@@ -1191,6 +1191,8 @@ CW_CALLBACK UCBStorePluginData(
 
 #if MWCCPSP
     DO_INTERNAL_ERROR(1294, "UCBStorePluginData not implemented");
+#elif MWCC_CORE == MWCC_CORE_B233
+    DO_INTERNAL_ERROR(1249, "UCBStorePluginData not implemented");
 #else
     DO_INTERNAL_ERROR(1267, "UCBStorePluginData not implemented");
 #endif
@@ -1206,6 +1208,8 @@ CW_CALLBACK UCBGetPluginData(
 
 #if MWCCPSP
     DO_INTERNAL_ERROR(1313, "UCBGetPluginData not implemented");
+#elif MWCC_CORE == MWCC_CORE_B233
+    DO_INTERNAL_ERROR(1268, "UCBGetPluginData not implemented");
 #else
     DO_INTERNAL_ERROR(1286, "UCBGetPluginData not implemented");
 #endif
@@ -1727,7 +1731,11 @@ CW_CALLBACK UCBCreateNewTextDocument(
             }
         }
     } else {
+#if MWCC_CORE == MWCC_CORE_B233
+        DO_INTERNAL_ERROR(1737, "Cannot deal with unexpected document");
+#else
         DO_INTERNAL_ERROR(1755, "Cannot deal with unexpected document");
+#endif
         return cwErrInvalidCallback;
     }
 }
@@ -2105,6 +2113,8 @@ CW_CALLBACK UCBPreFileAction(CWPluginContext context, const CWFileSpec* theFile)
 
 #if MWCCPSP
     DO_INTERNAL_ERROR(2136, "UCBPreFileAction not implemented");
+#elif MWCC_CORE == MWCC_CORE_B233
+    DO_INTERNAL_ERROR(1945, "UCBPreFileAction not implemented");
 #else
     DO_INTERNAL_ERROR(1963, "UCBPreFileAction not implemented");
 #endif
@@ -2118,6 +2128,8 @@ CW_CALLBACK UCBPostFileAction(CWPluginContext context, const CWFileSpec* theFile
 
 #if MWCCPSP
     DO_INTERNAL_ERROR(2150, "UCBPostFileAction not implemented");
+#elif MWCC_CORE == MWCC_CORE_B233
+    DO_INTERNAL_ERROR(1959, "UCBPostFileAction not implemented");
 #else
     DO_INTERNAL_ERROR(1977, "UCBPostFileAction not implemented");
 #endif
@@ -2505,7 +2517,11 @@ CW_CALLBACK UCBResolveRelativePath(
     CWFileSpec* fileSpec,
     Boolean create
 ) {
+#if MWCC_CORE == MWCC_CORE_B233
+    DO_INTERNAL_ERROR(2237, "UCBResolveRelativePath not implemented");
+#else
     DO_INTERNAL_ERROR(2255, "UCBResolveRelativePath not implemented");
+#endif
     return cwErrRequestFailed;
 }
 #endif
