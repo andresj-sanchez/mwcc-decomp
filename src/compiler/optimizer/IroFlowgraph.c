@@ -800,7 +800,7 @@ void IRO_BuildFlowgraph(IROLinear* linear) {
                 case IROLinearIfNot:
                 case IROLinearSwitch:
                     endsNode = TRUE;
-split:
+skip:
                     if (scan->next->type == IROLinearLabel) {
                         nw = IRO_NewLinear(IROLinearNop);
                         nw->index = ++IRO_NumLinear;
@@ -810,7 +810,7 @@ split:
                     break;
                 case IROLinearFunccall:
                     if (endsNode) {
-                        goto split;
+                        goto skip;
                     }
                     break;
                 case IROLinearAsm:
