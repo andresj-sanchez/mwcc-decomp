@@ -2883,15 +2883,13 @@ static void CClass_CheckVirtualBaseOverrides(OVClass* a, OVClass* b, Boolean isV
             if (ovfunc->overrider) {
 #endif
                 cclass_ovbase = NULL;
-#if MWCC_CORE == MWCC_CORE_B233
-                CError_ASSERT(1880, CClass_IsBaseOf(b, ovfunc->overriderclass));
-#else
 
 #if MWCCPSP
                 CError_ASSERT(2221, CClass_IsBaseOf(b, ovfunc->overriderclass));
+#elif MWCC_CORE == MWCC_CORE_B233
+                CError_ASSERT(1880, CClass_IsBaseOf(b, ovfunc->overriderclass));
 #else
-                CError_ASSERT(2040, CClass_IsBaseOf(b, ovfunc->overriderclass));
-#endif
+            CError_ASSERT(2040, CClass_IsBaseOf(b, ovfunc->overriderclass));
 #endif
 
 #if MWCCPSP
