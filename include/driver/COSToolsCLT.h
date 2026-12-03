@@ -96,7 +96,6 @@ extern void COS_FileGetFSSpecInfo(
     const COSFileSpec* spec, char* dir, SInt32 dirSize, char* fileName, SInt32 nameSize
 );
 extern void COS_FileGetPathName(char* buffer, const COSFileSpec* spec, COSFileTime* mdDat);
-extern int COS_CanonPath(const char* path, char* buffer);
 extern int COS_FileMakeSpec(COSFileSpec* spec, const char* path);
 extern int COS_FileGetModDate(const COSFileSpec* spec, COSFileTime* mdDat);
 extern const char* COS_GetErrorText(int err);

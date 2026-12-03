@@ -444,7 +444,7 @@ OSErr COS_FileClose(SInt16 refNum) {
 
 #endif
 #if MWCCPSP
-int COS_CanonPath(const char* path, char* buffer) {
+static int COS_FileFixPath(const char* path, char* buffer) {
     const char* src;
     char* dst;
     char drive;
@@ -497,7 +497,7 @@ int COS_FileMakeSpec(COSFileSpec* spec, const char* path) {
     int namelen;
 
     spec->path[0] = 0;
-    if ((err = COS_CanonPath(path, canon))) {
+    if ((err = COS_FileFixPath(path, canon))) {
         return err;
     }
     if (!GetFullPathNameA(canon, sizeof(full), full, &filePart)) {
