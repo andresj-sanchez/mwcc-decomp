@@ -190,7 +190,7 @@ static int b233_li_loadstays(MPCode* pc, Loop301* loop) {
         return 1;
     }
     obj = b233_li_obj(pc);
-    for (bl = loop->blocks; bl; bl = bl->next) {
+    for (bl = loop->blocks.list; bl; bl = bl->next) {
         for (q = bl->block->first; q; q = q->next) {
             if (q->flags & 0x40004) {
                 if (q->flags & 0x20) {

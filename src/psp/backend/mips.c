@@ -6,6 +6,7 @@
 #include "psp/BE.h"
 #include "psp/PCodeInfo.h"
 #include "psp/PCodeUtilities.h"
+#include "psp/RegClasses.h"
 #include "compiler/CInt64.h"
 #include "compiler/Alias.h"
 #include "compiler/objects.h"
@@ -1581,7 +1582,7 @@ VOperand func_0047F2D0(VOperand* src) {
         return func_004C3B10(pc->args[0]);
     }
     tmp = func_004C3BA0(src->reg, 0);
-    return ps2_binop_inline(MACRO_OP(0x44), src, &tmp, 0);
+    return emit_binary_inline(MACRO_OP(0x44), src, &tmp, 0);
 }
 #else
 // The address the operand describes, in a new register.

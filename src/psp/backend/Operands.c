@@ -104,7 +104,7 @@ void func_004A72B0(VOperand* op, ENode* expr) {
     switch (op->kind) {
         case 4:
             if (op->kind) {
-                func_004A64C0(op, &data_005CB170, 0);
+                func_004A64C0(op, TYPE(&void_ptr), 0);
             }
             if (op->kind == 5) {
                 break;
