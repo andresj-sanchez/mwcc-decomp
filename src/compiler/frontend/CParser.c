@@ -1395,7 +1395,8 @@ Boolean oldstylecompatible(const FuncArg* arg) {
     return TRUE;
 }
 #else
-#if MWCCPSP
+// b52 (0x42FED0) tests for oldstyle first too: its is_arglistequal/is_arglistsame pass it oldstyle
+#if MWCCPSP || MWCC_CORE == MWCC_CORE_B52
 Boolean oldstylecompatible(const FuncArg* arg) { // 3.0.1: also used by CDecl.c
     if (arg != &oldstyle && !copts.ignore_oldstyle) {
         while (arg) {

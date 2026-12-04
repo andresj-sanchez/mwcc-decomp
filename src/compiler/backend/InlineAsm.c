@@ -813,7 +813,7 @@ void ScanStatements(volatile short endToken) {
                 if (tk == '"') {
                     tk = lex();
                 } else {
-                    func_0053D790();
+                    InlineAsm_gcc_parse();
                     InlineAsm_gccmode = FALSE;
                 }
             } else {
@@ -844,7 +844,7 @@ void ScanStatements(volatile short endToken) {
             if (tk == '"') {
                 tk = lex();
             } else {
-                func_0053D790();
+                InlineAsm_gcc_parse();
                 InlineAsm_gccmode = FALSE;
             }
         }
